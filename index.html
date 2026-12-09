@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <script src="net-optimizer.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pageTitle">انتخاب دسته‌بندی | پلتفرم بازی‌ها</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg-style: radial-gradient(ellipse at 50% 14%, #7a1429 0%, #430916 46%, #1f030a 84%, #0c0104 100%);
+      --gold-light: #fef08a;
+      --gold: #fbbf24;
+      --accent: #f59e0b;
+      --accent-deep: #b45309;
+      --accent-glow: rgba(245, 158, 11, 0.42);
+      --panel-bg: rgba(24, 6, 12, 0.78);
+      --panel-bg-strong: rgba(34, 8, 17, 0.9);
+      --panel-border: rgba(251, 191, 36, 0.24);
+      --glass-highlight: rgba(255, 228, 230, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --font-rtl: 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
+      --font-ltr: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-rtl);
+    }
+
+    html[dir="ltr"] * {
+      font-family: var(--font-ltr);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-style);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(circle at 12% 82%, rgba(244, 63, 94, 0.18), transparent 48%),
+        radial-gradient(circle at 88% 76%, rgba(245, 158, 11, 0.12), transparent 46%),
+        repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.036) 0, rgba(251, 191, 36, 0.036) 1px, transparent 1px, transparent 28px),
+        repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.036) 0, rgba(251, 191, 36, 0.036) 1px, transparent 1px, transparent 28px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.76);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 2, 6, 0.5); }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--gold), var(--accent-deep));
+      border-radius: 99px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes dropdownPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.22), 0 8px 20px rgba(0, 0, 0, 0.42); }
+      50% { box-shadow: 0 0 22px 2px rgba(251, 191, 36, 0.18), 0 8px 24px rgba(0, 0, 0, 0.5); }
+    }
+
+    .ic {
+      width: 1.15em;
+      height: 1.15em;
+      vertical-align: -0.22em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+      display: inline-block;
+    }
+
+    #homeScreen {
+      width: 100%;
+      max-width: 1060px;
+      padding: 28px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 10;
+      animation: fadeUp 0.35s ease;
+    }
+
+    /* هدر بدون overflow:hidden و با z-index بالاتر تا کشوی زبان هرگز زیر عناصر دیگر نرود */
+    .hub-header {
+      position: relative;
+      z-index: 60;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(56, 12, 25, 0.92), rgba(22, 4, 11, 0.85));
+      backdrop-filter: blur(20px) saturate(150%);
+      padding: 20px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.56),
+        0 0 32px rgba(245, 158, 11, 0.1),
+        inset 0 1px 0 var(--glass-highlight);
+    }
+
+    .hub-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .hub-spacer {
+      width: 132px;
+      flex: none;
+    }
+
+    .hub-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+      margin: 0 auto;
+    }
+
+    .hub-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.28), rgba(190, 18, 60, 0.24));
+      border: 1px solid rgba(251, 191, 36, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      animation: pulseGlow 3.6s ease-in-out infinite;
+    }
+
+    .hub-title-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .hub-title h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .hub-subtitle {
+      font-size: 12px;
+      color: #fde68a;
+      opacity: 0.82;
+      font-weight: 500;
+    }
+
+    /* دکمه کره زمین و کشوی انتخاب زبان */
+    .lang-menu-wrap {
+      position: relative;
+      z-index: 100;
+      flex: none;
+    }
+
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(62, 15, 29, 0.92), rgba(20, 4, 10, 0.95));
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: all 0.2s ease;
+    }
+
+    .lang-trigger:hover,
+    .lang-trigger[aria-expanded="true"] {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(84, 20, 39, 0.96), rgba(32, 7, 16, 0.98));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(245, 158, 11, 0.25);
+    }
+
+    .lang-trigger .globe-ic {
+      width: 18px;
+      height: 18px;
+      color: var(--gold);
+    }
+
+    .lang-trigger .chev-ic {
+      width: 14px;
+      height: 14px;
+      opacity: 0.85;
+      transition: transform 0.2s ease;
+    }
+
+    .lang-trigger[aria-expanded="true"] .chev-ic {
+      transform: rotate(180deg);
+    }
+
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      width: 210px;
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(165deg, rgba(44, 10, 21, 0.98), rgba(16, 3, 8, 0.99));
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.82), 0 0 24px rgba(245, 158, 11, 0.18);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 999;
+      animation: dropdownPop 0.16s ease;
+    }
+
+    .lang-option {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f1f5f9;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .lang-option:hover {
+      background: rgba(251, 191, 36, 0.12);
+      color: var(--gold-light);
+    }
+
+    .lang-option.active {
+      background: linear-gradient(135deg, #fde047, var(--accent));
+      color: #1c0309;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .lang-code-tag {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.78;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-tabs {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 3, 7, 0.68);
+      backdrop-filter: blur(14px);
+      padding: 6px;
+      border-radius: 18px;
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: transparent;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.22s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.16);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #fde047, var(--accent));
+      color: #1c0309;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .hub-panel {
+      position: relative;
+      z-index: 5;
+      background: var(--panel-bg);
+      backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--panel-border);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 var(--glass-highlight);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .hub-panel::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 20px;
+      border: 1px solid rgba(251, 191, 36, 0.07);
+      pointer-events: none;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0;
+      color: #fde68a;
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 4px;
+    }
+
+    .game-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(66, 16, 31, 0.84), rgba(24, 5, 12, 0.96));
+      border: 1.5px solid rgba(255, 255, 255, 0.11);
+      border-radius: 22px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+      outline: none;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 50%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(254, 240, 138, 0.11), transparent);
+      transform: rotate(25deg);
+      transition: left 0.55s ease;
+      pointer-events: none;
+    }
+
+    .game-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.2), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .game-card.active-game {
+      border-color: rgba(245, 158, 11, 0.52);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .game-card.active-game:hover,
+    .game-card.active-game:focus-visible {
+      transform: translateY(-7px);
+      border-color: var(--gold);
+      box-shadow:
+        0 20px 38px rgba(0, 0, 0, 0.58),
+        0 0 26px rgba(245, 158, 11, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .game-card.active-game:hover::before {
+      left: 130%;
+    }
+
+    .game-card.active-game:hover::after,
+    .game-card.active-game:focus-visible::after {
+      opacity: 1;
+    }
+
+    .game-card .icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 15px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(127, 29, 29, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .game-card .icon .ic { width: 32px; height: 32px; stroke-width: 1.65; }
+
+    .game-card.active-game:hover .icon {
+      transform: scale(1.08) rotate(-2deg);
+      border-color: var(--gold-light);
+    }
+
+    .game-card h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--gold-light);
+      font-weight: 800;
+    }
+
+    .game-card p {
+      margin: 9px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .card-enter-hint {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      padding: 3px 11px;
+      border-radius: 99px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .game-card.active-game:hover .card-enter-hint {
+      background: var(--gold);
+      color: #1c0309;
+    }
+
+    .game-card.coming-soon {
+      cursor: not-allowed;
+      filter: grayscale(88%) brightness(0.58);
+      border-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .soon-badge {
+      position: absolute;
+      top: 12px;
+      inset-inline-start: 12px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #fde047 0%, var(--accent) 100%);
+      color: #1c0309;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .btn:hover {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .btn.secondary {
+      background: linear-gradient(145deg, rgba(62, 15, 29, 0.9), rgba(32, 7, 16, 0.95));
+      color: #fef3c7;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+    }
+
+    .btn.secondary:hover {
+      background: linear-gradient(145deg, rgba(84, 20, 39, 0.95), rgba(44, 10, 22, 0.98));
+      border-color: rgba(251, 191, 36, 0.48);
+    }
+
+    @media (max-width: 820px) {
+      .hub-spacer { display: none; }
+      .hub-header { justify-content: center; }
+      .hub-title { margin: 0; }
+    }
+
+    @media (max-width: 700px) {
+      #homeScreen { padding: 14px 10px 26px; }
+      .hub-header { padding: 16px; border-radius: 20px; }
+      .hub-title h1 { font-size: 20px; }
+      .hub-panel { padding: 18px; border-radius: 20px; }
+      .nav-tab { min-width: 0; font-size: 13px; padding: 10px; }
+      .lang-dropdown { width: 195px; }
+    }
+  </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;pointer-events:none">
+  <defs>
+    <symbol id="i-pad" viewBox="0 0 24 24">
+      <rect x="2" y="7" width="20" height="10" rx="5"/>
+      <path d="M7 10v4M5 12h4"/>
+      <circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="18" cy="13" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>
+    </symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24">
+      <rect x="4" y="6" width="11" height="15" rx="2"/>
+      <path d="M9 3h8a2 2 0 0 1 2 2v12"/>
+    </symbol>
+    <symbol id="i-chess" viewBox="0 0 24 24">
+      <path d="M9 21h6M8 18h8l-1-5h-6zM10 13c-1.5-1.5-2-3.5-1-5.5 1-2 3-2.5 5-2l1.5 2-2 1.5c.8 1.2.5 2.8-.5 4"/>
+      <circle cx="12" cy="4" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-party" viewBox="0 0 24 24">
+      <circle cx="9" cy="8" r="3.5"/>
+      <path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"/>
+      <circle cx="17" cy="9" r="2.5"/>
+      <path d="M17 14c2.5 0 4 1.5 4 4"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.5c0 5.7-7.5 10.3-7.5 10.3z"/>
+    </symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24">
+      <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>
+    </symbol>
+    <symbol id="i-seven" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <path d="M8.5 8h7l-4 9"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4"/>
+    </symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="18" rx="4"/>
+      <circle cx="8.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>
+      <circle cx="15.5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+      <circle cx="8.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/>
+      <circle cx="15.5" cy="15.5" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24">
+      <path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="homeScreen">
+  <div class="hub-header">
+    <div class="hub-spacer" aria-hidden="true"></div>
+    <div class="hub-title">
+      <div class="hub-logo">
+        <svg class="ic" style="width:28px;height:28px;"><use href="#i-pad"/></svg>
+      </div>
+      <div class="hub-title-text">
+        <h1 data-i18n="headerTitle">انتخاب دسته‌بندی</h1>
+        <span class="hub-subtitle" data-i18n="headerSubtitle">مجموعه بازی‌های کارتی، تخته‌ای و دورهمی</span>
+      </div>
+    </div>
+
+    <div class="lang-menu-wrap" id="langMenuWrap">
+      <button type="button" class="lang-trigger" id="langTriggerBtn" aria-haspopup="listbox" aria-expanded="false">
+        <svg class="ic globe-ic"><use href="#i-globe"/></svg>
+        <span id="currentLangLabel">فارسی</span>
+        <svg class="ic chev-ic"><use href="#i-chev"/></svg>
+      </button>
+      <div class="lang-dropdown hidden" id="langDropdown" role="listbox">
+        <button type="button" class="lang-option active" data-lang="fa" role="option">
+          <span>فارسی</span><span class="lang-code-tag">FA</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="en" role="option">
+          <span>English</span><span class="lang-code-tag">EN</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="ar" role="option">
+          <span>العربية</span><span class="lang-code-tag">AR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="tr" role="option">
+          <span>Türkçe</span><span class="lang-code-tag">TR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="ru" role="option">
+          <span>Русский</span><span class="lang-code-tag">RU</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="fr" role="option">
+          <span>Français</span><span class="lang-code-tag">FR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="es" role="option">
+          <span>Español</span><span class="lang-code-tag">ES</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-tabs" role="tablist">
+    <button type="button" class="nav-tab active" data-tab="tab-games" role="tab" aria-selected="true">
+      <svg class="ic"><use href="#i-pad"/></svg> <span data-i18n="tabGames">بازی‌ها</span>
+    </button>
+  </div>
+
+  <div class="hub-panel" id="tab-games">
+    <div class="section-head">
+      <h2 class="section-title"><svg class="ic"><use href="#i-spark"/></svg> <span data-i18n="categoriesTitle">دسته‌بندی بازی‌ها</span></h2>
+      <span class="section-tag" data-i18n="threeCategories">۳ دسته‌بندی اصلی</span>
+    </div>
+    <div class="games-grid">
+      <div class="game-card active-game" data-go="tab-cat-cards" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-cards"/></svg></div>
+        <h3 data-i18n="catCards">بازی‌های کارتی</h3>
+        <span class="card-enter-hint" data-i18n="viewGamesHint">مشاهده بازی‌ها ←</span>
+      </div>
+      <div class="game-card active-game" data-go="tab-cat-board" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-chess"/></svg></div>
+        <h3 data-i18n="catBoard">بازی‌های رومیزی و تخته‌ای</h3>
+        <span class="card-enter-hint" data-i18n="viewGamesHint">مشاهده بازی‌ها ←</span>
+      </div>
+      <div class="game-card active-game" data-go="tab-cat-party" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-party"/></svg></div>
+        <h3 data-i18n="catParty">بازی‌های دورهمی</h3>
+        <span class="card-enter-hint" data-i18n="viewGamesHint">مشاهده بازی‌ها ←</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hub-panel hidden" id="tab-cat-cards">
+    <div class="section-head">
+      <button type="button" class="btn secondary" data-go="tab-games"><span data-i18n="backToCategories">→ بازگشت به دسته‌بندی‌ها</span></button>
+      <span class="section-tag" data-i18n="cardsCountTag">۲ بازی فعال · ۳ به‌زودی</span>
+    </div>
+    <h3 class="section-title" style="margin-bottom:16px"><svg class="ic"><use href="#i-cards"/></svg> <span data-i18n="catCards">بازی‌های کارتی</span></h3>
+    <div class="games-grid">
+      <div class="game-card active-game" onclick="location.href='hearts.html'" tabindex="0" role="button">
+        <div class="icon" style="color:#ef4444;"><svg class="ic"><use href="#i-heart"/></svg></div>
+        <h3 data-i18n="gameHeartsTitle">بیدل</h3>
+        <p data-i18n="gameHeartsDesc">فعال | ۴ نفره (تک‌نفره با ربات، آنلاین و شبکه محلی)</p>
+        <span class="card-enter-hint" data-i18n="enterGame">ورود به بازی</span>
+      </div>
+      <div class="game-card active-game" onclick="location.href='hokm.html'" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-crown"/></svg></div>
+        <h3 data-i18n="gameHokmTitle">حکم</h3>
+        <p data-i18n="gameHokmDesc">فعال | ۴ نفره تیمی (با یار و حریف هوشمند + قانون کت)</p>
+        <span class="card-enter-hint" data-i18n="enterGame">ورود به بازی</span>
+      </div>
+      <div class="game-card coming-soon" aria-disabled="true">
+        <span class="soon-badge" data-i18n="soonBadge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-cards"/></svg></div>
+        <h3 data-i18n="gameShelemTitle">شلم</h3>
+        <p data-i18n="inDevelopment">در حال توسعه...</p>
+      </div>
+      <div class="game-card coming-soon" aria-disabled="true">
+        <span class="soon-badge" data-i18n="soonBadge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-seven"/></svg></div>
+        <h3 data-i18n="gameSevenTitle">هفت خبیث</h3>
+        <p data-i18n="inDevelopment">در حال توسعه...</p>
+      </div>
+      <div class="game-card coming-soon" aria-disabled="true">
+        <span class="soon-badge" data-i18n="soonBadge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-trophy"/></svg></div>
+        <h3 data-i18n="game200Title">۲۰۰</h3>
+        <p data-i18n="inDevelopment">در حال توسعه...</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="hub-panel hidden" id="tab-cat-board">
+    <div class="section-head">
+      <button type="button" class="btn secondary" data-go="tab-games"><span data-i18n="backToCategories">→ بازگشت به دسته‌بندی‌ها</span></button>
+      <span class="section-tag" data-i18n="boardCountTag">۲ بازی فعال</span>
+    </div>
+    <h3 class="section-title" style="margin-bottom:16px"><svg class="ic"><use href="#i-chess"/></svg> <span data-i18n="catBoard">بازی‌های رومیزی و تخته‌ای</span></h3>
+    <div class="games-grid">
+      <div class="game-card active-game" onclick="location.href='chess.html'" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-chess"/></svg></div>
+        <h3 data-i18n="gameChessTitle">شطرنج</h3>
+        <p data-i18n="gameChessDesc">فعال | بازی با هوش مصنوعی، دونفره آفلاین و آنلاین</p>
+        <span class="card-enter-hint" data-i18n="enterGame">ورود به بازی</span>
+      </div>
+      <div class="game-card active-game" onclick="location.href='mench.html'" tabindex="0" role="button">
+        <div class="icon"><svg class="ic"><use href="#i-dice"/></svg></div>
+        <h3 data-i18n="gameMenchTitle">منچ</h3>
+        <p data-i18n="gameMenchDesc">فعال | ۲ تا ۴ نفره (آنلاین، شبکه محلی و با ربات)</p>
+        <span class="card-enter-hint" data-i18n="enterGame">ورود به بازی</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hub-panel hidden" id="tab-cat-party">
+    <div class="section-head">
+      <button type="button" class="btn secondary" data-go="tab-games"><span data-i18n="backToCategories">→ بازگشت به دسته‌بندی‌ها</span></button>
+      <span class="section-tag" data-i18n="soonBadge">به‌زودی</span>
+    </div>
+    <h3 class="section-title" style="margin-bottom:16px"><svg class="ic"><use href="#i-party"/></svg> <span data-i18n="catParty">بازی‌های دورهمی</span></h3>
+    <div class="games-grid">
+      <div class="game-card coming-soon" aria-disabled="true">
+        <span class="soon-badge" data-i18n="soonBadge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-crown"/></svg></div>
+        <h3 data-i18n="gameGodfatherTitle">پدرخوانده</h3>
+        <p data-i18n="inDevelopment">در حال توسعه...</p>
+      </div>
+      <div class="game-card coming-soon" aria-disabled="true">
+        <span class="soon-badge" data-i18n="soonBadge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-spark"/></svg></div>
+        <h3 data-i18n="gameZodiacTitle">زودیاک</h3>
+        <p data-i18n="inDevelopment">در حال توسعه...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LANG_STORAGE_KEY = 'app_language';
+
+const LANG_META = {
+  fa: { name: 'فارسی', dir: 'rtl' },
+  en: { name: 'English', dir: 'ltr' },
+  ar: { name: 'العربية', dir: 'rtl' },
+  tr: { name: 'Türkçe', dir: 'ltr' },
+  ru: { name: 'Русский', dir: 'ltr' },
+  fr: { name: 'Français', dir: 'ltr' },
+  es: { name: 'Español', dir: 'ltr' }
+};
+
+const TRANSLATIONS = {
+  fa: {
+    pageTitle: 'انتخاب دسته‌بندی | پلتفرم بازی‌ها',
+    headerTitle: 'انتخاب دسته‌بندی',
+    headerSubtitle: 'مجموعه بازی‌های کارتی، تخته‌ای و دورهمی',
+    tabGames: 'بازی‌ها',
+    categoriesTitle: 'دسته‌بندی بازی‌ها',
+    threeCategories: '۳ دسته‌بندی اصلی',
+    catCards: 'بازی‌های کارتی',
+    catBoard: 'بازی‌های رومیزی و تخته‌ای',
+    catParty: 'بازی‌های دورهمی',
+    viewGamesHint: 'مشاهده بازی‌ها ←',
+    backToCategories: '→ بازگشت به دسته‌بندی‌ها',
+    cardsCountTag: '۲ بازی فعال · ۳ به‌زودی',
+    boardCountTag: '۲ بازی فعال',
+    soonBadge: 'به‌زودی',
+    inDevelopment: 'در حال توسعه...',
+    enterGame: 'ورود به بازی',
+    gameHeartsTitle: 'بیدل',
+    gameHeartsDesc: 'فعال | ۴ نفره (تک‌نفره با ربات، آنلاین و شبکه محلی)',
+    gameHokmTitle: 'حکم',
+    gameHokmDesc: 'فعال | ۴ نفره تیمی (با یار و حریف هوشمند + قانون کت)',
+    gameShelemTitle: 'شلم',
+    gameSevenTitle: 'هفت خبیث',
+    game200Title: '۲۰۰',
+    gameChessTitle: 'شطرنج',
+    gameChessDesc: 'فعال | بازی با هوش مصنوعی، دونفره آفلاین و آنلاین',
+    gameMenchTitle: 'منچ',
+    gameMenchDesc: 'فعال | ۲ تا ۴ نفره (آنلاین، شبکه محلی و با ربات)',
+    gameGodfatherTitle: 'پدرخوانده',
+    gameZodiacTitle: 'زودیاک'
+  },
+  en: {
+    pageTitle: 'Select Category | Game Platform',
+    headerTitle: 'Select Category',
+    headerSubtitle: 'Card, Board & Party Games Hub',
+    tabGames: 'Games',
+    categoriesTitle: 'Game Categories',
+    threeCategories: '3 Main Categories',
+    catCards: 'Card Games',
+    catBoard: 'Tabletop & Board Games',
+    catParty: 'Party Games',
+    viewGamesHint: 'Browse Games →',
+    backToCategories: '← Back to Categories',
+    cardsCountTag: '2 Active · 3 Coming Soon',
+    boardCountTag: '2 Active Games',
+    soonBadge: 'Coming Soon',
+    inDevelopment: 'In development...',
+    enterGame: 'Play Now',
+    gameHeartsTitle: 'Hearts',
+    gameHeartsDesc: 'Active | 4 Players (Solo vs AI, Online & Local Network)',
+    gameHokmTitle: 'Hokm',
+    gameHokmDesc: 'Active | 4-Player Teams (Smart Teammate & Rivals + Kot Rule)',
+    gameShelemTitle: 'Shelem',
+    gameSevenTitle: 'Seven Evil',
+    game200Title: '200',
+    gameChessTitle: 'Chess',
+    gameChessDesc: 'Active | Play vs AI, Offline 2P & Online',
+    gameMenchTitle: 'Mench (Ludo)',
+    gameMenchDesc: 'Active | 2 to 4 Players (Online, Local Network & AI)',
+    gameGodfatherTitle: 'Godfather',
+    gameZodiacTitle: 'Zodiac'
+  },
+  ar: {
+    pageTitle: 'اختر الفئة | منصة الألعاب',
+    headerTitle: 'اختر الفئة',
+    headerSubtitle: 'مجموعة ألعاب الورق والألواح والألعاب الجماعية',
+    tabGames: 'الألعاب',
+    categoriesTitle: 'فئات الألعاب',
+    threeCategories: '٣ فئات رئيسية',
+    catCards: 'ألعاب الورق',
+    catBoard: 'ألعاب الطاولة والألواح',
+    catParty: 'ألعاب جماعية',
+    viewGamesHint: 'عرض الألعاب ←',
+    backToCategories: '→ العودة إلى الفئات',
+    cardsCountTag: '٢ نشطة · ٣ قريباً',
+    boardCountTag: '٢ ألعاب نشطة',
+    soonBadge: 'قريباً',
+    inDevelopment: 'قيد التطوير...',
+    enterGame: 'ابدأ اللعب',
+    gameHeartsTitle: 'هارتس (بيدل)',
+    gameHeartsDesc: 'نشط | ٤ لاعبين (فردي ضد الذكاء الاصطناعي، أونلاين وشبكة محلية)',
+    gameHokmTitle: 'حكم',
+    gameHokmDesc: 'نشط | ٤ لاعبين فرق (زميل وخصوم أذكياء + قانون الكت)',
+    gameShelemTitle: 'شلم',
+    gameSevenTitle: 'السبعة الشريرة',
+    game200Title: '٢٠٠',
+    gameChessTitle: 'الشطرنج',
+    gameChessDesc: 'نشط | ضد الذكاء الاصطناعي، لاعبان أوفلاين وأونلاين',
+    gameMenchTitle: 'ليدو (منش)',
+    gameMenchDesc: 'نشط | ٢ إلى ٤ لاعبين (أونلاين، شبكة محلية وروبوت)',
+    gameGodfatherTitle: 'العراب',
+    gameZodiacTitle: 'زودياك'
+  },
+  tr: {
+    pageTitle: 'Kategori Seçin | Oyun Platformu',
+    headerTitle: 'Kategori Seçin',
+    headerSubtitle: 'Kart, Masa ve Parti Oyunları Merkezi',
+    tabGames: 'Oyunlar',
+    categoriesTitle: 'Oyun Kategorileri',
+    threeCategories: '3 Ana Kategori',
+    catCards: 'Kart Oyunları',
+    catBoard: 'Masa ve Tahta Oyunları',
+    catParty: 'Parti Oyunları',
+    viewGamesHint: 'Oyunları Gör →',
+    backToCategories: '← Kategorilere Dön',
+    cardsCountTag: '2 Aktif · 3 Yakında',
+    boardCountTag: '2 Aktif Oyun',
+    soonBadge: 'Yakında',
+    inDevelopment: 'Geliştiriliyor...',
+    enterGame: 'Oyuna Gir',
+    gameHeartsTitle: 'Hearts',
+    gameHeartsDesc: 'Aktif | 4 Oyuncu (Bota Karşı, Çevrimiçi ve Yerel Ağ)',
+    gameHokmTitle: 'Hokm',
+    gameHokmDesc: 'Aktif | 4 Oyunculu Takım (Akıllı Eş ve Rakipler + Kot Kuralı)',
+    gameShelemTitle: 'Shelem',
+    gameSevenTitle: 'Yedi Bela',
+    game200Title: '200',
+    gameChessTitle: 'Satranç',
+    gameChessDesc: 'Aktif | Yapay Zeka, Çevrimdışı 2K ve Çevrimiçi',
+    gameMenchTitle: 'Kızma Birader (Mench)',
+    gameMenchDesc: 'Aktif | 2-4 Oyuncu (Çevrimiçi, Yerel Ağ ve Bot)',
+    gameGodfatherTitle: 'Baba (Godfather)',
+    gameZodiacTitle: 'Zodyak'
+  },
+  ru: {
+    pageTitle: 'Выбор категории | Игровая платформа',
+    headerTitle: 'Выбор категории',
+    headerSubtitle: 'Коллекция карточных, настольных и компанейских игр',
+    tabGames: 'Игры',
+    categoriesTitle: 'Категории игр',
+    threeCategories: '3 основные категории',
+    catCards: 'Карточные игры',
+    catBoard: 'Настольные игры',
+    catParty: 'Игры для компании',
+    viewGamesHint: 'Смотреть игры →',
+    backToCategories: '← Назад к категориям',
+    cardsCountTag: '2 активны · 3 скоро',
+    boardCountTag: '2 активные игры',
+    soonBadge: 'Скоро',
+    inDevelopment: 'В разработке...',
+    enterGame: 'Играть',
+    gameHeartsTitle: 'Червы (Hearts)',
+    gameHeartsDesc: 'Активно | 4 игрока (Против ИИ, онлайн и локальная сеть)',
+    gameHokmTitle: 'Хокм (Hokm)',
+    gameHokmDesc: 'Активно | 4 игрока 2×2 (Умный напарник и соперники)',
+    gameShelemTitle: 'Шелем',
+    gameSevenTitle: 'Злая семёрка',
+    game200Title: '200',
+    gameChessTitle: 'Шахматы',
+    gameChessDesc: 'Активно | Против ИИ, вдвоём офлайн и онлайн',
+    gameMenchTitle: 'Лудо (Mench)',
+    gameMenchDesc: 'Активно | От 2 до 4 игроков (Онлайн, LAN и с ботами)',
+    gameGodfatherTitle: 'Крёстный отец',
+    gameZodiacTitle: 'Зодиак'
+  },
+  fr: {
+    pageTitle: 'Choisir une catégorie | Plateforme de jeux',
+    headerTitle: 'Choisir une catégorie',
+    headerSubtitle: 'Collection de jeux de cartes, de plateau et de société',
+    tabGames: 'Jeux',
+    categoriesTitle: 'Catégories de jeux',
+    threeCategories: '3 catégories principales',
+    catCards: 'Jeux de cartes',
+    catBoard: 'Jeux de plateau et de société',
+    catParty: 'Jeux d’ambiance',
+    viewGamesHint: 'Voir les jeux →',
+    backToCategories: '← Retour aux catégories',
+    cardsCountTag: '2 actifs · 3 bientôt',
+    boardCountTag: '2 jeux actifs',
+    soonBadge: 'Bientôt',
+    inDevelopment: 'En développement...',
+    enterGame: 'Jouer',
+    gameHeartsTitle: 'Dame de Pique',
+    gameHeartsDesc: 'Actif | 4 joueurs (Solo IA, En ligne et Réseau local)',
+    gameHokmTitle: 'Hokm',
+    gameHokmDesc: 'Actif | 4 joueurs en équipe (Partenaire et rivaux IA)',
+    gameShelemTitle: 'Shelem',
+    gameSevenTitle: 'Sept maléfique',
+    game200Title: '200',
+    gameChessTitle: 'Échecs',
+    gameChessDesc: 'Actif | Contre IA, 2 joueurs hors ligne et en ligne',
+    gameMenchTitle: 'Ludo (Mench)',
+    gameMenchDesc: 'Actif | 2 à 4 joueurs (En ligne, Réseau local et IA)',
+    gameGodfatherTitle: 'Le Parrain',
+    gameZodiacTitle: 'Zodiaque'
+  },
+  es: {
+    pageTitle: 'Seleccionar categoría | Plataforma de juegos',
+    headerTitle: 'Seleccionar categoría',
+    headerSubtitle: 'Colección de juegos de cartas, mesa y fiesta',
+    tabGames: 'Juegos',
+    categoriesTitle: 'Categorías de juegos',
+    threeCategories: '3 categorías principales',
+    catCards: 'Juegos de cartas',
+    catBoard: 'Juegos de mesa y tablero',
+    catParty: 'Juegos de fiesta',
+    viewGamesHint: 'Ver juegos →',
+    backToCategories: '← Volver a categorías',
+    cardsCountTag: '2 activos · 3 próximamente',
+    boardCountTag: '2 juegos activos',
+    soonBadge: 'Próximamente',
+    inDevelopment: 'En desarrollo...',
+    enterGame: 'Entrar al juego',
+    gameHeartsTitle: 'Corazones',
+    gameHeartsDesc: 'Activo | 4 jugadores (Contra IA, en línea y red local)',
+    gameHokmTitle: 'Hokm',
+    gameHokmDesc: 'Activo | 4 jugadores en equipos (Compañero y rivales IA)',
+    gameShelemTitle: 'Shelem',
+    gameSevenTitle: 'Siete malvado',
+    game200Title: '200',
+    gameChessTitle: 'Ajedrez',
+    gameChessDesc: 'Activo | Contra IA, 2 jugadores sin conexión y en línea',
+    gameMenchTitle: 'Parchís / Ludo',
+    gameMenchDesc: 'Activo | 2 a 4 jugadores (En línea, red local y bots)',
+    gameGodfatherTitle: 'El Padrino',
+    gameZodiacTitle: 'Zodiaco'
+  }
+};
+
+function getSavedLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && LANG_META[saved]) return saved;
+  } catch (_) {}
+  return LANG_META[document.documentElement.lang] ? document.documentElement.lang : 'fa';
+}
+
+function setLangMenuOpen(open) {
+  const trigger = $('langTriggerBtn');
+  const dropdown = $('langDropdown');
+  if (!trigger || !dropdown) return;
+  dropdown.classList.toggle('hidden', !open);
+  trigger.setAttribute('aria-expanded', String(open));
+}
+
+function applyLanguage(lang) {
+  const safeLang = LANG_META[lang] ? lang : 'fa';
+  const meta = LANG_META[safeLang];
+  const dict = TRANSLATIONS[safeLang];
+  const root = document.documentElement;
+
+  root.lang = safeLang;
+  root.dir = meta.dir;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key] !== undefined) {
+      el.textContent = dict[key];
+    }
+  });
+
+  const labelEl = $('currentLangLabel');
+  if (labelEl) labelEl.textContent = meta.name;
+
+  document.querySelectorAll('.lang-option').forEach(btn => {
+    const isSelected = btn.dataset.lang === safeLang;
+    btn.classList.toggle('active', isSelected);
+    btn.setAttribute('aria-selected', String(isSelected));
+  });
+
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, safeLang);
+  } catch (_) {}
+
+  window.dispatchEvent(new CustomEvent('app:langchange', {
+    detail: { lang: safeLang, dir: meta.dir, t: key => dict[key] ?? key }
+  }));
+}
+
+window.AppI18n = {
+  getLang: getSavedLang,
+  setLang: applyLanguage,
+  t: key => {
+    const lang = getSavedLang();
+    return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || key;
+  }
+};
+
+$('langTriggerBtn').onclick = e => {
+  e.stopPropagation();
+  const isOpen = !$('langDropdown').classList.contains('hidden');
+  setLangMenuOpen(!isOpen);
+};
+
+document.querySelectorAll('.lang-option').forEach(btn => {
+  btn.onclick = e => {
+    e.stopPropagation();
+    applyLanguage(btn.dataset.lang);
+    setLangMenuOpen(false);
+  };
+});
+
+document.addEventListener('click', e => {
+  const wrap = $('langMenuWrap');
+  if (wrap && !wrap.contains(e.target)) {
+    setLangMenuOpen(false);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    setLangMenuOpen(false);
+  }
+});
+
+let lastGamePanel = 'tab-games';
+
+function showPanel(id) {
+  const target = $(id);
+  if (!target) return;
+  document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden'));
+  target.classList.remove('hidden');
+  lastGamePanel = id;
+
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    const isActive = t.dataset.tab === 'tab-games';
+    t.classList.toggle('active', isActive);
+    t.setAttribute('aria-selected', String(isActive));
+  });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.onclick = () => showPanel(lastGamePanel || 'tab-games');
+});
+
+document.querySelectorAll('[data-go]').forEach(el => {
+  const go = () => showPanel(el.dataset.go);
+  el.onclick = go;
+  el.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      go();
+    }
+  };
+});
+
+document.querySelectorAll('.game-card.active-game[onclick]').forEach(card => {
+  card.onkeydown = e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      card.click();
+    }
+  };
+});
+
+applyLanguage(getSavedLang());
+</script>
+</body>
+</html>
