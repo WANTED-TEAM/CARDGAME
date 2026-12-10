@@ -142,7 +142,6 @@
       letter-spacing: -0.3px;
     }
 
-    /* دکمه‌های یوزرنیم و تم در هدر */
     .header-right-tools {
       position: absolute;
       right: 20px;
@@ -178,7 +177,6 @@
       transform: translateY(-1px);
     }
 
-    /* بخش انتخاب زبان */
     .lang-switcher {
       position: absolute;
       left: 20px;
@@ -367,7 +365,6 @@
       line-height: 2;
     }
 
-    /* مودال‌ها */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -537,7 +534,6 @@
 </svg>
 
 <div id="homeScreen">
-  <!-- هدر وسط‌چین + یوزرنیم + تم پس‌زمینه + انتخاب زبان -->
   <div class="hub-header">
     <div class="header-right-tools">
       <button class="user-pill-btn" id="openUserBtn">
@@ -562,7 +558,6 @@
     </div>
   </div>
 
-  <!-- تب‌ها: بازی‌ها و درباره -->
   <div class="nav-tabs">
     <button class="nav-tab active" data-tab="tab-games">
       <svg class="ic"><use href="#i-pad"/></svg> <span data-i18n="tabGames">بازی‌ها</span>
@@ -572,7 +567,6 @@
     </button>
   </div>
 
-  <!-- انتخاب دسته‌بندی -->
   <div class="hub-panel" id="tab-games">
     <div class="games-grid">
       <div class="game-card active-game" data-go="tab-cat-cards">
@@ -590,7 +584,6 @@
     </div>
   </div>
 
-  <!-- دسته ۱: بازی‌های کارتی -->
   <div class="hub-panel hidden" id="tab-cat-cards">
     <button class="btn secondary" data-go="tab-games" style="margin-bottom:14px" data-i18n="backCats">→ بازگشت به دسته‌بندی‌ها</button>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-cards"/></svg> <span data-i18n="catCards">بازی‌های کارتی</span></h3>
@@ -626,7 +619,6 @@
     </div>
   </div>
 
-  <!-- دسته ۲: بازی‌های رومیزی و تخته‌ای -->
   <div class="hub-panel hidden" id="tab-cat-board">
     <button class="btn secondary" data-go="tab-games" style="margin-bottom:14px" data-i18n="backCats">→ بازگشت به دسته‌بندی‌ها</button>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-chess"/></svg> <span data-i18n="catBoard">بازی‌های رومیزی و تخته‌ای</span></h3>
@@ -644,7 +636,6 @@
     </div>
   </div>
 
-  <!-- دسته ۳: بازی‌های دورهمی -->
   <div class="hub-panel hidden" id="tab-cat-party">
     <button class="btn secondary" data-go="tab-games" style="margin-bottom:14px" data-i18n="backCats">→ بازگشت به دسته‌بندی‌ها</button>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-party"/></svg> <span data-i18n="catParty">بازی‌های دورهمی</span></h3>
@@ -664,7 +655,6 @@
     </div>
   </div>
 
-  <!-- پنل درباره -->
   <div class="hub-panel hidden" id="tab-about">
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-info"/></svg> <span data-i18n="aboutTitle">درباره پلتفرم</span></h3>
     <div class="about-box" id="aboutContent">
@@ -710,6 +700,7 @@ const $ = id => document.getElementById(id);
 let lastGamePanel = 'tab-games';
 let currentLang = 'fa';
 let currentUser = '';
+let currentBgKey = '';
 let currentBg = '';
 
 const DEFAULT_HUB_BG = 'radial-gradient(ellipse at 50% 18%, #6b1426 0%, #3b0914 48%, #1c0309 85%, #0d0104 100%)';
@@ -807,44 +798,58 @@ function saveHubState() {
   try { localStorage.setItem('hubLang', currentLang); } catch (e) {}
   try { localStorage.setItem('hubUser', currentUser); } catch (e) {}
   try {
+    if (currentBgKey) localStorage.setItem('hubBgKey', currentBgKey);
+    else localStorage.removeItem('hubBgKey');
     if (currentBg) localStorage.setItem('hubBg', currentBg);
     else localStorage.removeItem('hubBg');
   } catch (e) {}
-  try { window.name = JSON.stringify({ lang: currentLang, user: currentUser, bg: currentBg }); } catch (e) {}
+  try { window.name = JSON.stringify({ lang: currentLang, user: currentUser, bgKey: currentBgKey, bg: currentBg }); } catch (e) {}
 }
 
 function loadHubState() {
   const params = new URLSearchParams(location.search);
   let lang = params.get('lang');
   let user = params.get('user');
+  let bgKey = params.get('bg') || '';
   let bg = '';
 
   let wn = null;
   try { wn = JSON.parse(window.name); } catch (e) {}
   if (!lang && wn && wn.lang) lang = wn.lang;
   if (!user && wn && wn.user) user = wn.user;
+  if (!bgKey && wn && wn.bgKey) bgKey = wn.bgKey;
   if (wn && typeof wn.bg === 'string') bg = wn.bg;
 
   try {
     if (!lang) lang = localStorage.getItem('hubLang');
     if (!user) user = localStorage.getItem('hubUser');
+    if (!bgKey) bgKey = localStorage.getItem('hubBgKey') || '';
     if (!bg) bg = localStorage.getItem('hubBg') || '';
-    if (!bg) {
-      const hrt = JSON.parse(localStorage.getItem('hrtSettings') || 'null');
-      if (hrt && hrt.bg) bg = hrt.bg;
-    }
   } catch (e) {}
 
   currentLang = (lang === 'en') ? 'en' : 'fa';
   currentUser = (user || '').trim().slice(0, 20);
-  currentBg = bg || '';
+  currentBgKey = BG_PRESETS[bgKey] ? bgKey : '';
+  currentBg = currentBgKey ? BG_PRESETS[currentBgKey] : (bg || '');
 }
 
-function applyHubBg(bgVal) {
-  currentBg = bgVal || '';
+function applyHubBg(bgKey, customBgVal) {
+  if (bgKey && BG_PRESETS[bgKey]) {
+    currentBgKey = bgKey;
+    currentBg = BG_PRESETS[bgKey];
+  } else if (customBgVal) {
+    currentBgKey = '';
+    currentBg = customBgVal;
+  } else {
+    currentBgKey = '';
+    currentBg = '';
+  }
   const finalBg = currentBg || DEFAULT_HUB_BG;
   document.documentElement.style.setProperty('--bg-style', finalBg);
   document.body.style.setProperty('--bg-style', finalBg);
+  document.body.style.background = finalBg;
+  document.body.style.backgroundSize = 'cover';
+  document.body.style.backgroundAttachment = 'fixed';
   saveHubState();
 }
 
@@ -858,6 +863,7 @@ function openGame(file) {
   const params = new URLSearchParams();
   params.set('lang', currentLang);
   if (currentUser) params.set('user', currentUser);
+  if (currentBgKey) params.set('bg', currentBgKey);
   location.href = `${file}?${params.toString()}`;
 }
 
@@ -901,14 +907,11 @@ $('usernameInput').onkeydown = e => {
 $('openBgBtn').onclick = () => $('bgModal').classList.remove('hidden');
 $('closeBgBtn').onclick = () => $('bgModal').classList.add('hidden');
 document.querySelectorAll('.bg-preset-btn').forEach(btn => {
-  btn.onclick = () => {
-    const bg = BG_PRESETS[btn.dataset.bg];
-    if (bg) applyHubBg(bg);
-  };
+  btn.onclick = () => applyHubBg(btn.dataset.bg, '');
 });
 $('resetHubBgBtn').onclick = () => {
   $('hubBgFile').value = '';
-  applyHubBg('');
+  applyHubBg('', '');
 };
 $('hubBgFile').onchange = e => {
   const file = e.target.files && e.target.files[0];
@@ -924,7 +927,7 @@ $('hubBgFile').onchange = e => {
       cv.height = Math.round(img.height * ratio);
       cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
       const dataUrl = cv.toDataURL('image/jpeg', 0.8);
-      applyHubBg(`url('${dataUrl}') center/cover no-repeat fixed`);
+      applyHubBg('', `url('${dataUrl}') center/cover no-repeat fixed`);
     };
     img.src = ev.target.result;
   };
@@ -932,7 +935,7 @@ $('hubBgFile').onchange = e => {
 };
 
 loadHubState();
-applyHubBg(currentBg);
+applyHubBg(currentBgKey, currentBg);
 applyLang(currentLang);
 
 function showPanel(id) {
