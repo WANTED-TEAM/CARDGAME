@@ -1,61 +1,101 @@
 /**
- * lang.js
- * سیستم ترجمه خودکار + پر کردن خودکار یوزرنیم در تمام بازی‌ها (بیدل، حکم، شطرنج و منچ)
- * سازگار با وب، فایل محلی (file://) و خروجی exe
+ * lang.js (v1.0.7)
+ * ترجمه خودکار + یوزرنیم خودکار + اعمال قطعی رنگ پس‌زمینه در تمام بازی‌ها
  */
 (() => {
+  const BG_PRESETS = {
+    classic: 'radial-gradient(circle at 50% 35%, #166534 0%, #052e16 70%, #021a0c 100%)',
+    ocean:   'radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 75%, #020617 100%)',
+    royal:   'radial-gradient(circle at 50% 35%, #7f1d1d 0%, #2a0a0a 75%, #140404 100%)',
+    neon:    'radial-gradient(circle at 50% 35%, #3b0764 0%, #09090b 80%)'
+  };
+
   const readState = () => {
     const params = new URLSearchParams(location.search);
     let lang = params.get('lang');
     let user = params.get('user');
+    let bgKey = params.get('bg') || '';
+    let bg = BG_PRESETS[bgKey] || '';
 
     let wn = null;
     try { wn = JSON.parse(window.name); } catch {}
     if (!lang && wn && wn.lang) lang = wn.lang;
     if (!user && wn && wn.user) user = wn.user;
-    if (!lang && window.name && window.name.startsWith('hubLang=')) {
-      lang = window.name.split('=')[1];
-    }
+    if (!bgKey && wn && wn.bgKey) bgKey = wn.bgKey;
+    if (!bg && BG_PRESETS[bgKey]) bg = BG_PRESETS[bgKey];
+    if (!bg && wn && typeof wn.bg === 'string') bg = wn.bg;
 
     try {
       if (!lang) lang = localStorage.getItem('hubLang');
       if (!user) user = localStorage.getItem('hubUser');
+      if (!bgKey) bgKey = localStorage.getItem('hubBgKey') || '';
+      if (!bg && BG_PRESETS[bgKey]) bg = BG_PRESETS[bgKey];
+      if (!bg) bg = localStorage.getItem('hubBg') || '';
     } catch {}
 
     const finalLang = (lang === 'en') ? 'en' : 'fa';
     const finalUser = (user || '').trim().slice(0, 20);
+    const finalBg = (bg || '').trim();
 
     try { localStorage.setItem('hubLang', finalLang); } catch {}
     if (finalUser) { try { localStorage.setItem('hubUser', finalUser); } catch {} }
-    try { window.name = JSON.stringify({ lang: finalLang, user: finalUser }); } catch {}
+    if (bgKey) { try { localStorage.setItem('hubBgKey', bgKey); } catch {} }
+    if (finalBg) { try { localStorage.setItem('hubBg', finalBg); } catch {} }
+    try { window.name = JSON.stringify({ lang: finalLang, user: finalUser, bgKey, bg: finalBg }); } catch {}
 
-    return { lang: finalLang, user: finalUser };
+    return { lang: finalLang, user: finalUser, bg: finalBg };
   };
 
-  const { lang, user } = readState();
+  const state = readState();
 
-  // ================= پر کردن خودکار یوزرنیم در تمام بازی‌ها =================
+  // ================= اعمال قطعی پس‌زمینه با تگ style در head =================
+  function applyGlobalBg(bgVal) {
+    if (!bgVal) return;
+    let st = document.getElementById('hub-global-bg-style');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'hub-global-bg-style';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    st.textContent = `
+      :root { --bg-style: ${bgVal} !important; }
+      body {
+        background: ${bgVal} !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+      }
+    `;
+  }
+
+  // ================= پر کردن خودکار یوزرنیم =================
   function applySavedUsername() {
-    if (!user) return;
+    if (!state.user) return;
     const ids = ['soloNameInput', 'playerNameInput', 'offName1', 'peerName', 'lanName', 'wName'];
     ids.forEach(id => {
       const el = document.getElementById(id);
-      if (el && el.tagName === 'INPUT') el.value = user;
+      if (el && el.tagName === 'INPUT') el.value = state.user;
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      applySavedUsername();
-      setTimeout(applySavedUsername, 60);
-    });
-  } else {
+  const onReady = () => {
+    applyGlobalBg(state.bg);
     applySavedUsername();
-    setTimeout(applySavedUsername, 60);
+    setTimeout(() => {
+      applyGlobalBg(state.bg);
+      applySavedUsername();
+    }, 100);
+  };
+
+  applyGlobalBg(state.bg);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
   }
 
-  // ================= سیستم ترجمه (فقط در صورت انتخاب انگلیسی) =================
-  if (lang !== 'en') return;
+  // ================= سیستم ترجمه (فقط در حالت انگلیسی) =================
+  if (state.lang !== 'en') return;
 
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';
@@ -127,7 +167,6 @@
     'متوسط': 'Medium',
     'پیشرفته': 'Hard',
 
-    // بیدل (Hearts)
     'بیدل (Hearts)': 'Hearts',
     'بیدل (Hearts) | آنلاین و آفلاین': 'Hearts | Online & Offline',
     'بازی کارتی ۴ نفره با ربات، آنلاین و شبکه محلی': '4-Player Card Game (Bots, Online & LAN)',
@@ -168,7 +207,6 @@
     'پایان بازی!': 'Game Over!',
     'در انتظار میزبان برای شروع دست بعدی...': 'Waiting for host to start next hand...',
 
-    // حکم (Hokm)
     '👑 بازی حکم (Hokm)': '👑 Hokm',
     'بازی حکم (Hokm) | آنلاین و آفلاین': 'Hokm | Online & Offline',
     '۴ نفره تیمی | تک‌نفره با ربات و آنلاین با کد اتاق': '4-Player Team | Solo vs Bots & Online',
@@ -198,7 +236,6 @@
     '⚡ کت! (۲ امتیاز)': '⚡ Kot! (2 pts)',
     '🔥 حاکم کتی! (۳ امتیاز)': '🔥 Hakem Kot! (3 pts)',
 
-    // شطرنج (Chess)
     'شطرنج (Chess)': 'Chess',
     'شطرنج (Chess) | آنلاین و آفلاین': 'Chess | Online & Offline',
     'بازی تک‌نفره با هوش مصنوعی، دونفره آفلاین و آنلاین': 'AI, 2-Player Offline & Online Chess',
@@ -249,7 +286,6 @@
     'بازی مساوی (پات) شد!': 'Draw (Stalemate)!',
     'قوانین بازی شطرنج': 'Chess Rules',
 
-    // منچ (Ludo / Mench)
     'منچ (Ludo)': 'Ludo (Mench)',
     'منچ (Ludo) | آنلاین و آفلاین': 'Ludo | Online & Offline',
     'انتخاب حالت بازی، شخصی‌سازی مهره‌ها و اتصال چندنفره': 'Solo, Multiplayer & Customization',
