@@ -2,7 +2,6 @@
 <html lang="fa" dir="rtl">
 <head>
   <script src="net-optimizer.js"></script>
-  <script src="lang.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>انتخاب دسته‌بندی | پلتفرم بازی‌ها</title>
@@ -450,12 +449,12 @@
     <button class="btn secondary" data-go="tab-games" style="margin-bottom:14px" data-i18n="backCats">→ بازگشت به دسته‌بندی‌ها</button>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-cards"/></svg> <span data-i18n="catCards">بازی‌های کارتی</span></h3>
     <div class="games-grid">
-      <div class="game-card active-game" onclick="location.href='hearts.html'">
+      <div class="game-card active-game" onclick="openGame('hearts.html')">
         <div class="icon" style="color:#ef4444;"><svg class="ic"><use href="#i-heart"/></svg></div>
         <h3 data-i18n="gHearts">بیدل (Hearts)</h3>
         <p data-i18n="gHeartsDesc">فعال | ۴ نفره (تک‌نفره با ربات، آنلاین و شبکه محلی)</p>
       </div>
-      <div class="game-card active-game" onclick="location.href='hokm.html'">
+      <div class="game-card active-game" onclick="openGame('hokm.html')">
         <div class="icon"><svg class="ic"><use href="#i-crown"/></svg></div>
         <h3 data-i18n="gHokm">حکم (Hokm)</h3>
         <p data-i18n="gHokmDesc">فعال | ۴ نفره تیمی (با یار و حریف هوشمند + قانون کت)</p>
@@ -486,12 +485,12 @@
     <button class="btn secondary" data-go="tab-games" style="margin-bottom:14px" data-i18n="backCats">→ بازگشت به دسته‌بندی‌ها</button>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-chess"/></svg> <span data-i18n="catBoard">بازی‌های رومیزی و تخته‌ای</span></h3>
     <div class="games-grid">
-      <div class="game-card active-game" onclick="location.href='chess.html'">
+      <div class="game-card active-game" onclick="openGame('chess.html')">
         <div class="icon"><svg class="ic"><use href="#i-chess"/></svg></div>
         <h3 data-i18n="gChess">شطرنج</h3>
         <p data-i18n="gChessDesc">فعال | بازی با هوش مصنوعی، دونفره آفلاین و آنلاین</p>
       </div>
-      <div class="game-card active-game" onclick="location.href='mench.html'">
+      <div class="game-card active-game" onclick="openGame('mench.html')">
         <div class="icon"><svg class="ic"><use href="#i-dice"/></svg></div>
         <h3 data-i18n="gMench">منچ (Ludo)</h3>
         <p data-i18n="gMenchDesc">فعال | ۲ تا ۴ نفره (آنلاین، شبکه محلی و با ربات)</p>
@@ -531,6 +530,7 @@
 <script>
 const $ = id => document.getElementById(id);
 let lastGamePanel = 'tab-games';
+let currentLang = 'fa';
 
 const I18N = {
   fa: {
@@ -587,8 +587,13 @@ const I18N = {
   }
 };
 
+function openGame(file) {
+  location.href = `${file}?lang=${currentLang}`;
+}
+
 function applyLang(lang) {
   const l = I18N[lang] ? lang : 'fa';
+  currentLang = l;
   document.documentElement.lang = l;
   document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
   document.title = I18N[l].pageTitle;
@@ -600,13 +605,20 @@ function applyLang(lang) {
     btn.classList.toggle('active', btn.dataset.lang === l);
   });
   try { localStorage.setItem('hubLang', l); } catch (e) {}
+  try { window.name = 'hubLang=' + l; } catch (e) {}
 }
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.onclick = () => applyLang(btn.dataset.lang);
 });
 
-applyLang((() => { try { return localStorage.getItem('hubLang') || 'fa'; } catch (e) { return 'fa'; } })());
+const initLang = (() => {
+  const p = new URLSearchParams(location.search).get('lang');
+  if (p === 'en' || p === 'fa') return p;
+  if (window.name && window.name.startsWith('hubLang=')) return window.name.split('=')[1];
+  try { return localStorage.getItem('hubLang') || 'fa'; } catch (e) { return 'fa'; }
+})();
+applyLang(initLang);
 
 function showPanel(id) {
   document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden'));

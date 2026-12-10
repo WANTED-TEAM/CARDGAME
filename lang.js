@@ -1,10 +1,19 @@
 /**
  * lang.js
  * سیستم ترجمه خودکار مشترک برای تمام بازی‌ها (بیدل، حکم، شطرنج و منچ)
- * هماهنگ با انتخاب زبان (hubLang) در صفحه اصلی index.html
+ * سازگار با وب، فایل محلی (file://) و خروجی exe
  */
 (() => {
   const getLang = () => {
+    const p = new URLSearchParams(location.search).get('lang');
+    if (p === 'en' || p === 'fa') {
+      try { window.name = 'hubLang=' + p; } catch {}
+      try { localStorage.setItem('hubLang', p); } catch {}
+      return p;
+    }
+    if (window.name && window.name.startsWith('hubLang=')) {
+      return window.name.split('=')[1];
+    }
     try { return localStorage.getItem('hubLang') || 'fa'; } catch { return 'fa'; }
   };
 

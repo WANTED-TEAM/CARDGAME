@@ -1,11 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.2",
   "files": [
     "index.html",
     "chess.html",
     "hearts.html",
     "hokm.html",
     "mench.html",
-    "net-optimizer.js"
+    "net-optimizer.js",
+    "lang.js"
   ]
 }
