@@ -38,7 +38,6 @@
       overflow-x: hidden;
     }
 
-    /* الگوی هندسی لوزی/الماس شرابی و طلایی (طرح متمایز صفحه اصلی) */
     body::before {
       content: "";
       position: fixed;
@@ -71,6 +70,10 @@
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
 
     .ic {
       width: 1.15em;
@@ -96,7 +99,6 @@
       animation: fadeUp 0.35s ease;
     }
 
-    /* هدر وسط‌چین انتخاب دسته‌بندی + دکمه انتخاب زبان */
     .hub-header {
       position: relative;
       display: flex;
@@ -140,6 +142,37 @@
       letter-spacing: -0.3px;
     }
 
+    /* دکمه یوزرنیم در هدر */
+    .user-pill-btn {
+      position: absolute;
+      right: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 3, 7, 0.68);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      max-width: 185px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .user-pill-btn:hover {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #fbbf24;
+      transform: translateY(-1px);
+    }
+    html[dir="ltr"] .user-pill-btn {
+      right: auto;
+      left: 20px;
+    }
+
     /* بخش انتخاب زبان */
     .lang-switcher {
       position: absolute;
@@ -174,7 +207,6 @@
       box-shadow: 0 3px 10px var(--accent-glow);
     }
 
-    /* تب‌های بازی‌ها و درباره */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -330,6 +362,62 @@
       line-height: 2;
     }
 
+    /* مودال ساخت/ویرایش یوزرنیم */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 2, 5, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal-box {
+      background: linear-gradient(160deg, #2d0914, #140308);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: modalPop 0.22s ease;
+    }
+    .modal-box h3 {
+      margin: 0 0 8px;
+      color: #fef08a;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-box p {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .modal-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(15, 3, 7, 0.75);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    .modal-input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
     @media (max-width: 700px) {
       #homeScreen { padding: 14px 10px 24px; }
       .hub-header {
@@ -337,7 +425,7 @@
         border-radius: 18px;
         flex-direction: column;
       }
-      .lang-switcher {
+      .lang-switcher, .user-pill-btn {
         position: static;
       }
       .hub-panel { padding: 16px; border-radius: 18px; }
@@ -354,6 +442,10 @@
       <path d="M7 10v4M5 12h4"/>
       <circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/>
       <circle cx="18" cy="13" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/>
     </symbol>
     <symbol id="i-cards" viewBox="0 0 24 24">
       <rect x="4" y="6" width="11" height="15" rx="2"/>
@@ -401,8 +493,13 @@
 </svg>
 
 <div id="homeScreen">
-  <!-- هدر وسط‌چین + انتخاب زبان -->
+  <!-- هدر وسط‌چین + دکمه یوزرنیم + انتخاب زبان -->
   <div class="hub-header">
+    <button class="user-pill-btn" id="openUserBtn">
+      <svg class="ic"><use href="#i-user"/></svg>
+      <span id="userPillText">ساخت یوزرنیم</span>
+    </button>
+
     <div class="hub-title">
       <div class="hub-logo">
         <svg class="ic" style="width:26px;height:26px;"><use href="#i-pad"/></svg>
@@ -518,7 +615,7 @@
     </div>
   </div>
 
-  <!-- ==================== پنل درباره ==================== -->
+  <!-- پنل درباره -->
   <div class="hub-panel hidden" id="tab-about">
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-info"/></svg> <span data-i18n="aboutTitle">درباره پلتفرم</span></h3>
     <div class="about-box" id="aboutContent">
@@ -527,10 +624,24 @@
   </div>
 </div>
 
+<!-- مودال ساخت / ویرایش یوزرنیم -->
+<div class="modal-overlay hidden" id="userModal">
+  <div class="modal-box">
+    <h3><svg class="ic"><use href="#i-user"/></svg> <span data-i18n="userModalTitle">نام کاربری شما</span></h3>
+    <p data-i18n="userModalDesc">یک بار یوزرنیم خود را ثبت کنید تا به صورت خودکار در تمام بازی‌ها استفاده شود.</p>
+    <input type="text" id="usernameInput" class="modal-input" maxlength="20" placeholder="مثلاً: Ali" />
+    <div class="modal-actions">
+      <button class="btn" id="saveUserBtn" style="flex:1" data-i18n="saveUser">ذخیره</button>
+      <button class="btn secondary" id="closeUserBtn" data-i18n="cancel">انصراف</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 let lastGamePanel = 'tab-games';
 let currentLang = 'fa';
+let currentUser = '';
 
 const I18N = {
   fa: {
@@ -557,7 +668,13 @@ const I18N = {
     gMenchDesc: 'فعال | ۲ تا ۴ نفره (آنلاین، شبکه محلی و با ربات)',
     gGodfather: 'پدرخوانده (Godfather)',
     gZodiac: 'زودیاک (Zodiac)',
-    aboutTitle: 'درباره پلتفرم'
+    aboutTitle: 'درباره پلتفرم',
+    setUser: 'ساخت یوزرنیم',
+    userModalTitle: 'نام کاربری شما',
+    userModalDesc: 'یک بار یوزرنیم خود را ثبت کنید تا به صورت خودکار در تمام بازی‌ها استفاده شود.',
+    userPlaceholder: 'مثلاً: Ali',
+    saveUser: 'ذخیره',
+    cancel: 'انصراف'
   },
   en: {
     pageTitle: 'Select Category | Games Platform',
@@ -583,12 +700,52 @@ const I18N = {
     gMenchDesc: 'Active | 2 to 4 Players (Online, LAN & Bots)',
     gGodfather: 'Godfather',
     gZodiac: 'Zodiac',
-    aboutTitle: 'About Platform'
+    aboutTitle: 'About Platform',
+    setUser: 'Set Username',
+    userModalTitle: 'Your Username',
+    userModalDesc: 'Set your username once and it will be automatically filled in all games.',
+    userPlaceholder: 'e.g. Ali',
+    saveUser: 'Save',
+    cancel: 'Cancel'
   }
 };
 
+function saveHubState() {
+  try { localStorage.setItem('hubLang', currentLang); } catch (e) {}
+  try { localStorage.setItem('hubUser', currentUser); } catch (e) {}
+  try { window.name = JSON.stringify({ lang: currentLang, user: currentUser }); } catch (e) {}
+}
+
+function loadHubState() {
+  const params = new URLSearchParams(location.search);
+  let lang = params.get('lang');
+  let user = params.get('user');
+
+  let wn = null;
+  try { wn = JSON.parse(window.name); } catch (e) {}
+  if (!lang && wn && wn.lang) lang = wn.lang;
+  if (!user && wn && wn.user) user = wn.user;
+  if (!lang && window.name && window.name.startsWith('hubLang=')) lang = window.name.split('=')[1];
+
+  try {
+    if (!lang) lang = localStorage.getItem('hubLang');
+    if (!user) user = localStorage.getItem('hubUser');
+  } catch (e) {}
+
+  currentLang = (lang === 'en') ? 'en' : 'fa';
+  currentUser = (user || '').trim().slice(0, 20);
+}
+
+function updateUserUI() {
+  $('userPillText').textContent = currentUser || I18N[currentLang].setUser;
+  $('usernameInput').placeholder = I18N[currentLang].userPlaceholder;
+}
+
 function openGame(file) {
-  location.href = `${file}?lang=${currentLang}`;
+  const params = new URLSearchParams();
+  params.set('lang', currentLang);
+  if (currentUser) params.set('user', currentUser);
+  location.href = `${file}?${params.toString()}`;
 }
 
 function applyLang(lang) {
@@ -604,21 +761,32 @@ function applyLang(lang) {
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === l);
   });
-  try { localStorage.setItem('hubLang', l); } catch (e) {}
-  try { window.name = 'hubLang=' + l; } catch (e) {}
+  updateUserUI();
+  saveHubState();
 }
 
 document.querySelectorAll('.lang-btn').forEach(btn => {
   btn.onclick = () => applyLang(btn.dataset.lang);
 });
 
-const initLang = (() => {
-  const p = new URLSearchParams(location.search).get('lang');
-  if (p === 'en' || p === 'fa') return p;
-  if (window.name && window.name.startsWith('hubLang=')) return window.name.split('=')[1];
-  try { return localStorage.getItem('hubLang') || 'fa'; } catch (e) { return 'fa'; }
-})();
-applyLang(initLang);
+$('openUserBtn').onclick = () => {
+  $('usernameInput').value = currentUser;
+  $('userModal').classList.remove('hidden');
+  setTimeout(() => $('usernameInput').focus(), 50);
+};
+$('closeUserBtn').onclick = () => $('userModal').classList.add('hidden');
+$('saveUserBtn').onclick = () => {
+  currentUser = $('usernameInput').value.trim().slice(0, 20);
+  updateUserUI();
+  saveHubState();
+  $('userModal').classList.add('hidden');
+};
+$('usernameInput').onkeydown = e => {
+  if (e.key === 'Enter') $('saveUserBtn').click();
+};
+
+loadHubState();
+applyLang(currentLang);
 
 function showPanel(id) {
   document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden'));

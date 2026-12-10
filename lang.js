@@ -1,33 +1,68 @@
 /**
  * lang.js
- * سیستم ترجمه خودکار مشترک برای تمام بازی‌ها (بیدل، حکم، شطرنج و منچ)
+ * سیستم ترجمه خودکار + پر کردن خودکار یوزرنیم در تمام بازی‌ها (بیدل، حکم، شطرنج و منچ)
  * سازگار با وب، فایل محلی (file://) و خروجی exe
  */
 (() => {
-  const getLang = () => {
-    const p = new URLSearchParams(location.search).get('lang');
-    if (p === 'en' || p === 'fa') {
-      try { window.name = 'hubLang=' + p; } catch {}
-      try { localStorage.setItem('hubLang', p); } catch {}
-      return p;
+  const readState = () => {
+    const params = new URLSearchParams(location.search);
+    let lang = params.get('lang');
+    let user = params.get('user');
+
+    let wn = null;
+    try { wn = JSON.parse(window.name); } catch {}
+    if (!lang && wn && wn.lang) lang = wn.lang;
+    if (!user && wn && wn.user) user = wn.user;
+    if (!lang && window.name && window.name.startsWith('hubLang=')) {
+      lang = window.name.split('=')[1];
     }
-    if (window.name && window.name.startsWith('hubLang=')) {
-      return window.name.split('=')[1];
-    }
-    try { return localStorage.getItem('hubLang') || 'fa'; } catch { return 'fa'; }
+
+    try {
+      if (!lang) lang = localStorage.getItem('hubLang');
+      if (!user) user = localStorage.getItem('hubUser');
+    } catch {}
+
+    const finalLang = (lang === 'en') ? 'en' : 'fa';
+    const finalUser = (user || '').trim().slice(0, 20);
+
+    try { localStorage.setItem('hubLang', finalLang); } catch {}
+    if (finalUser) { try { localStorage.setItem('hubUser', finalUser); } catch {} }
+    try { window.name = JSON.stringify({ lang: finalLang, user: finalUser }); } catch {}
+
+    return { lang: finalLang, user: finalUser };
   };
 
-  if (getLang() !== 'en') return;
+  const { lang, user } = readState();
+
+  // ================= پر کردن خودکار یوزرنیم در تمام بازی‌ها =================
+  function applySavedUsername() {
+    if (!user) return;
+    const ids = ['soloNameInput', 'playerNameInput', 'offName1', 'peerName', 'lanName', 'wName'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.tagName === 'INPUT') el.value = user;
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      applySavedUsername();
+      setTimeout(applySavedUsername, 60);
+    });
+  } else {
+    applySavedUsername();
+    setTimeout(applySavedUsername, 60);
+  }
+
+  // ================= سیستم ترجمه (فقط در صورت انتخاب انگلیسی) =================
+  if (lang !== 'en') return;
 
   document.documentElement.lang = 'en';
   document.documentElement.dir = 'ltr';
 
-  // تبدیل اعداد فارسی به انگلیسی
   const faDigits = s => s.replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]);
 
-  // دیکشنری عبارات دقیق (مشترک + هر ۴ بازی)
   const EXACT = {
-    // مشترک و ناوبری
     'پلتفرم اصلی': 'Main Hub',
     'منوی اصلی': 'Main Menu',
     '🏠 منوی اصلی': '🏠 Main Menu',
@@ -251,7 +286,6 @@
     'قوانین بازی منچ (Ludo)': 'Ludo Rules'
   };
 
-  // ترجمه الگوهای پویا (متن‌هایی که عدد یا نام بازیکن دارند)
   const PATTERNS = [
     [/^سقف:\s*([0-9۰-۹]+)$/, (_, n) => `Target: ${faDigits(n)}`],
     [/^([0-9۰-۹]+)\s*کارت$/, (_, n) => `${faDigits(n)} cards`],
@@ -275,13 +309,9 @@
     const trimmed = raw.trim();
     if (!trimmed) return raw;
 
-    if (EXACT[trimmed]) {
-      return raw.replace(trimmed, EXACT[trimmed]);
-    }
+    if (EXACT[trimmed]) return raw.replace(trimmed, EXACT[trimmed]);
     for (const [re, fn] of PATTERNS) {
-      if (re.test(trimmed)) {
-        return raw.replace(trimmed, trimmed.replace(re, fn));
-      }
+      if (re.test(trimmed)) return raw.replace(trimmed, trimmed.replace(re, fn));
     }
     return raw;
   }
@@ -310,11 +340,8 @@
 
     const observer = new MutationObserver(mutations => {
       for (const m of mutations) {
-        if (m.type === 'characterData') {
-          processNode(m.target);
-        } else if (m.type === 'childList') {
-          m.addedNodes.forEach(processNode);
-        }
+        if (m.type === 'characterData') processNode(m.target);
+        else if (m.type === 'childList') m.addedNodes.forEach(processNode);
       }
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
