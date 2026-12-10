@@ -5,22 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بیدل (Hearts) | آنلاین و آفلاین</title>
   <script src="net-optimizer.js"></script>
+  <script src="lang.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
 
     :root {
-      --bg-style: radial-gradient(ellipse at 50% 14%, #7a1429 0%, #430916 46%, #1f030a 84%, #0c0104 100%);
-      --gold-light: #fef08a;
-      --gold: #fbbf24;
-      --accent: #f59e0b;
-      --accent-deep: #b45309;
-      --accent-glow: rgba(245, 158, 11, 0.42);
-      --panel-bg: rgba(24, 6, 12, 0.78);
-      --panel-border: rgba(251, 191, 36, 0.24);
-      --glass-highlight: rgba(255, 228, 230, 0.1);
+      --bg-style: radial-gradient(circle at 50% 35%, #166534 0%, #052e16 70%, #021a0c 100%);
       --card-bg: #ffffff;
       --card-text: #111827;
       --card-border: #e5e7eb;
+      --accent: #f59e0b;
+      --accent-glow: rgba(245, 158, 11, 0.42);
+      --panel-bg: rgba(10, 16, 30, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.13);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
     }
 
     * {
@@ -49,20 +47,9 @@
       position: fixed;
       inset: 0;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
-        radial-gradient(circle at 12% 82%, rgba(244, 63, 94, 0.18), transparent 48%),
-        radial-gradient(circle at 88% 76%, rgba(245, 158, 11, 0.12), transparent 46%),
-        repeating-linear-gradient(45deg, rgba(251, 191, 36, 0.036) 0, rgba(251, 191, 36, 0.036) 1px, transparent 1px, transparent 28px),
-        repeating-linear-gradient(-45deg, rgba(251, 191, 36, 0.036) 0, rgba(251, 191, 36, 0.036) 1px, transparent 1px, transparent 28px);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.76);
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.06), transparent 60%),
+        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+      background-size: 100% 100%, 22px 22px;
       pointer-events: none;
       z-index: 0;
     }
@@ -70,14 +57,11 @@
     .hidden { display: none !important; }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 2, 6, 0.5); }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, var(--gold), var(--accent-deep));
-      border-radius: 99px;
-    }
+    ::-webkit-scrollbar-track { background: rgba(2, 6, 23, 0.35); }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.45); border-radius: 99px; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes cardDrop {
@@ -109,8 +93,8 @@
     /* ================= صفحه منو (Hub Style) ================= */
     #homeScreen {
       width: 100%;
-      max-width: 1060px;
-      padding: 28px 16px 40px;
+      max-width: 1040px;
+      padding: 26px 16px 36px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -119,72 +103,60 @@
     }
 
     .hub-header {
-      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(135deg, rgba(56, 12, 25, 0.92), rgba(22, 4, 11, 0.82));
-      backdrop-filter: blur(20px) saturate(150%);
-      padding: 20px 24px;
-      border-radius: 24px;
-      border: 1px solid rgba(251, 191, 36, 0.34);
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), 0 0 32px rgba(245, 158, 11, 0.1), inset 0 1px 0 var(--glass-highlight);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.65));
+      backdrop-filter: blur(18px) saturate(140%);
+      padding: 18px 24px;
+      border-radius: 22px;
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
       flex-wrap: wrap;
       gap: 12px;
-      overflow: hidden;
-    }
-    .hub-header::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      opacity: 0.75;
     }
 
     .hub-title { display: flex; align-items: center; gap: 14px; }
     .hub-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, rgba(239, 68, 68, 0.28), rgba(251, 191, 36, 0.18));
-      border: 1px solid rgba(251, 191, 36, 0.52);
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(251, 191, 36, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #f87171;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      color: #ef4444;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
     .hub-title h1 {
       margin: 0;
       font-size: 22px;
       font-weight: 800;
-      background: linear-gradient(135deg, var(--gold-light) 0%, var(--accent) 100%);
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .hub-title small { color: #fde68a; opacity: 0.82; font-size: 12px; }
+    .hub-title small { color: #94a3b8; font-size: 12px; }
     .hub-actions { display: flex; gap: 8px; }
 
     .nav-tabs {
       display: flex;
       gap: 8px;
-      background: rgba(15, 3, 7, 0.68);
-      backdrop-filter: blur(14px);
+      background: rgba(2, 6, 23, 0.55);
+      backdrop-filter: blur(12px);
       padding: 6px;
-      border-radius: 18px;
-      border: 1px solid rgba(251, 191, 36, 0.2);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
     }
     .nav-tab {
       flex: 1;
       padding: 12px 16px;
-      border: 1px solid transparent;
-      border-radius: 13px;
+      border: none;
+      border-radius: 12px;
       background: transparent;
-      color: #e2e8f0;
+      color: #cbd5e1;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
@@ -194,22 +166,20 @@
       gap: 8px;
       transition: all 0.22s ease;
     }
-    .nav-tab:hover { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.16); color: #fff; }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
     .nav-tab.active {
-      background: linear-gradient(135deg, #fde047, var(--accent));
-      color: #1c0309;
-      border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: 0 6px 22px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      color: #0f172a;
+      box-shadow: 0 6px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
     }
 
     .hub-panel {
-      position: relative;
       background: var(--panel-bg);
-      backdrop-filter: blur(22px) saturate(145%);
+      backdrop-filter: blur(20px) saturate(135%);
       border: 1px solid var(--panel-border);
-      border-radius: 26px;
-      padding: 28px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.58), inset 0 1px 0 var(--glass-highlight);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--glass-highlight);
       animation: fadeUp 0.25s ease;
     }
 
@@ -230,39 +200,39 @@
     }
     .game-card {
       position: relative;
-      background: linear-gradient(165deg, rgba(66, 16, 31, 0.84), rgba(24, 5, 12, 0.96));
-      border: 1.5px solid rgba(245, 158, 11, 0.52);
-      border-radius: 22px;
-      padding: 28px 18px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.94));
+      border: 1.5px solid rgba(245, 158, 11, 0.5);
+      border-radius: 20px;
+      padding: 26px 18px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.25s cubic-bezier(.2, .8, .2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.24s cubic-bezier(.2, .8, .2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
       overflow: hidden;
     }
     .game-card:hover {
-      transform: translateY(-7px);
-      border-color: var(--gold);
-      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.58), 0 0 26px rgba(245, 158, 11, 0.3);
+      transform: translateY(-6px);
+      border-color: #fbbf24;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 158, 11, 0.25);
     }
     .game-card .icon {
-      width: 66px;
-      height: 66px;
+      width: 64px;
+      height: 64px;
       margin: 0 auto 14px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.2), rgba(127, 29, 29, 0.22));
-      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 18px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--accent);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 18px rgba(0, 0, 0, 0.35);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
       transition: transform 0.25s ease;
     }
-    .game-card .icon .ic { width: 32px; height: 32px; stroke-width: 1.65; }
-    .game-card:hover .icon { transform: scale(1.08) rotate(-2deg); }
-    .game-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--gold-light); font-weight: 800; }
-    .game-card p { margin: 0; font-size: 12.5px; color: #cbd5e1; line-height: 1.75; }
+    .game-card .icon .ic { width: 32px; height: 32px; stroke-width: 1.6; }
+    .game-card:hover .icon { transform: scale(1.08); }
+    .game-card h3 { margin: 0 0 8px; font-size: 17px; color: #fef08a; font-weight: 800; }
+    .game-card p { margin: 0; font-size: 12.5px; color: #94a3b8; line-height: 1.75; }
 
     /* فرم‌ها و کنترل‌ها */
     .form-grid {
@@ -272,36 +242,36 @@
       margin-bottom: 18px;
     }
     .field-group { display: flex; flex-direction: column; gap: 8px; }
-    .field-group label { font-size: 13px; color: #fde68a; font-weight: 700; }
+    .field-group label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
 
     input[type="text"], select, textarea {
       padding: 11px 14px;
       border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      background: rgba(14, 3, 7, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(2, 6, 23, 0.45);
       color: #fff;
       font-size: 13.5px;
       outline: none;
       transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
     input[type="text"]:focus, select:focus, textarea:focus {
-      border-color: var(--gold);
-      background: rgba(14, 3, 7, 0.85);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+      border-color: var(--accent);
+      background: rgba(2, 6, 23, 0.65);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
     }
     input[type="file"] {
       padding: 9px 12px;
       border-radius: 12px;
-      border: 1px dashed rgba(251, 191, 36, 0.35);
-      background: rgba(14, 3, 7, 0.55);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(2, 6, 23, 0.4);
       color: #e2e8f0;
       font-size: 12.5px;
       cursor: pointer;
     }
     textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: left; }
-    select option { background: #1f030a; color: #fff; }
+    select option { background: #0f172a; color: #fff; }
     input[type="color"] {
-      width: 44px; height: 34px; border: 2px solid rgba(251, 191, 36, 0.35); border-radius: 10px;
+      width: 44px; height: 34px; border: 2px solid rgba(255, 255, 255, 0.22); border-radius: 10px;
       background: transparent; cursor: pointer; padding: 2px;
     }
     .input-row { display: flex; gap: 8px; align-items: center; }
@@ -312,8 +282,8 @@
       min-width: 95px;
       padding: 9px 15px;
       border-radius: 12px;
-      border: 1px solid rgba(251, 191, 36, 0.2);
-      background: rgba(62, 15, 29, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
       color: #e2e8f0;
       font-size: 13px;
       font-weight: 700;
@@ -324,17 +294,17 @@
       gap: 7px;
       transition: all 0.18s ease;
     }
-    .pill-btn:hover { background: rgba(251, 191, 36, 0.12); transform: translateY(-1px); }
+    .pill-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
     .pill-btn.active {
-      background: rgba(245, 158, 11, 0.25);
-      border-color: var(--gold);
-      color: var(--gold-light);
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.26);
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.24);
     }
 
     .sub-card {
-      background: rgba(42, 10, 20, 0.62);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(251, 191, 36, 0.25);
       border-radius: 16px;
       padding: 14px 16px;
       margin-bottom: 16px;
@@ -344,28 +314,28 @@
       align-items: center;
       gap: 9px;
       padding: 6px 2px;
-      color: #f1f5f9;
+      color: #e2e8f0;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
-    .check-row input { width: 18px; height: 18px; accent-color: #f59e0b; cursor: pointer; flex: none; }
+    .check-row input { width: 18px; height: 18px; accent-color: #22c55e; cursor: pointer; flex: none; }
 
     .btn {
-      background: linear-gradient(135deg, #fde047 0%, var(--accent) 100%);
-      color: #1c0309;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: none;
       padding: 10px 18px;
-      border-radius: 13px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
     .btn:hover:not(:disabled) {
       filter: brightness(1.07);
@@ -373,15 +343,12 @@
       box-shadow: 0 10px 24px rgba(245, 158, 11, 0.32);
     }
     .btn.secondary {
-      background: linear-gradient(145deg, rgba(62, 15, 29, 0.9), rgba(32, 7, 16, 0.95));
-      color: #fef3c7;
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
-    .btn.secondary:hover:not(:disabled) {
-      background: linear-gradient(145deg, rgba(84, 20, 39, 0.95), rgba(44, 10, 22, 0.98));
-      border-color: rgba(251, 191, 36, 0.48);
-    }
-    .btn.success { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; border: none; }
+    .btn.secondary:hover:not(:disabled) { background: rgba(51, 65, 85, 0.92); }
+    .btn.success { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
     .btn.icon-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 16px; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
@@ -394,7 +361,7 @@
     .preset-card {
       padding: 15px 12px;
       border-radius: 14px;
-      border: 2px solid rgba(251, 191, 36, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.16);
       cursor: pointer;
       text-align: center;
       font-size: 13.5px;
@@ -402,13 +369,13 @@
       transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
-    .preset-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .preset-card:hover { border-color: #fbbf24; transform: translateY(-3px); }
 
     .net-box {
       margin-top: 14px;
       padding: 16px;
-      background: rgba(14, 3, 7, 0.62);
-      border: 1px solid rgba(251, 191, 36, 0.2);
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 16px;
       line-height: 1.9;
       font-size: 13px;
@@ -416,9 +383,9 @@
     .net-status { margin-top: 12px; font-size: 13.5px; color: #fde68a; line-height: 1.8; }
     .lobby-list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
     .lobby-chip {
-      background: rgba(251, 191, 36, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: var(--gold-light);
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
       padding: 5px 12px;
       border-radius: 99px;
       font-size: 12.5px;
@@ -442,12 +409,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(135deg, rgba(46, 10, 21, 0.88), rgba(20, 4, 10, 0.82));
-      backdrop-filter: blur(18px);
+      background: rgba(8, 13, 26, 0.72);
+      backdrop-filter: blur(16px);
       padding: 10px 16px;
       border-radius: 18px;
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--glass-highlight);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--glass-highlight);
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -459,10 +426,10 @@
       justify-content: center;
     }
     .score-pill {
-      background: rgba(62, 15, 29, 0.55);
+      background: rgba(255, 255, 255, 0.07);
       padding: 6px 12px;
       border-radius: 99px;
-      border: 1px solid rgba(251, 191, 36, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.13);
       font-size: 12.5px;
       display: flex;
       align-items: center;
@@ -470,10 +437,10 @@
       transition: all 0.22s ease;
     }
     .score-pill.active-turn {
-      background: linear-gradient(135deg, #fde047, var(--accent));
-      color: #1c0309;
+      background: linear-gradient(135deg, #fcd34d, #f59e0b);
+      color: #0f172a;
       font-weight: 800;
-      border-color: var(--gold-light);
+      border-color: #fef08a;
       animation: turnPulse 1.9s infinite;
     }
     .badge-heart {
@@ -504,21 +471,23 @@
 
     .status-bar {
       text-align: center;
-      background: rgba(24, 6, 12, 0.78);
+      background: linear-gradient(90deg, rgba(8, 13, 26, 0.4), rgba(8, 13, 26, 0.72) 50%, rgba(8, 13, 26, 0.4));
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(251, 191, 36, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       padding: 10px 16px;
       border-radius: 14px;
       font-size: 14px;
       font-weight: 600;
-      color: var(--gold-light);
+      color: #fef08a;
     }
 
     #turnBar { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #e2e8f0; padding: 0 4px; }
     #turnBar .tb { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); }
-    #turnFill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #fde047, #f59e0b); border-radius: 99px; transition: width .25s linear, background .6s; box-shadow: 0 0 10px rgba(245, 158, 11, 0.6); }
+    #turnFill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #2dd4bf, #38bdf8); border-radius: 99px; transition: width .25s linear, background .6s; box-shadow: 0 0 10px rgba(45, 212, 191, 0.6); }
     #turnFill.late { background: linear-gradient(90deg, #f59e0b, #ef4444); box-shadow: 0 0 12px rgba(239, 68, 68, 0.65); }
-    #turnNum { min-width: 22px; text-align: center; color: var(--gold-light); font-weight: 800; }
+    #turnNum { min-width: 22px; text-align: center; color: #fef08a; font-weight: 800; }
+
+    .top-player { display: flex; justify-content: center; }
 
     .middle-row {
       display: grid;
@@ -531,32 +500,39 @@
 
     .npc-box {
       text-align: center;
-      background: rgba(24, 6, 12, 0.74);
+      background: rgba(8, 13, 26, 0.58);
       backdrop-filter: blur(12px);
-      padding: 16px 10px;
+      padding: 12px 14px;
       border-radius: 18px;
       font-size: 13.5px;
       font-weight: 700;
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--glass-highlight);
+      border: 1.5px solid rgba(255, 255, 255, 0.13);
+      min-width: 130px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 var(--glass-highlight);
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .npc-box.active-turn {
+      border-color: #fcd34d;
+      transform: scale(1.03);
+      animation: turnPulse 1.6s infinite;
     }
     .npc-cards-count {
       display: inline-block;
       margin-top: 8px;
       padding: 3px 10px;
       border-radius: 99px;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
       font-size: 11.5px;
-      color: var(--gold-light);
+      color: #a7f3d0;
     }
 
     .trick-zone {
       position: relative;
       height: 275px;
-      background: radial-gradient(ellipse at center, rgba(122, 20, 41, 0.35) 0%, rgba(12, 1, 4, 0.62) 100%);
-      border: 2px solid rgba(251, 191, 36, 0.35);
-      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.62), inset 0 0 0 10px rgba(0, 0, 0, 0.16), 0 14px 36px rgba(0, 0, 0, 0.45);
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.36) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.28);
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55), inset 0 0 0 10px rgba(0, 0, 0, 0.14), 0 14px 36px rgba(0, 0, 0, 0.38);
       border-radius: 140px;
       display: flex;
       justify-content: center;
@@ -567,14 +543,14 @@
       position: absolute;
       inset: 12px;
       border-radius: 130px;
-      border: 1px dashed rgba(251, 191, 36, 0.28);
+      border: 1px dashed rgba(251, 191, 36, 0.22);
       pointer-events: none;
     }
 
     #passTray {
       position: relative;
       z-index: 20;
-      background: linear-gradient(160deg, rgba(46, 10, 21, 0.96), rgba(18, 3, 8, 0.98));
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.95), rgba(8, 13, 26, 0.96));
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       border-radius: 20px;
       padding: 14px 18px;
@@ -583,7 +559,7 @@
       min-width: 265px;
       animation: modalPop 0.22s ease;
     }
-    #passTrayTitle { font-size: 13.5px; font-weight: 800; color: var(--gold-light); margin-bottom: 10px; }
+    #passTrayTitle { font-size: 13.5px; font-weight: 800; color: #fef08a; margin-bottom: 10px; }
     .pass-slots { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
     .pass-slot {
       width: 74px;
@@ -599,7 +575,7 @@
       font-weight: 800;
     }
     .pass-slot .card { margin: 0 !important; animation: cardDrop 0.2s ease; }
-    #passTrayHint { font-size: 11.5px; color: #cbd5e1; }
+    #passTrayHint { font-size: 11.5px; color: #94a3b8; }
 
     .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 2; }
     .trick-slot .card { animation: cardDrop 0.24s cubic-bezier(.2, .9, .3, 1.1); cursor: default; }
@@ -610,24 +586,63 @@
     .slot-label {
       font-size: 11px;
       font-weight: 700;
-      background: rgba(20, 4, 10, 0.88);
-      border: 1px solid rgba(251, 191, 36, 0.24);
+      background: rgba(2, 6, 23, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 2px 10px;
       border-radius: 99px;
     }
 
+    /* بخش دست بازیکن (مشابه حکم: جمع شدن خودکار در غیر نوبت) */
     .hand-area {
-      background: rgba(24, 6, 12, 0.76);
+      background: rgba(8, 13, 26, 0.62);
       backdrop-filter: blur(14px);
-      padding: 16px 18px 20px;
+      padding: 14px 18px 20px;
       border-radius: 22px;
       text-align: center;
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--glass-highlight);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
+      transition: padding 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
     }
-    .hand-header { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-    .hand-title { font-size: 14.5px; color: var(--gold-light); font-weight: 800; }
-    .cards-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; min-height: 112px; align-items: center; }
+    .hand-area.my-turn {
+      border-color: #fcd34d;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-glow);
+    }
+    .hand-area.collapsed {
+      padding: 10px 18px;
+    }
+    .hand-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      transition: margin 0.3s ease;
+    }
+    .hand-area.collapsed .hand-header {
+      margin-bottom: 0;
+    }
+    .hand-title { font-size: 14.5px; color: #fef08a; font-weight: 800; }
+    .cards-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 112px;
+      max-height: 260px;
+      align-items: center;
+      opacity: 1;
+      transform: translateY(0);
+      transition: max-height 0.35s ease, min-height 0.35s ease, opacity 0.25s ease, transform 0.3s ease;
+    }
+    .hand-area.collapsed .cards-row {
+      max-height: 0;
+      min-height: 0;
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+    }
     #handCards { gap: 4px; padding: 6px 8px; }
     #handCards .card { margin-inline: -4px; }
     #handCards .card.playable:hover { margin-inline: 2px; }
@@ -656,7 +671,7 @@
     .card.red { color: #dc2626; }
     .card.playable:hover {
       transform: translateY(-16px) scale(1.06);
-      border-color: var(--gold);
+      border-color: #fbbf24;
       box-shadow: 0 18px 30px rgba(0, 0, 0, 0.6), 0 0 18px var(--accent-glow);
       z-index: 10;
     }
@@ -678,7 +693,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(12, 1, 4, 0.8);
+      background: rgba(2, 6, 23, 0.78);
       backdrop-filter: blur(8px);
       display: flex;
       justify-content: center;
@@ -687,7 +702,7 @@
       padding: 16px;
     }
     .modal-box {
-      background: linear-gradient(160deg, #3b0914, #180309);
+      background: linear-gradient(160deg, #131d33, #0b1120);
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       border-radius: 24px;
       padding: 26px;
@@ -695,11 +710,11 @@
       width: 100%;
       max-height: 85vh;
       overflow-y: auto;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
       animation: modalPop 0.22s ease;
     }
-    .modal-box h2 { margin-top: 0; color: var(--gold-light); font-size: 19px; border-bottom: 1px solid rgba(251, 191, 36, 0.18); padding-bottom: 12px; display: flex; align-items: center; gap: 8px; }
-    .modal-box ul, .modal-box ol { padding-right: 20px; line-height: 2; font-size: 13.5px; color: #f1f5f9; }
+    .modal-box h2 { margin-top: 0; color: #fef08a; font-size: 19px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .modal-box ul, .modal-box ol { padding-right: 20px; line-height: 2; font-size: 13.5px; color: #e2e8f0; }
     .modal-footer { margin-top: 20px; text-align: left; }
 
     @media (max-width: 700px) {
@@ -711,7 +726,7 @@
       .trick-zone::before { border-radius: 34px; inset: 8px; }
       .slot-1 { left: 6px; }
       .slot-3 { right: 6px; }
-      .npc-box { font-size: 11px; padding: 10px 4px; border-radius: 14px; }
+      .npc-box { font-size: 11px; padding: 10px 4px; border-radius: 14px; min-width: 0; }
       .card { width: 50px; height: 74px; padding: 3px 4px; border-radius: 9px; }
       .pass-slot { width: 52px; height: 76px; }
       #passTray { min-width: 200px; padding: 10px 12px; }
@@ -1111,15 +1126,15 @@
   <div class="hub-panel hidden" id="tab-custom">
     <h3 style="margin-top:0; color:#fde68a; font-size:15px;"><svg class="ic"><use href="#i-spark"/></svg> تم‌های آماده میز و کارت:</h3>
     <div class="preset-grid">
-      <div class="preset-card" style="background:linear-gradient(135deg,#7a1429,#1f030a);" onclick="applyPreset('royal')">سلطنتی شرابی (پیش‌فرض)</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#166534,#052e16);" onclick="applyPreset('classic')">کازینو کلاسیک</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#1e3a8a,#0f172a);" onclick="applyPreset('ocean')">اقیانوس شب</div>
+      <div class="preset-card" style="background:linear-gradient(135deg,#7f1d1d,#2a0a0a);" onclick="applyPreset('royal')">سلطنتی قرمز</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#3b0764,#09090b);" onclick="applyPreset('neon')">دارک نئونی</div>
     </div>
 
     <div class="field-group" style="margin-bottom:18px">
       <label>پیش‌نمایش زنده کارت‌ها:</label>
-      <div class="cards-row" id="cardPreview" style="background:var(--bg-style);background-size:cover;border-radius:14px;padding:18px;border:1px solid rgba(251,191,36,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.45)"></div>
+      <div class="cards-row" id="cardPreview" style="background:var(--bg-style);background-size:cover;border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 24px rgba(0,0,0,.4)"></div>
     </div>
 
     <div class="form-grid">
@@ -1129,7 +1144,7 @@
           <input type="file" id="customBgFile" accept="image/*" style="flex:1; min-width:180px;" />
           <button class="btn secondary" id="resetBgBtn">پیش‌فرض</button>
         </div>
-        <small id="bgUploadMsg" style="color:#cbd5e1; font-size:11.5px;"></small>
+        <small id="bgUploadMsg" style="color:#94a3b8; font-size:11.5px;"></small>
       </div>
       <div class="field-group">
         <label>شخصی‌سازی رنگ کارت‌ها:</label>
@@ -1141,7 +1156,7 @@
       </div>
     </div>
 
-    <hr style="border:none;border-top:1px solid rgba(251,191,36,0.16);margin:18px 0;">
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.12);margin:18px 0;">
     <h3 style="margin-top:0; color:#fde68a; font-size:15px;"><svg class="ic"><use href="#i-palette"/></svg> طرح کارت‌های عکس‌دار (سرباز، بی‌بی، شاه) و آس:</h3>
     <div class="pill-group" id="cardFaceStyleGroup" style="margin-bottom:6px;">
       <button class="pill-btn active" data-face="royal">سلطنتی کلاسیک</button>
@@ -1160,7 +1175,7 @@
         <svg class="ic"><use href="#i-home"/></svg> خروج
       </button>
       <button class="btn secondary icon-btn" id="gameHelpBtn" title="قوانین بازی بیدل">؟</button>
-      <span id="targetBadge" style="font-size:12px; color:#fde68a; background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.3); padding:4px 10px; border-radius:99px;">سقف: ۱۰۰</span>
+      <span id="targetBadge" style="font-size:12px; color:#a7f3d0; background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:8px;">سقف: ۱۰۰</span>
     </div>
     <div class="scoreboard" id="scoreboard"></div>
   </div>
@@ -1168,8 +1183,15 @@
   <div class="status-bar" id="statusBar">در حال آماده‌سازی...</div>
   <div id="turnBar" class="hidden"><span id="turnLbl"></span><div class="tb"><i id="turnFill"></i></div><b id="turnNum"></b></div>
 
+  <div class="top-player">
+    <div class="npc-box" id="box-2">
+      <div id="name-2">ربات ۲</div>
+      <div class="npc-cards-count" id="count-2">۱۳ کارت</div>
+    </div>
+  </div>
+
   <div class="middle-row">
-    <div class="npc-box">
+    <div class="npc-box" id="box-1">
       <div id="name-1">ربات ۱</div>
       <div class="npc-cards-count" id="count-1">۱۳ کارت</div>
     </div>
@@ -1191,16 +1213,19 @@
       <div class="trick-slot slot-3" id="slot-3"></div>
     </div>
 
-    <div class="npc-box">
+    <div class="npc-box" id="box-3">
       <div id="name-3">ربات ۳</div>
       <div class="npc-cards-count" id="count-3">۱۳ کارت</div>
     </div>
   </div>
 
-  <div class="hand-area">
+  <div class="hand-area" id="handArea">
     <div class="hand-header">
       <div class="hand-title" id="handTitle">دست شما</div>
-      <button class="btn hidden" id="confirmPassBtn" style="padding:6px 16px; font-size:13px;">تأیید پاس ۳ کارت</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn hidden" id="confirmPassBtn" style="padding:6px 16px; font-size:13px;">تأیید پاس ۳ کارت</button>
+        <button class="btn secondary hidden" id="toggleHandBtn" style="padding:4px 12px; font-size:12px;">👁️ نمایش کارت‌ها</button>
+      </div>
     </div>
     <div class="cards-row" id="handCards"></div>
   </div>
@@ -1219,7 +1244,7 @@
 <div class="modal-overlay hidden" id="modeHelpModal">
   <div class="modal-box">
     <h2 id="modeHelpTitle">راهنمای روش بازی</h2>
-    <div id="modeHelpBody" style="line-height:1.95; font-size:13.5px; color:#f1f5f9;"></div>
+    <div id="modeHelpBody" style="line-height:1.95; font-size:13.5px; color:#e2e8f0;"></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal('modeHelpModal')">متوجه شدم</button>
     </div>
@@ -1288,6 +1313,8 @@ let cardFaceStyle = 'royal';
 let lastPassRound = -1;
 let hasSubmittedPass = false;
 let revealTimer = null;
+let manualPeek = false;
+let lastWasMyTurn = false;
 
 const FACE_SVGS = {
   royal: {
@@ -1759,13 +1786,13 @@ setupPillGroup('lanBotDiffGroup', b => lanBotDiff = b.dataset.diff);
 setupPillGroup('wBotDiffGroup', b => wBotDiff = b.dataset.diff);
 
 // ================= شخصی‌سازی ظاهر کارت و میز =================
-const DEFAULT_BG = 'radial-gradient(ellipse at 50% 14%, #7a1429 0%, #430916 46%, #1f030a 84%, #0c0104 100%)';
+const DEFAULT_BG = 'radial-gradient(circle at 50% 35%, #166534 0%, #052e16 70%, #021a0c 100%)';
 
 function applyPreset(name) {
   const presets = {
-    royal:   { bg: DEFAULT_BG, cBg: '#ffffff', cBorder: '#e5e7eb', cText: '#111827' },
-    classic: { bg: 'radial-gradient(circle at 50% 35%, #166534 0%, #052e16 70%, #021a0c 100%)', cBg: '#ffffff', cBorder: '#e5e7eb', cText: '#111827' },
+    classic: { bg: DEFAULT_BG, cBg: '#ffffff', cBorder: '#e5e7eb', cText: '#111827' },
     ocean:   { bg: 'radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 75%, #020617 100%)', cBg: '#f8fafc', cBorder: '#93c5fd', cText: '#0f172a' },
+    royal:   { bg: 'radial-gradient(circle at 50% 35%, #7f1d1d 0%, #2a0a0a 75%, #140404 100%)', cBg: '#fef3c7', cBorder: '#f59e0b', cText: '#1c1917' },
     neon:    { bg: 'radial-gradient(circle at 50% 35%, #3b0764 0%, #09090b 80%)', cBg: '#1e293b', cBorder: '#a855f7', cText: '#f8fafc' }
   };
   const p = presets[name];
@@ -1853,6 +1880,42 @@ const handCardsEl = $('handCards');
 const confirmPassBtn = $('confirmPassBtn');
 const roundOverlay = $('roundOverlay');
 
+// مکانیزم باز و بسته شدن خودکار دست (مشابه حکم)
+function syncHandCollapse() {
+  const myHandCount = (hands[mySeat] || []).length;
+  const isMyPass = (phase === 'pass') && !(isOnline && hasSubmittedPass);
+  const isMyPlay = (phase === 'play') && (currentPlayer === mySeat);
+  const isMyActive = isMyPass || isMyPlay;
+
+  if (isMyActive) {
+    manualPeek = false;
+  } else if (lastWasMyTurn) {
+    manualPeek = false;
+  }
+  lastWasMyTurn = isMyActive;
+
+  const handArea = $('handArea');
+  const toggleBtn = $('toggleHandBtn');
+  const shouldCollapse = !isMyActive && !manualPeek;
+
+  handArea.classList.toggle('collapsed', shouldCollapse);
+  handArea.classList.toggle('my-turn', isMyActive);
+
+  if (isMyActive) {
+    toggleBtn.classList.add('hidden');
+  } else {
+    toggleBtn.classList.remove('hidden');
+    toggleBtn.textContent = manualPeek ? '🔽 بستن کارت‌ها' : `👁️ نمایش کارت‌ها (${myHandCount})`;
+  }
+}
+
+$('toggleHandBtn').onclick = () => {
+  manualPeek = !manualPeek;
+  const myHandCount = (hands[mySeat] || []).length;
+  $('handArea').classList.toggle('collapsed', !manualPeek);
+  $('toggleHandBtn').textContent = manualPeek ? '🔽 بستن کارت‌ها' : `👁️ نمایش کارت‌ها (${myHandCount})`;
+};
+
 $('gameHelpBtn').onclick = () => openModal('gameHelpModal');
 $('backHomeBtn').onclick = () => {
   clearInterval(revealTimer);
@@ -1868,6 +1931,8 @@ $('startSoloBtn').onclick = () => {
   cleanupNet();
   isOnline = false;
   mySeat = 0;
+  manualPeek = false;
+  lastWasMyTurn = false;
   optPassRule = $('soloPassRule').checked;
   optJdRule = $('soloJdRule').checked;
 
@@ -1938,10 +2003,15 @@ function updateScoreboard() {
       ${optJdRule && roundHasJD[i] ? '<span class="badge-jd" title="سرباز خشت">♦-10</span>' : ''}
     </div>
   `).join('');
-  $('name-1').textContent = PLAYERS[(mySeat + 1) % 4].name;
-  $('name-3').textContent = PLAYERS[(mySeat + 3) % 4].name;
-  $('count-1').textContent = `${hands[(mySeat + 1) % 4].length} کارت`;
-  $('count-3').textContent = `${hands[(mySeat + 3) % 4].length} کارت`;
+
+  [1, 2, 3].forEach(offset => {
+    const seat = (mySeat + offset) % 4;
+    $(`name-${offset}`).textContent = PLAYERS[seat].name;
+    $(`count-${offset}`).textContent = `${hands[seat].length} کارت`;
+    const box = $(`box-${offset}`);
+    if (box) box.classList.toggle('active-turn', phase === 'play' && currentPlayer === seat);
+  });
+
   saveSolo();
 }
 
@@ -1978,6 +2048,8 @@ function showReceivedCards(cards, onDone) {
     slot.appendChild(el);
     slots.appendChild(slot);
   });
+
+  syncHandCollapse();
 
   let sec = 5;
   hint.textContent = `شروع بازی تا ${sec} ثانیه دیگر...`;
@@ -2066,6 +2138,8 @@ function renderPassHand(pIdx) {
       }
     }));
   });
+
+  syncHandCollapse();
 }
 
 confirmPassBtn.onclick = () => {
@@ -2085,6 +2159,7 @@ confirmPassBtn.onclick = () => {
     rec[(i + off) % 4] = passSelections[i];
   }
   for (let i = 0; i < 4; i++) { hands[i].push(...rec[i]); sortHand(hands[i]); }
+  phase = 'pass_reveal';
   renderHumanHand(mySeat);
   showReceivedCards(rec[mySeat], () => beginTrickPlay());
 };
@@ -2130,6 +2205,7 @@ function renderHumanHand(pIdx) {
       else playCard(pIdx, c);
     }));
   });
+  syncHandCollapse();
 }
 
 function playCard(pIdx, card) {
@@ -2197,7 +2273,7 @@ function endRound() {
 
   $('roundTitle').innerHTML = gameOver ? `${svgIcon('trophy')} پایان بازی!` : `پایان دست ${roundNumber + 1}`;
   let html = moonMsg + PLAYERS.map((p, i) =>
-    `<div>${p.name}: <b>${totalScores[i]}</b> امتیاز کل <small style="color:#cbd5e1;">(این دست: ${roundScores[i] >= 0 ? '+' + roundScores[i] : roundScores[i]})</small></div>`
+    `<div>${p.name}: <b>${totalScores[i]}</b> امتیاز کل <small style="color:#94a3b8;">(این دست: ${roundScores[i] >= 0 ? '+' + roundScores[i] : roundScores[i]})</small></div>`
   ).join('');
 
   const nextBtn = $('nextRoundBtn');
@@ -2385,6 +2461,8 @@ function cleanupNet() {
   isOnline = false;
   lastPassRound = -1;
   hasSubmittedPass = false;
+  manualPeek = false;
+  lastWasMyTurn = false;
 }
 
 function drawQR(cv, text) {
@@ -3065,7 +3143,8 @@ function resumeSolo() {
     hands, currentTrick, currentPlayer, trickNumber, roundNumber, heartsBroken,
     gameOver, phase, passSelections, targetScore, optPassRule, optJdRule, soloBotDiff
   } = data);
-  isOnline = false; mySeat = 0; $('targetBadge').textContent = `سقف: ${targetScore}`;
+  isOnline = false; mySeat = 0; manualPeek = false; lastWasMyTurn = false;
+  $('targetBadge').textContent = `سقف: ${targetScore}`;
   homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); renderTrick(); updateScoreboard();
   if (trickNumber > 13) $('nextRoundBtn').onclick();
   else if (currentTrick.length === 4) setTimeout(resolveTrick, 500);
