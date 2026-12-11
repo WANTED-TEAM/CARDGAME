@@ -74,6 +74,10 @@
       from { opacity: 0; transform: scale(0.92) translateY(10px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
+    @keyframes dropdownPop {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
 
     .ic {
       width: 1.15em;
@@ -101,6 +105,7 @@
 
     .hub-header {
       position: relative;
+      z-index: 60;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -177,37 +182,96 @@
       transform: translateY(-1px);
     }
 
-    .lang-switcher {
+    /* منوی کشویی انتخاب زبان (از فایل دوم) */
+    .lang-menu-wrap {
       position: absolute;
       left: 20px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(15, 3, 7, 0.65);
-      border: 1px solid rgba(251, 191, 36, 0.24);
-      padding: 4px;
-      border-radius: 12px;
+      z-index: 100;
     }
-    html[dir="ltr"] .lang-switcher {
+    html[dir="ltr"] .lang-menu-wrap {
       left: auto;
       right: 20px;
     }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 12.5px;
+    .lang-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 12px;
+      background: rgba(15, 3, 7, 0.68);
+      border: 1px solid rgba(251, 191, 36, 0.34);
+      color: #fef08a;
+      font-size: 13px;
       font-weight: 700;
-      padding: 6px 11px;
-      border-radius: 9px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .lang-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-    .lang-btn.active {
+    .lang-trigger:hover,
+    .lang-trigger[aria-expanded="true"] {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #fbbf24;
+    }
+    .lang-trigger .globe-ic {
+      width: 17px;
+      height: 17px;
+      color: #fbbf24;
+    }
+    .lang-trigger .chev-ic {
+      width: 14px;
+      height: 14px;
+      opacity: 0.85;
+      transition: transform 0.2s ease;
+    }
+    .lang-trigger[aria-expanded="true"] .chev-ic {
+      transform: rotate(180deg);
+    }
+    .lang-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      width: 200px;
+      padding: 6px;
+      border-radius: 16px;
+      background: linear-gradient(165deg, rgba(44, 10, 21, 0.98), rgba(16, 3, 8, 0.99));
+      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 999;
+      animation: dropdownPop 0.16s ease;
+    }
+    .lang-option {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f1f5f9;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .lang-option:hover {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fef08a;
+    }
+    .lang-option.active {
       background: linear-gradient(135deg, #fcd34d, #f59e0b);
       color: #1c0309;
       box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .lang-code-tag {
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.78;
+      letter-spacing: 0.5px;
     }
 
     .nav-tabs {
@@ -460,7 +524,7 @@
         border-radius: 18px;
         flex-direction: column;
       }
-      .lang-switcher, .header-right-tools {
+      .lang-menu-wrap, .header-right-tools {
         position: static;
       }
       .hub-panel { padding: 16px; border-radius: 18px; }
@@ -477,6 +541,13 @@
       <path d="M7 10v4M5 12h4"/>
       <circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/>
       <circle cx="18" cy="13" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>
+    </symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
     </symbol>
     <symbol id="i-user" viewBox="0 0 24 24">
       <circle cx="12" cy="8" r="4"/>
@@ -552,9 +623,35 @@
       <h1 data-i18n="headerTitle">انتخاب دسته‌بندی</h1>
     </div>
 
-    <div class="lang-switcher" aria-label="Language">
-      <button class="lang-btn active" data-lang="fa">فارسی</button>
-      <button class="lang-btn" data-lang="en">EN</button>
+    <div class="lang-menu-wrap" id="langMenuWrap">
+      <button type="button" class="lang-trigger" id="langTriggerBtn" aria-haspopup="listbox" aria-expanded="false">
+        <svg class="ic globe-ic"><use href="#i-globe"/></svg>
+        <span id="currentLangLabel">فارسی</span>
+        <svg class="ic chev-ic"><use href="#i-chev"/></svg>
+      </button>
+      <div class="lang-dropdown hidden" id="langDropdown" role="listbox">
+        <button type="button" class="lang-option active" data-lang="fa" role="option">
+          <span>فارسی</span><span class="lang-code-tag">FA</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="en" role="option">
+          <span>English</span><span class="lang-code-tag">EN</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="ar" role="option">
+          <span>العربية</span><span class="lang-code-tag">AR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="tr" role="option">
+          <span>Türkçe</span><span class="lang-code-tag">TR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="ru" role="option">
+          <span>Русский</span><span class="lang-code-tag">RU</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="fr" role="option">
+          <span>Français</span><span class="lang-code-tag">FR</span>
+        </button>
+        <button type="button" class="lang-option" data-lang="es" role="option">
+          <span>Español</span><span class="lang-code-tag">ES</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -711,6 +808,16 @@ const BG_PRESETS = {
   neon:    'radial-gradient(circle at 50% 35%, #3b0764 0%, #09090b 80%)'
 };
 
+const LANG_META = {
+  fa: { name: 'فارسی', dir: 'rtl' },
+  en: { name: 'English', dir: 'ltr' },
+  ar: { name: 'العربية', dir: 'rtl' },
+  tr: { name: 'Türkçe', dir: 'ltr' },
+  ru: { name: 'Русский', dir: 'ltr' },
+  fr: { name: 'Français', dir: 'ltr' },
+  es: { name: 'Español', dir: 'ltr' }
+};
+
 const I18N = {
   fa: {
     pageTitle: 'انتخاب دسته‌بندی | پلتفرم بازی‌ها',
@@ -791,11 +898,214 @@ const I18N = {
     bgNeon: 'Dark Neon',
     bgDefault: 'Default',
     close: 'Close'
+  },
+  ar: {
+    pageTitle: 'اختر الفئة | منصة الألعاب',
+    headerTitle: 'اختر الفئة',
+    tabGames: 'الألعاب',
+    tabAbout: 'حول المنصة',
+    catCards: 'ألعاب الورق',
+    catBoard: 'ألعاب الطاولة والألواح',
+    catParty: 'ألعاب جماعية',
+    backCats: '→ العودة إلى الفئات',
+    soon: 'قريباً',
+    inDev: 'قيد التطوير...',
+    gHearts: 'هارتس (بيدل)',
+    gHeartsDesc: 'نشط | ٤ لاعبين (فردي ضد الذكاء الاصطناعي، أونلاين وشبكة محلية)',
+    gHokm: 'حكم',
+    gHokmDesc: 'نشط | ٤ لاعبين فرق (زميل وخصوم أذكياء + قانون الكت)',
+    gShelem: 'شلم',
+    gSeven: 'السبعة الشريرة',
+    g200: '٢٠٠',
+    gChess: 'الشطرنج',
+    gChessDesc: 'نشط | ضد الذكاء الاصطناعي، لاعبان أوفلاين وأونلاين',
+    gMench: 'ليدو (منش)',
+    gMenchDesc: 'نشط | ٢ إلى ٤ لاعبين (أونلاين، شبكة محلية وروبوت)',
+    gGodfather: 'العراب',
+    gZodiac: 'زودياك',
+    aboutTitle: 'حول المنصة',
+    setUser: 'اسم المستخدم',
+    userModalTitle: 'اسم المستخدم الخاص بك',
+    userModalDesc: 'سجّل اسم المستخدم مرة واحدة ليتم استخدامه تلقائياً في جميع الألعاب.',
+    userPlaceholder: 'مثال: Ali',
+    saveUser: 'حفظ',
+    cancel: 'إلغاء',
+    bgModalTitle: 'خلفية جميع الألعاب',
+    bgModalDesc: 'سيتم تطبيق اللون أو الصورة المختارة على الصفحة الرئيسية وجميع الألعاب.',
+    bgClassic: 'كازينو كلاسيكي',
+    bgOcean: 'محيط الليل',
+    bgRoyal: 'أحمر ملكي',
+    bgNeon: 'نيون داكن',
+    bgDefault: 'افتراضي',
+    close: 'إغلاق'
+  },
+  tr: {
+    pageTitle: 'Kategori Seçin | Oyun Platformu',
+    headerTitle: 'Kategori Seçin',
+    tabGames: 'Oyunlar',
+    tabAbout: 'Hakkında',
+    catCards: 'Kart Oyunları',
+    catBoard: 'Masa ve Tahta Oyunları',
+    catParty: 'Parti Oyunları',
+    backCats: '← Kategorilere Dön',
+    soon: 'Yakında',
+    inDev: 'Geliştiriliyor...',
+    gHearts: 'Hearts',
+    gHeartsDesc: 'Aktif | 4 Oyuncu (Bota Karşı, Çevrimiçi ve Yerel Ağ)',
+    gHokm: 'Hokm',
+    gHokmDesc: 'Aktif | 4 Oyunculu Takım (Akıllı Eş ve Rakipler + Kot Kuralı)',
+    gShelem: 'Shelem',
+    gSeven: 'Yedi Bela',
+    g200: '200',
+    gChess: 'Satranç',
+    gChessDesc: 'Aktif | Yapay Zeka, Çevrimdışı 2K ve Çevrimiçi',
+    gMench: 'Kızma Birader (Ludo)',
+    gMenchDesc: 'Aktif | 2-4 Oyuncu (Çevrimiçi, Yerel Ağ ve Bot)',
+    gGodfather: 'Baba (Godfather)',
+    gZodiac: 'Zodyak',
+    aboutTitle: 'Platform Hakkında',
+    setUser: 'Kullanıcı Adı',
+    userModalTitle: 'Kullanıcı Adınız',
+    userModalDesc: 'Kullanıcı adınızı bir kez belirleyin, tüm oyunlarda otomatik kullanılsın.',
+    userPlaceholder: 'Örn: Ali',
+    saveUser: 'Kaydet',
+    cancel: 'İptal',
+    bgModalTitle: 'Genel Arka Plan Teması',
+    bgModalDesc: 'Seçtiğiniz renk veya görsel ana menüye ve tüm oyunlara uygulanır.',
+    bgClassic: 'Klasik Casino',
+    bgOcean: 'Gece Okyanusu',
+    bgRoyal: 'Kraliyet Kırmızısı',
+    bgNeon: 'Koyu Neon',
+    bgDefault: 'Varsayılan',
+    close: 'Kapat'
+  },
+  ru: {
+    pageTitle: 'Выбор категории | Игровая платформа',
+    headerTitle: 'Выбор категории',
+    tabGames: 'Игры',
+    tabAbout: 'О платформе',
+    catCards: 'Карточные игры',
+    catBoard: 'Настольные игры',
+    catParty: 'Игры для компании',
+    backCats: '← Назад к категориям',
+    soon: 'Скоро',
+    inDev: 'В разработке...',
+    gHearts: 'Червы (Hearts)',
+    gHeartsDesc: 'Активно | 4 игрока (Против ИИ, онлайн и локальная сеть)',
+    gHokm: 'Хокм (Hokm)',
+    gHokmDesc: 'Активно | 4 игрока 2×2 (Умный напарник и соперники)',
+    gShelem: 'Шелем',
+    gSeven: 'Злая семёрка',
+    g200: '200',
+    gChess: 'Шахматы',
+    gChessDesc: 'Активно | Против ИИ, вдвоём офлайн и онлайн',
+    gMench: 'Лудо (Mench)',
+    gMenchDesc: 'Активно | От 2 до 4 игроков (Онлайн, LAN и с ботами)',
+    gGodfather: 'Крёстный отец',
+    gZodiac: 'Зодиак',
+    aboutTitle: 'О платформе',
+    setUser: 'Имя игрока',
+    userModalTitle: 'Ваше имя игрока',
+    userModalDesc: 'Укажите имя один раз, и оно будет автоматически использоваться во всех играх.',
+    userPlaceholder: 'Напр.: Ali',
+    saveUser: 'Сохранить',
+    cancel: 'Отмена',
+    bgModalTitle: 'Фон для всех игр',
+    bgModalDesc: 'Выбранный цвет или изображение применится к главному меню и всем играм.',
+    bgClassic: 'Классическое казино',
+    bgOcean: 'Ночной океан',
+    bgRoyal: 'Королевский красный',
+    bgNeon: 'Тёмный неон',
+    bgDefault: 'По умолчанию',
+    close: 'Закрыть'
+  },
+  fr: {
+    pageTitle: 'Choisir une catégorie | Plateforme de jeux',
+    headerTitle: 'Choisir une catégorie',
+    tabGames: 'Jeux',
+    tabAbout: 'À propos',
+    catCards: 'Jeux de cartes',
+    catBoard: 'Jeux de plateau et de société',
+    catParty: 'Jeux d’ambiance',
+    backCats: '← Retour aux catégories',
+    soon: 'Bientôt',
+    inDev: 'En développement...',
+    gHearts: 'Dame de Pique (Hearts)',
+    gHeartsDesc: 'Actif | 4 joueurs (Solo IA, En ligne et Réseau local)',
+    gHokm: 'Hokm',
+    gHokmDesc: 'Actif | 4 joueurs en équipe (Partenaire et rivaux IA)',
+    gShelem: 'Shelem',
+    gSeven: 'Sept maléfique',
+    g200: '200',
+    gChess: 'Échecs',
+    gChessDesc: 'Actif | Contre IA, 2 joueurs hors ligne et en ligne',
+    gMench: 'Ludo (Mench)',
+    gMenchDesc: 'Actif | 2 à 4 joueurs (En ligne, Réseau local et IA)',
+    gGodfather: 'Le Parrain',
+    gZodiac: 'Zodiaque',
+    aboutTitle: 'À propos de la plateforme',
+    setUser: 'Pseudo',
+    userModalTitle: 'Votre pseudo',
+    userModalDesc: 'Définissez votre pseudo une fois pour l’utiliser automatiquement dans tous les jeux.',
+    userPlaceholder: 'Ex : Ali',
+    saveUser: 'Enregistrer',
+    cancel: 'Annuler',
+    bgModalTitle: 'Arrière-plan global',
+    bgModalDesc: 'La couleur ou l’image choisie sera appliquée au menu principal et à tous les jeux.',
+    bgClassic: 'Casino classique',
+    bgOcean: 'Océan nocturne',
+    bgRoyal: 'Rouge royal',
+    bgNeon: 'Néon sombre',
+    bgDefault: 'Par défaut',
+    close: 'Fermer'
+  },
+  es: {
+    pageTitle: 'Seleccionar categoría | Plataforma de juegos',
+    headerTitle: 'Seleccionar categoría',
+    tabGames: 'Juegos',
+    tabAbout: 'Acerca de',
+    catCards: 'Juegos de cartas',
+    catBoard: 'Juegos de mesa y tablero',
+    catParty: 'Juegos de fiesta',
+    backCats: '← Volver a categorías',
+    soon: 'Próximamente',
+    inDev: 'En desarrollo...',
+    gHearts: 'Corazones (Hearts)',
+    gHeartsDesc: 'Activo | 4 jugadores (Contra IA, en línea y red local)',
+    gHokm: 'Hokm',
+    gHokmDesc: 'Activo | 4 jugadores en equipos (Compañero y rivales IA)',
+    gShelem: 'Shelem',
+    gSeven: 'Siete malvado',
+    g200: '200',
+    gChess: 'Ajedrez',
+    gChessDesc: 'Activo | Contra IA, 2 jugadores sin conexión y en línea',
+    gMench: 'Parchís / Ludo',
+    gMenchDesc: 'Activo | 2 a 4 jugadores (En línea, red local y bots)',
+    gGodfather: 'El Padrino',
+    gZodiac: 'Zodiaco',
+    aboutTitle: 'Acerca de la plataforma',
+    setUser: 'Usuario',
+    userModalTitle: 'Tu nombre de usuario',
+    userModalDesc: 'Configura tu nombre una vez y se rellenará automáticamente en todos los juegos.',
+    userPlaceholder: 'Ej.: Ali',
+    saveUser: 'Guardar',
+    cancel: 'Cancelar',
+    bgModalTitle: 'Fondo global de juegos',
+    bgModalDesc: 'El color o imagen que elijas se aplicará al menú principal y a todos los juegos.',
+    bgClassic: 'Casino clásico',
+    bgOcean: 'Océano nocturno',
+    bgRoyal: 'Rojo real',
+    bgNeon: 'Neón oscuro',
+    bgDefault: 'Predeterminado',
+    close: 'Cerrar'
   }
 };
 
 function saveHubState() {
-  try { localStorage.setItem('hubLang', currentLang); } catch (e) {}
+  try {
+    localStorage.setItem('hubLang', currentLang);
+    localStorage.setItem('app_language', currentLang);
+  } catch (e) {}
   try { localStorage.setItem('hubUser', currentUser); } catch (e) {}
   try {
     if (currentBgKey) localStorage.setItem('hubBgKey', currentBgKey);
@@ -821,13 +1131,13 @@ function loadHubState() {
   if (wn && typeof wn.bg === 'string') bg = wn.bg;
 
   try {
-    if (!lang) lang = localStorage.getItem('hubLang');
+    if (!lang) lang = localStorage.getItem('hubLang') || localStorage.getItem('app_language');
     if (!user) user = localStorage.getItem('hubUser');
     if (!bgKey) bgKey = localStorage.getItem('hubBgKey') || '';
     if (!bg) bg = localStorage.getItem('hubBg') || '';
   } catch (e) {}
 
-  currentLang = (lang === 'en') ? 'en' : 'fa';
+  currentLang = LANG_META[lang] ? lang : 'fa';
   currentUser = (user || '').trim().slice(0, 20);
   currentBgKey = BG_PRESETS[bgKey] ? bgKey : '';
   currentBg = currentBgKey ? BG_PRESETS[currentBgKey] : (bg || '');
@@ -856,6 +1166,7 @@ function applyHubBg(bgKey, customBgVal) {
 function updateUserUI() {
   $('userPillText').textContent = currentUser || I18N[currentLang].setUser;
   $('usernameInput').placeholder = I18N[currentLang].userPlaceholder;
+  $('openBgBtn').title = I18N[currentLang].bgModalTitle;
 }
 
 function openGame(file) {
@@ -867,25 +1178,61 @@ function openGame(file) {
   location.href = `${file}?${params.toString()}`;
 }
 
+function setLangMenuOpen(open) {
+  const trigger = $('langTriggerBtn');
+  const dropdown = $('langDropdown');
+  if (!trigger || !dropdown) return;
+  dropdown.classList.toggle('hidden', !open);
+  trigger.setAttribute('aria-expanded', String(open));
+}
+
 function applyLang(lang) {
   const l = I18N[lang] ? lang : 'fa';
+  const meta = LANG_META[l];
   currentLang = l;
   document.documentElement.lang = l;
-  document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
+  document.documentElement.dir = meta.dir;
   document.title = I18N[l].pageTitle;
+
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.dataset.i18n;
     if (I18N[l][key]) el.textContent = I18N[l][key];
   });
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.lang === l);
+
+  const labelEl = $('currentLangLabel');
+  if (labelEl) labelEl.textContent = meta.name;
+
+  document.querySelectorAll('.lang-option').forEach(btn => {
+    const isSelected = btn.dataset.lang === l;
+    btn.classList.toggle('active', isSelected);
+    btn.setAttribute('aria-selected', String(isSelected));
   });
+
   updateUserUI();
   saveHubState();
 }
 
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.onclick = () => applyLang(btn.dataset.lang);
+$('langTriggerBtn').onclick = e => {
+  e.stopPropagation();
+  const isOpen = !$('langDropdown').classList.contains('hidden');
+  setLangMenuOpen(!isOpen);
+};
+
+document.querySelectorAll('.lang-option').forEach(btn => {
+  btn.onclick = e => {
+    e.stopPropagation();
+    applyLang(btn.dataset.lang);
+    setLangMenuOpen(false);
+  };
+});
+
+document.addEventListener('click', e => {
+  const wrap = $('langMenuWrap');
+  if (wrap && !wrap.contains(e.target)) setLangMenuOpen(false);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') setLangMenuOpen(false);
 });
 
 $('openUserBtn').onclick = () => {

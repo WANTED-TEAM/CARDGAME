@@ -1,9 +1,10 @@
 /**
- * net-optimizer.js (v3.1)
+ * net-optimizer.js (v3.2)
  * بهینه‌شده برای اتصال بدون VPN در اندروید و دسکتاپ (اولویت پورت 443 + تایم‌اوت مناسب)
+ * پشتیبانی پویا از تعداد سرورها در parseRoomCode
  */
 window.NetOptimizer = (() => {
-  const CACHE_KEY = 'hub_best_mqtt_v31';
+  const CACHE_KEY = 'hub_best_mqtt_v32';
   const CACHE_TTL = 20 * 60 * 1000;
 
   // اولویت با پورت 443 (کمترین محدودیت روی اینترنت موبایل و دسکتاپ بدون VPN)
@@ -14,6 +15,7 @@ window.NetOptimizer = (() => {
     'wss://test.mosquitto.org:8081/mqtt'
   ];
 
+  // لیست سرورهای STUN برای اتصال مستقیم WebRTC
   const STUN_CONFIG = {
     iceServers: [
       { urls: 'stun:stun.cloudflare.com:3478' },
@@ -23,7 +25,7 @@ window.NetOptimizer = (() => {
     ]
   };
 
-  // حتماً mqtt.min.js را کنار فایل‌ها قرار دهید تا نیازی به CDN نباشد
+  // اولویت با فایل محلی mqtt.min.js برای حذف تاخیر و قطعی CDN
   const MQTT_LIB_URLS = [
     './mqtt.min.js',
     'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
@@ -260,8 +262,11 @@ window.NetOptimizer = (() => {
     if (hm) s = decodeURIComponent(hm[1]);
     s = s.replace(/^#+/, '').toUpperCase();
 
-    if (/^[0-3][A-Z0-9]{3,9}$/.test(s)) {
-      return { brokerIdx: Number(s[0]), code: s };
+    if (/^[0-9][A-Z0-9]{3,9}$/.test(s)) {
+      const idx = Number(s[0]);
+      if (idx >= 0 && idx < MQTT_CANDIDATES.length) {
+        return { brokerIdx: idx, code: s };
+      }
     }
     return { brokerIdx: 0, code: s };
   }
