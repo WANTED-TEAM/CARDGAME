@@ -1,31 +1,29 @@
 /**
- * net-optimizer.js
- * نسخه ۳: پیش‌گرم‌سازی خودکار در صفحه اصلی + اتصال مسابقه‌ای (Parallel Race) برای حداکثر سرعت
- * سازگار با آی‌پی ایران، وب، PWA و خروجی دسکتاپ/موبایل (Electron / Capacitor)
+ * net-optimizer.js (v3.1)
+ * بهینه‌شده برای اتصال بدون VPN در اندروید و دسکتاپ (اولویت پورت 443 + تایم‌اوت مناسب)
  */
 window.NetOptimizer = (() => {
-  const CACHE_KEY = 'hub_best_mqtt_v3';
-  const CACHE_TTL = 20 * 60 * 1000; // کش سریع‌ترین سرور به مدت ۲۰ دقیقه
+  const CACHE_KEY = 'hub_best_mqtt_v31';
+  const CACHE_TTL = 20 * 60 * 1000;
 
-  // لیست بروکرها روی پورت‌های متنوع (اولویت‌بندی‌شده برای کمترین پینگ)
+  // اولویت با پورت 443 (کمترین محدودیت روی اینترنت موبایل و دسکتاپ بدون VPN)
   const MQTT_CANDIDATES = [
+    'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://test.mosquitto.org:8081/mqtt',
-    'wss://mqtt.eclipseprojects.io:443/mqtt'
+    'wss://test.mosquitto.org:8081/mqtt'
   ];
 
-  // لیست سرورهای STUN برای اتصال مستقیم WebRTC
   const STUN_CONFIG = {
     iceServers: [
+      { urls: 'stun:stun.cloudflare.com:3478' },
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
+      { urls: 'stun:stun2.l.google.com:19302' }
     ]
   };
 
-  // اولویت با فایل محلی برای حذف تاخیر دانلود، سپس CDNهای پشتیبان
+  // حتماً mqtt.min.js را کنار فایل‌ها قرار دهید تا نیازی به CDN نباشد
   const MQTT_LIB_URLS = [
     './mqtt.min.js',
     'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
@@ -34,7 +32,7 @@ window.NetOptimizer = (() => {
 
   let libLoadingPromise = null;
 
-  function pingBroker(url, idx, timeoutMs = 2500) {
+  function pingBroker(url, idx, timeoutMs = 6000) {
     return new Promise((resolve, reject) => {
       const start = performance.now();
       let settled = false;
@@ -102,7 +100,7 @@ window.NetOptimizer = (() => {
           if (window.mqtt) return resolve();
           if (idx >= MQTT_LIB_URLS.length) {
             libLoadingPromise = null;
-            return reject('بارگذاری سرویس آنلاین ممکن نشد.');
+            return reject('بارگذاری سرویس آنلاین ممکن نشد. فایل mqtt.min.js را بررسی کنید.');
           }
           const s = document.createElement('script');
           s.src = MQTT_LIB_URLS[idx++];
@@ -120,17 +118,16 @@ window.NetOptimizer = (() => {
       .catch(err => onError && onError(err));
   }
 
-  function createClient(url, clientPrefix, timeoutMs = 4000) {
+  function createClient(url, clientPrefix, timeoutMs = 10000) {
     return mqtt.connect(url, {
       connectTimeout: timeoutMs,
-      keepalive: 20,
-      reconnectPeriod: 1200,
+      keepalive: 25,
+      reconnectPeriod: 2000,
       clean: true,
       clientId: `${clientPrefix}_${Math.random().toString(16).slice(2, 10)}`
     });
   }
 
-  // اتصال مسابقه‌ای (Parallel Race) بین چند بروکر برای کمترین زمان انتظار
   function raceBrokers(indices, clientPrefix, onReady, onFail) {
     let settled = false;
     let failedCount = 0;
@@ -149,14 +146,14 @@ window.NetOptimizer = (() => {
         settled = true;
         cleanupOthers(null);
         try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
-        onFail && onFail('اتصال به سرورهای آنلاین ممکن نشد.');
+        onFail && onFail('اتصال به سرورهای آنلاین ممکن نشد (Timeout).');
       }
-    }, 5500);
+    }, 12000);
 
     indices.forEach(brokerIdx => {
       const url = MQTT_CANDIDATES[brokerIdx];
       const start = performance.now();
-      const client = createClient(url, clientPrefix, 4500);
+      const client = createClient(url, clientPrefix, 10000);
       clients.push(client);
 
       client.on('connect', () => {
@@ -185,14 +182,13 @@ window.NetOptimizer = (() => {
     });
   }
 
-  // اتصال میزبان: اگر سرور سریع کش شده باشد مستقیم وصل می‌شود، وگرنه مسابقه‌ای بین همه سرورها
   async function connectFastest(clientPrefix, onReady, onFail) {
     const cachedIdx = getCachedBrokerIndex();
     const allIndices = MQTT_CANDIDATES.map((_, i) => i);
 
     if (cachedIdx >= 0) {
       const url = MQTT_CANDIDATES[cachedIdx];
-      const client = createClient(url, clientPrefix, 2800);
+      const client = createClient(url, clientPrefix, 6000);
       let connectedOnce = false;
 
       const fallback = () => {
@@ -203,7 +199,7 @@ window.NetOptimizer = (() => {
         raceBrokers(rest, clientPrefix, onReady, onFail);
       };
 
-      const fastTimer = setTimeout(fallback, 2800);
+      const fastTimer = setTimeout(fallback, 6000);
 
       client.on('connect', () => {
         if (!connectedOnce) {
@@ -222,11 +218,10 @@ window.NetOptimizer = (() => {
     }
   }
 
-  // اتصال مستقیم مهمان به همان سروری که میزبان انتخاب کرده است
   function connectByIndex(clientPrefix, brokerIdx, onReady, onFail) {
     const safeIdx = (brokerIdx >= 0 && brokerIdx < MQTT_CANDIDATES.length) ? brokerIdx : 0;
     const url = MQTT_CANDIDATES[safeIdx];
-    const client = createClient(url, clientPrefix, 5000);
+    const client = createClient(url, clientPrefix, 10000);
 
     let connectedOnce = false;
     const failTimer = setTimeout(() => {
@@ -234,7 +229,7 @@ window.NetOptimizer = (() => {
         try { client.end(true); } catch (e) {}
         onFail && onFail('اتصال به سرور اتاق میزبان ممکن نشد. اینترنت خود را بررسی کنید.');
       }
-    }, 5500);
+    }, 11000);
 
     client.on('connect', () => {
       if (!connectedOnce) {
@@ -253,14 +248,12 @@ window.NetOptimizer = (() => {
     });
   }
 
-  // ساخت کد اتاق همراه با شماره سرور (مثلاً 0A7K2)
   function makeRoomCode(brokerIdx) {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const raw = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
     return `${brokerIdx}${raw}`;
   }
 
-  // استخراج شماره سرور و کد اصلی از ورودی مهمان
   function parseRoomCode(input) {
     let s = String(input || '').trim();
     const hm = s.match(/join=([^&\s]+)/);
@@ -273,7 +266,6 @@ window.NetOptimizer = (() => {
     return { brokerIdx: 0, code: s };
   }
 
-  // پیش‌گرم‌سازی خودکار در پس‌زمینه (به محض باز شدن صفحه اصلی یا هر بازی)
   function warmup() {
     if (!navigator.onLine) return;
     findBestBrokerIndex(false);
