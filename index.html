@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <script src="net-optimizer.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>انتخاب دسته‌بندی | پلتفرم بازی‌ها</title>
@@ -182,7 +183,7 @@
       transform: translateY(-1px);
     }
 
-    /* منوی کشویی انتخاب زبان (از فایل دوم) */
+    /* منوی کشویی انتخاب زبان */
     .lang-menu-wrap {
       position: absolute;
       left: 20px;
@@ -410,13 +411,20 @@
       gap: 7px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
     }
-    .btn:hover { filter: brightness(1.07); transform: translateY(-2px); }
+    .btn:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn.secondary {
       background: rgba(48, 12, 22, 0.85);
       color: #f8fafc;
       border: 1px solid rgba(251, 191, 36, 0.22);
     }
-    .btn.secondary:hover { background: rgba(70, 18, 32, 0.92); }
+    .btn.secondary:hover:not(:disabled) { background: rgba(70, 18, 32, 0.92); }
+    .btn.danger {
+      background: rgba(153, 27, 27, 0.45);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+    .btn.danger:hover:not(:disabled) { background: rgba(185, 28, 28, 0.65); }
 
     .about-box {
       min-height: 180px;
@@ -473,7 +481,7 @@
       color: #fff;
       font-size: 14px;
       outline: none;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .modal-input:focus {
       border-color: #fbbf24;
@@ -482,6 +490,134 @@
     .modal-actions {
       display: flex;
       gap: 8px;
+      margin-top: 6px;
+    }
+
+    /* ================= استایل‌های پروفایل و احراز هویت ================= */
+    .profile-card-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 14px 12px 18px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: rgba(15, 3, 7, 0.52);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(225, 29, 72, 0.22));
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fef08a;
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .profile-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fef08a;
+      margin-bottom: 4px;
+    }
+    .profile-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .player-id-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 3, 7, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      margin-bottom: 16px;
+    }
+    .player-id-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .player-id-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .player-id-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: #fde68a;
+      direction: ltr;
+      display: inline-block;
+      user-select: all;
+    }
+    .copy-mini-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fef08a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex: none;
+    }
+    .copy-mini-btn:hover {
+      background: rgba(245, 158, 11, 0.32);
+      border-color: #fbbf24;
+      transform: scale(1.06);
+    }
+    .copy-mini-btn.copied {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: #4ade80;
+      color: #86efac;
+    }
+    .copy-mini-btn .ic {
+      width: 16px;
+      height: 16px;
+    }
+
+    .auth-switch-row {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #cbd5e1;
+    }
+    .auth-switch-btn {
+      background: none;
+      border: none;
+      color: #fbbf24;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 0 4px;
+      text-decoration: underline;
+    }
+    .auth-switch-btn:hover:not(:disabled) { color: #fef08a; }
+    .auth-switch-btn:disabled { opacity: 0.5; cursor: not-allowed; text-decoration: none; }
+    .auth-error {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.6;
     }
 
     .bg-preset-grid {
@@ -553,6 +689,19 @@
       <circle cx="12" cy="8" r="4"/>
       <path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/>
     </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="9" y="9" width="11" height="11" rx="2"/>
+      <path d="M5 15V6a2 2 0 0 1 2-2h8"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 13l4 4L19 7"/>
+    </symbol>
+    <symbol id="i-login" viewBox="0 0 24 24">
+      <path d="M14 3h6v18h-6M10 8l4 4-4 4M14 12H3"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+    </symbol>
     <symbol id="i-palette" viewBox="0 0 24 24">
       <path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4.5-10-9-10z"/>
       <circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/>
@@ -607,9 +756,9 @@
 <div id="homeScreen">
   <div class="hub-header">
     <div class="header-right-tools">
-      <button class="user-pill-btn" id="openUserBtn">
+      <button class="user-pill-btn" id="openProfileBtn">
         <svg class="ic"><use href="#i-user"/></svg>
-        <span id="userPillText">ساخت یوزرنیم</span>
+        <span id="profilePillText">پروفایل</span>
       </button>
       <button class="user-pill-btn" id="openBgBtn" title="رنگ پس‌زمینه همه بازی‌ها">
         <svg class="ic"><use href="#i-palette"/></svg>
@@ -760,15 +909,85 @@
   </div>
 </div>
 
-<!-- مودال ساخت / ویرایش یوزرنیم -->
-<div class="modal-overlay hidden" id="userModal">
+<!-- مودال پروفایل، ورود / ثبت‌نام و تایید کد ایمیل -->
+<div class="modal-overlay hidden" id="profileModal">
   <div class="modal-box">
-    <h3><svg class="ic"><use href="#i-user"/></svg> <span data-i18n="userModalTitle">نام کاربری شما</span></h3>
-    <p data-i18n="userModalDesc">یک بار یوزرنیم خود را ثبت کنید تا به صورت خودکار در تمام بازی‌ها استفاده شود.</p>
-    <input type="text" id="usernameInput" class="modal-input" maxlength="20" placeholder="مثلاً: Ali" />
-    <div class="modal-actions">
-      <button class="btn" id="saveUserBtn" style="flex:1" data-i18n="saveUser">ذخیره</button>
-      <button class="btn secondary" id="closeUserBtn" data-i18n="cancel">انصراف</button>
+    <h3><svg class="ic"><use href="#i-user"/></svg> <span id="profileModalHeading" data-i18n="profileTitle">پروفایل کاربری</span></h3>
+
+    <!-- حالت ۱: کاربر مهمان -->
+    <div id="profileGuestView">
+      <div class="profile-card-head">
+        <div class="profile-avatar"><svg class="ic" style="width:28px;height:28px;"><use href="#i-user"/></svg></div>
+        <div class="profile-name" data-i18n="guestTitle">بازیکن مهمان</div>
+        <div class="profile-sub" data-i18n="guestDesc">برای دریافت آیدی انحصاری و ذخیره نام در بازی‌های آنلاین و محلی وارد شوید.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="goAuthBtn" style="flex:1">
+          <svg class="ic"><use href="#i-login"/></svg> <span data-i18n="authEntryBtn">ورود / ثبت‌نام</span>
+        </button>
+        <button class="btn secondary" id="closeProfileGuestBtn" data-i18n="close">بستن</button>
+      </div>
+    </div>
+
+    <!-- حالت ۲: فرم ورود، ثبت‌نام و کد تایید ایمیل -->
+    <div id="profileAuthView" class="hidden">
+      <p id="authSubtitle" data-i18n="registerDesc">حساب کاربری بسازید تا کد تأیید به ایمیل شما ارسال شود.</p>
+      <div id="authErrorBox" class="auth-error hidden"></div>
+
+      <!-- مرحله فرم مشخصات -->
+      <div id="authCredentialsStep">
+        <input type="text" id="authUsernameInput" class="modal-input" maxlength="20" placeholder="نام کاربری (مثلاً: Ali)" autocomplete="username" />
+        <input type="text" id="authEmailInput" class="modal-input" placeholder="ایمیل (مثلاً: ali@gmail.com)" autocomplete="email" />
+        <input type="password" id="authPasswordInput" class="modal-input" maxlength="32" placeholder="رمز عبور" autocomplete="current-password" />
+
+        <div class="modal-actions">
+          <button class="btn" id="authSubmitBtn" style="flex:1" data-i18n="registerSubmit">ارسال کد تأیید</button>
+          <button class="btn secondary" id="authBackBtn" data-i18n="cancel">انصراف</button>
+        </div>
+
+        <div class="auth-switch-row">
+          <span id="authSwitchText" data-i18n="haveAccount">قبلاً حساب کاربری دارید؟</span>
+          <button type="button" class="auth-switch-btn" id="authSwitchBtn" data-i18n="loginLink">ورود</button>
+        </div>
+      </div>
+
+      <!-- مرحله وارد کردن کد تأیید ایمیل -->
+      <div id="authOtpStep" class="hidden">
+        <input type="text" id="authOtpInput" class="modal-input" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:6px;font-size:19px;font-weight:800;direction:ltr;" />
+        <div class="modal-actions">
+          <button class="btn" id="verifyOtpBtn" style="flex:1" data-i18n="verifyOtpBtn">تأیید کد و ساخت حساب</button>
+          <button class="btn secondary" id="otpBackBtn" data-i18n="backStep">بازگشت</button>
+        </div>
+        <div class="auth-switch-row" style="margin-top:10px;">
+          <button type="button" class="auth-switch-btn" id="resendOtpBtn" data-i18n="resendOtpBtn">ارسال مجدد کد</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- حالت ۳: کاربر واردشده (نمایش پروفایل و آیدی انحصاری ۶ کاراکتری) -->
+    <div id="profileLoggedView" class="hidden">
+      <div class="profile-card-head">
+        <div class="profile-avatar" id="profileAvatarChar">A</div>
+        <div class="profile-name" id="profileUsernameText">Ali</div>
+        <div class="profile-sub" data-i18n="loggedSub">حساب کاربری فعال | آماده برای بازی آنلاین و محلی</div>
+      </div>
+
+      <div class="player-id-box">
+        <div class="player-id-meta">
+          <span class="player-id-label" data-i18n="uniqueIdLabel">آیدی انحصاری شما:</span>
+          <span class="player-id-code" id="profilePlayerId">------</span>
+        </div>
+        <button type="button" class="copy-mini-btn" id="copyPlayerIdBtn" title="کپی آیدی">
+          <svg class="ic" id="copyPlayerIdIcon"><use href="#i-copy"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn danger" id="logoutBtn" style="flex:1">
+          <svg class="ic"><use href="#i-logout"/></svg> <span data-i18n="logoutBtn">خروج از حساب</span>
+        </button>
+        <button class="btn secondary" id="closeProfileLoggedBtn" data-i18n="close">بستن</button>
+      </div>
     </div>
   </div>
 </div>
@@ -793,12 +1012,26 @@
 </div>
 
 <script>
+// ================= کلید Supabase =================
+const SUPABASE_URL = 'https://wqpirjvspkvmkedcpzxz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_XnH-GjSXgKrQRlnY0E0k7w_qq_AkTPh';
+
+const sbClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
 const $ = id => document.getElementById(id);
 let lastGamePanel = 'tab-games';
 let currentLang = 'fa';
 let currentUser = '';
+let currentAccount = null; // { username, id, email }
+let authMode = 'register'; // 'register' | 'login'
+let pendingSignup = null;  // { username, email }
 let currentBgKey = '';
 let currentBg = '';
+let resendTimer = null;
+
+const ACTIVE_ACCOUNT_KEY = 'hubActiveAccount_v2';
 
 const DEFAULT_HUB_BG = 'radial-gradient(ellipse at 50% 18%, #6b1426 0%, #3b0914 48%, #1c0309 85%, #0d0104 100%)';
 const BG_PRESETS = {
@@ -844,11 +1077,43 @@ const I18N = {
     gGodfather: 'پدرخوانده (Godfather)',
     gZodiac: 'زودیاک (Zodiac)',
     aboutTitle: 'درباره پلتفرم',
-    setUser: 'ساخت یوزرنیم',
-    userModalTitle: 'نام کاربری شما',
-    userModalDesc: 'یک بار یوزرنیم خود را ثبت کنید تا به صورت خودکار در تمام بازی‌ها استفاده شود.',
-    userPlaceholder: 'مثلاً: Ali',
-    saveUser: 'ذخیره',
+    profileBtn: 'پروفایل',
+    profileTitle: 'پروفایل کاربری',
+    guestTitle: 'بازیکن مهمان',
+    guestDesc: 'برای دریافت آیدی انحصاری و ذخیره نام در بازی‌های آنلاین و محلی وارد شوید.',
+    authEntryBtn: 'ورود / ثبت‌نام',
+    registerTitle: 'ثبت‌نام',
+    loginTitle: 'ورود به حساب',
+    registerDesc: 'حساب کاربری بسازید تا کد تأیید به ایمیل شما ارسال شود.',
+    loginDesc: 'ایمیل یا نام کاربری و رمز عبور خود را وارد کنید.',
+    otpDesc: 'کد ارسال‌شده به ایمیل خود را وارد کنید:',
+    userPlaceholder: 'نام کاربری (مثلاً: Ali)',
+    emailRegPlaceholder: 'ایمیل (مثلاً: ali@gmail.com)',
+    emailLoginPlaceholder: 'ایمیل یا نام کاربری',
+    passPlaceholder: 'رمز عبور (حداقل ۶ کاراکتر)',
+    registerSubmit: 'ارسال کد تأیید',
+    loginSubmit: 'ورود به حساب',
+    verifyOtpBtn: 'تأیید کد و ساخت حساب',
+    resendOtpBtn: 'ارسال مجدد کد',
+    resendWait: 'ارسال مجدد تا',
+    otpResent: 'کد تأیید جدید به ایمیل شما ارسال شد.',
+    backStep: 'بازگشت',
+    haveAccount: 'قبلاً حساب کاربری دارید؟',
+    noAccount: 'حساب کاربری ندارید؟',
+    loginLink: 'ورود',
+    registerLink: 'ثبت‌نام',
+    loggedSub: 'حساب کاربری فعال | آماده برای بازی آنلاین و محلی',
+    uniqueIdLabel: 'آیدی انحصاری شما:',
+    copyIdTitle: 'کپی آیدی',
+    logoutBtn: 'خروج از حساب',
+    errNoKey: 'کلید SUPABASE_ANON_KEY در فایل index.html وارد نشده است.',
+    errUserShort: 'نام کاربری باید حداقل ۳ کاراکتر باشد.',
+    errEmailInvalid: 'لطفاً یک ایمیل معتبر وارد کنید.',
+    errPassShort: 'رمز عبور باید حداقل ۶ کاراکتر باشد.',
+    errUserExists: 'این نام کاربری قبلاً انتخاب شده است.',
+    errEmailExists: 'این ایمیل قبلاً ثبت شده است. از بخش ورود وارد شوید.',
+    errOtpInvalid: 'کد تأیید نامعتبر است یا منقضی شده.',
+    errWrongCreds: 'ایمیل/نام کاربری یا رمز عبور اشتباه است.',
     cancel: 'انصراف',
     bgModalTitle: 'رنگ پس‌زمینه همه بازی‌ها',
     bgModalDesc: 'رنگ یا تصویر انتخابی شما روی صفحه اصلی و تمام بازی‌ها اعمال می‌شود.',
@@ -884,11 +1149,43 @@ const I18N = {
     gGodfather: 'Godfather',
     gZodiac: 'Zodiac',
     aboutTitle: 'About Platform',
-    setUser: 'Set Username',
-    userModalTitle: 'Your Username',
-    userModalDesc: 'Set your username once and it will be automatically filled in all games.',
-    userPlaceholder: 'e.g. Ali',
-    saveUser: 'Save',
+    profileBtn: 'Profile',
+    profileTitle: 'User Profile',
+    guestTitle: 'Guest Player',
+    guestDesc: 'Sign in to get your unique 6-character ID and sync your name across all games.',
+    authEntryBtn: 'Login / Register',
+    registerTitle: 'Create Account',
+    loginTitle: 'Sign In',
+    registerDesc: 'Create an account to receive a verification code via email.',
+    loginDesc: 'Enter your email or username and password to sign in.',
+    otpDesc: 'Enter the verification code sent to your email:',
+    userPlaceholder: 'Username (e.g. Ali)',
+    emailRegPlaceholder: 'Email (e.g. ali@gmail.com)',
+    emailLoginPlaceholder: 'Email or Username',
+    passPlaceholder: 'Password (min 6 chars)',
+    registerSubmit: 'Send Verification Code',
+    loginSubmit: 'Sign In',
+    verifyOtpBtn: 'Verify & Create Account',
+    resendOtpBtn: 'Resend Code',
+    resendWait: 'Resend in',
+    otpResent: 'A new verification code was sent to your email.',
+    backStep: 'Back',
+    haveAccount: 'Already have an account?',
+    noAccount: "Don't have an account?",
+    loginLink: 'Sign In',
+    registerLink: 'Register',
+    loggedSub: 'Active Account | Ready for Online & Local Play',
+    uniqueIdLabel: 'Your Unique ID:',
+    copyIdTitle: 'Copy ID',
+    logoutBtn: 'Sign Out',
+    errNoKey: 'SUPABASE_ANON_KEY is not set in index.html.',
+    errUserShort: 'Username must be at least 3 characters.',
+    errEmailInvalid: 'Please enter a valid email address.',
+    errPassShort: 'Password must be at least 6 characters.',
+    errUserExists: 'This username is already taken.',
+    errEmailExists: 'This email is already registered. Please sign in.',
+    errOtpInvalid: 'Invalid or expired verification code.',
+    errWrongCreds: 'Invalid email/username or password.',
     cancel: 'Cancel',
     bgModalTitle: 'Global Background Theme',
     bgModalDesc: 'Your selected color or image will be applied to the main hub and all games.',
@@ -924,11 +1221,43 @@ const I18N = {
     gGodfather: 'العراب',
     gZodiac: 'زودياك',
     aboutTitle: 'حول المنصة',
-    setUser: 'اسم المستخدم',
-    userModalTitle: 'اسم المستخدم الخاص بك',
-    userModalDesc: 'سجّل اسم المستخدم مرة واحدة ليتم استخدامه تلقائياً في جميع الألعاب.',
-    userPlaceholder: 'مثال: Ali',
-    saveUser: 'حفظ',
+    profileBtn: 'الملف الشخصي',
+    profileTitle: 'الملف الشخصي',
+    guestTitle: 'لاعب ضيف',
+    guestDesc: 'سجّل الدخول للحصول على معرف فريد ومزامنة اسمك في جميع الألعاب.',
+    authEntryBtn: 'دخول / تسجيل',
+    registerTitle: 'إنشاء حساب',
+    loginTitle: 'تسجيل الدخول',
+    registerDesc: 'أنشئ حساباً لإرسال رمز التحقق إلى بريدك الإلكتروني.',
+    loginDesc: 'أدخل البريد الإلكتروني أو اسم المستخدم وكلمة المرور.',
+    otpDesc: 'أدخل الرمز المرسل إلى بريدك:',
+    userPlaceholder: 'اسم المستخدم (مثال: Ali)',
+    emailRegPlaceholder: 'البريد الإلكتروني',
+    emailLoginPlaceholder: 'البريد الإلكتروني أو اسم المستخدم',
+    passPlaceholder: 'كلمة المرور (٦ أحرف على الأقل)',
+    registerSubmit: 'إرسال رمز التحقق',
+    loginSubmit: 'دخول',
+    verifyOtpBtn: 'تأكيد الرمز وإنشاء الحساب',
+    resendOtpBtn: 'إعادة إرسال الرمز',
+    resendWait: 'إعادة الإرسال خلال',
+    otpResent: 'تم إرسال رمز جديد إلى بريدك الإلكتروني.',
+    backStep: 'رجوع',
+    haveAccount: 'لديك حساب بالفعل؟',
+    noAccount: 'ليس لديك حساب؟',
+    loginLink: 'تسجيل الدخول',
+    registerLink: 'إنشاء حساب',
+    loggedSub: 'حساب نشط | جاهز للعب أونلاين ومحلياً',
+    uniqueIdLabel: 'معرفك الفريد:',
+    copyIdTitle: 'نسخ المعرف',
+    logoutBtn: 'تسجيل الخروج',
+    errNoKey: 'لم يتم وضع مفتاح SUPABASE_ANON_KEY في الملف.',
+    errUserShort: 'يجب أن يكون اسم المستخدم ٣ أحرف على الأقل.',
+    errEmailInvalid: 'يرجى إدخال بريد إلكتروني صحيح.',
+    errPassShort: 'كلمة المرور يجب أن تكون ٦ أحرف على الأقل.',
+    errUserExists: 'اسم المستخدم مستخدم بالفعل.',
+    errEmailExists: 'هذا البريد مسجل مسبقاً.',
+    errOtpInvalid: 'رمز التحقق غير صحيح أو منتهي الصلاحية.',
+    errWrongCreds: 'بيانات الدخول غير صحيحة.',
     cancel: 'إلغاء',
     bgModalTitle: 'خلفية جميع الألعاب',
     bgModalDesc: 'سيتم تطبيق اللون أو الصورة المختارة على الصفحة الرئيسية وجميع الألعاب.',
@@ -964,11 +1293,43 @@ const I18N = {
     gGodfather: 'Baba (Godfather)',
     gZodiac: 'Zodyak',
     aboutTitle: 'Platform Hakkında',
-    setUser: 'Kullanıcı Adı',
-    userModalTitle: 'Kullanıcı Adınız',
-    userModalDesc: 'Kullanıcı adınızı bir kez belirleyin, tüm oyunlarda otomatik kullanılsın.',
-    userPlaceholder: 'Örn: Ali',
-    saveUser: 'Kaydet',
+    profileBtn: 'Profil',
+    profileTitle: 'Kullanıcı Profili',
+    guestTitle: 'Misafir Oyuncu',
+    guestDesc: 'Özel 6 haneli kimliğinizi almak ve adınızı kaydetmek için giriş yapın.',
+    authEntryBtn: 'Giriş / Kayıt',
+    registerTitle: 'Hesap Oluştur',
+    loginTitle: 'Giriş Yap',
+    registerDesc: 'E-postanıza doğrulama kodu gönderilmesi için hesap oluşturun.',
+    loginDesc: 'Giriş yapmak için e-posta veya kullanıcı adınızı girin.',
+    otpDesc: 'E-postanıza gönderilen kodu girin:',
+    userPlaceholder: 'Kullanıcı Adı (Örn: Ali)',
+    emailRegPlaceholder: 'E-posta (Örn: ali@gmail.com)',
+    emailLoginPlaceholder: 'E-posta veya Kullanıcı Adı',
+    passPlaceholder: 'Şifre (en az 6 karakter)',
+    registerSubmit: 'Doğrulama Kodu Gönder',
+    loginSubmit: 'Giriş Yap',
+    verifyOtpBtn: 'Kodu Doğrula ve Kayıt Ol',
+    resendOtpBtn: 'Kodu Tekrar Gönder',
+    resendWait: 'Tekrar gönder:',
+    otpResent: 'Yeni doğrulama kodu gönderildi.',
+    backStep: 'Geri',
+    haveAccount: 'Zaten hesabınız var mı?',
+    noAccount: 'Hesabınız yok mu?',
+    loginLink: 'Giriş Yap',
+    registerLink: 'Kayıt Ol',
+    loggedSub: 'Aktif Hesap | Çevrimiçi ve Yerel Oyun İçin Hazır',
+    uniqueIdLabel: 'Özel Kimliğiniz:',
+    copyIdTitle: 'Kimliği Kopyala',
+    logoutBtn: 'Çıkış Yap',
+    errNoKey: 'SUPABASE_ANON_KEY ayarlanmamış.',
+    errUserShort: 'Kullanıcı adı en az 3 karakter olmalıdır.',
+    errEmailInvalid: 'Geçerli bir e-posta adresi girin.',
+    errPassShort: 'Şifre en az 6 karakter olmalıdır.',
+    errUserExists: 'Bu kullanıcı adı zaten alınmış.',
+    errEmailExists: 'Bu e-posta zaten kayıtlı.',
+    errOtpInvalid: 'Doğrulama kodu hatalı veya süresi dolmuş.',
+    errWrongCreds: 'E-posta/kullanıcı adı veya şifre hatalı.',
     cancel: 'İptal',
     bgModalTitle: 'Genel Arka Plan Teması',
     bgModalDesc: 'Seçtiğiniz renk veya görsel ana menüye ve tüm oyunlara uygulanır.',
@@ -1004,11 +1365,43 @@ const I18N = {
     gGodfather: 'Крёстный отец',
     gZodiac: 'Зодиак',
     aboutTitle: 'О платформе',
-    setUser: 'Имя игрока',
-    userModalTitle: 'Ваше имя игрока',
-    userModalDesc: 'Укажите имя один раз, и оно будет автоматически использоваться во всех играх.',
-    userPlaceholder: 'Напр.: Ali',
-    saveUser: 'Сохранить',
+    profileBtn: 'Профиль',
+    profileTitle: 'Профиль игрока',
+    guestTitle: 'Гость',
+    guestDesc: 'Войдите, чтобы получить уникальный 6-значный ID и сохранить имя во всех играх.',
+    authEntryBtn: 'Вход / Регистрация',
+    registerTitle: 'Регистрация',
+    loginTitle: 'Вход в аккаунт',
+    registerDesc: 'Создайте аккаунт, чтобы получить код подтверждения на почту.',
+    loginDesc: 'Введите email или имя пользователя и пароль.',
+    otpDesc: 'Введите код, отправленный на ваш email:',
+    userPlaceholder: 'Имя игрока (Напр.: Ali)',
+    emailRegPlaceholder: 'Email (Напр.: ali@gmail.com)',
+    emailLoginPlaceholder: 'Email или имя пользователя',
+    passPlaceholder: 'Пароль (мин. 6 символов)',
+    registerSubmit: 'Отправить код',
+    loginSubmit: 'Войти',
+    verifyOtpBtn: 'Подтвердить код',
+    resendOtpBtn: 'Отправить код повторно',
+    resendWait: 'Повтор через',
+    otpResent: 'Новый код отправлен на ваш email.',
+    backStep: 'Назад',
+    haveAccount: 'Уже есть аккаунт?',
+    noAccount: 'Нет аккаунта?',
+    loginLink: 'Войти',
+    registerLink: 'Регистрация',
+    loggedSub: 'Аккаунт активен | Готов к онлайн и локальной игре',
+    uniqueIdLabel: 'Ваш уникальный ID:',
+    copyIdTitle: 'Копировать ID',
+    logoutBtn: 'Выйти',
+    errNoKey: 'Ключ SUPABASE_ANON_KEY не указан.',
+    errUserShort: 'Имя должно содержать минимум 3 символа.',
+    errEmailInvalid: 'Введите корректный email.',
+    errPassShort: 'Пароль должен содержать минимум 6 символов.',
+    errUserExists: 'Это имя пользователя уже занято.',
+    errEmailExists: 'Этот email уже зарегистрирован.',
+    errOtpInvalid: 'Неверный или просроченный код.',
+    errWrongCreds: 'Неверный логин или пароль.',
     cancel: 'Отмена',
     bgModalTitle: 'Фон для всех игр',
     bgModalDesc: 'Выбранный цвет или изображение применится к главному меню и всем играм.',
@@ -1044,11 +1437,43 @@ const I18N = {
     gGodfather: 'Le Parrain',
     gZodiac: 'Zodiaque',
     aboutTitle: 'À propos de la plateforme',
-    setUser: 'Pseudo',
-    userModalTitle: 'Votre pseudo',
-    userModalDesc: 'Définissez votre pseudo une fois pour l’utiliser automatiquement dans tous les jeux.',
-    userPlaceholder: 'Ex : Ali',
-    saveUser: 'Enregistrer',
+    profileBtn: 'Profil',
+    profileTitle: 'Profil utilisateur',
+    guestTitle: 'Joueur invité',
+    guestDesc: 'Connectez-vous pour obtenir votre ID unique à 6 caractères.',
+    authEntryBtn: 'Connexion / Inscription',
+    registerTitle: 'Créer un compte',
+    loginTitle: 'Connexion',
+    registerDesc: 'Créez un compte pour recevoir un code par e-mail.',
+    loginDesc: 'Entrez votre e-mail ou pseudo et mot de passe.',
+    otpDesc: 'Entrez le code envoyé à votre e-mail :',
+    userPlaceholder: 'Pseudo (Ex : Ali)',
+    emailRegPlaceholder: 'E-mail (Ex : ali@gmail.com)',
+    emailLoginPlaceholder: 'E-mail ou pseudo',
+    passPlaceholder: 'Mot de passe (min 6 car.)',
+    registerSubmit: 'Envoyer le code',
+    loginSubmit: 'Se connecter',
+    verifyOtpBtn: 'Vérifier et créer',
+    resendOtpBtn: 'Renvoyer le code',
+    resendWait: 'Renvoyer dans',
+    otpResent: 'Un nouveau code a été envoyé.',
+    backStep: 'Retour',
+    haveAccount: 'Déjà un compte ?',
+    noAccount: 'Pas encore de compte ?',
+    loginLink: 'Connexion',
+    registerLink: 'Inscription',
+    loggedSub: 'Compte actif | Prêt pour le jeu en ligne et local',
+    uniqueIdLabel: 'Votre ID unique :',
+    copyIdTitle: "Copier l'ID",
+    logoutBtn: 'Déconnexion',
+    errNoKey: 'Clé SUPABASE_ANON_KEY manquante.',
+    errUserShort: 'Le pseudo doit contenir au moins 3 caractères.',
+    errEmailInvalid: 'Veuillez entrer un e-mail valide.',
+    errPassShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+    errUserExists: 'Ce pseudo est déjà pris.',
+    errEmailExists: 'Cet e-mail est déjà enregistré.',
+    errOtpInvalid: 'Code invalide ou expiré.',
+    errWrongCreds: 'Identifiants incorrects.',
     cancel: 'Annuler',
     bgModalTitle: 'Arrière-plan global',
     bgModalDesc: 'La couleur ou l’image choisie sera appliquée au menu principal et à tous les jeux.',
@@ -1084,11 +1509,43 @@ const I18N = {
     gGodfather: 'El Padrino',
     gZodiac: 'Zodiaco',
     aboutTitle: 'Acerca de la plataforma',
-    setUser: 'Usuario',
-    userModalTitle: 'Tu nombre de usuario',
-    userModalDesc: 'Configura tu nombre una vez y se rellenará automáticamente en todos los juegos.',
-    userPlaceholder: 'Ej.: Ali',
-    saveUser: 'Guardar',
+    profileBtn: 'Perfil',
+    profileTitle: 'Perfil de usuario',
+    guestTitle: 'Jugador invitado',
+    guestDesc: 'Inicia sesión para obtener tu ID único de 6 caracteres y guardar tu nombre.',
+    authEntryBtn: 'Entrar / Registrarse',
+    registerTitle: 'Crear cuenta',
+    loginTitle: 'Iniciar sesión',
+    registerDesc: 'Crea una cuenta para recibir un código por correo.',
+    loginDesc: 'Ingresa tu correo o usuario y contraseña.',
+    otpDesc: 'Ingresa el código enviado a tu correo:',
+    userPlaceholder: 'Usuario (Ej.: Ali)',
+    emailRegPlaceholder: 'Correo (Ej.: ali@gmail.com)',
+    emailLoginPlaceholder: 'Correo o usuario',
+    passPlaceholder: 'Contraseña (mín. 6 caracteres)',
+    registerSubmit: 'Enviar código',
+    loginSubmit: 'Iniciar sesión',
+    verifyOtpBtn: 'Verificar y crear cuenta',
+    resendOtpBtn: 'Reenviar código',
+    resendWait: 'Reenviar en',
+    otpResent: 'Se envió un nuevo código a tu correo.',
+    backStep: 'Volver',
+    haveAccount: '¿Ya tienes cuenta?',
+    noAccount: '¿No tienes cuenta?',
+    loginLink: 'Iniciar sesión',
+    registerLink: 'Registrarse',
+    loggedSub: 'Cuenta activa | Lista para jugar en línea y local',
+    uniqueIdLabel: 'Tu ID único:',
+    copyIdTitle: 'Copiar ID',
+    logoutBtn: 'Cerrar sesión',
+    errNoKey: 'Falta configurar SUPABASE_ANON_KEY.',
+    errUserShort: 'El usuario debe tener al menos 3 caracteres.',
+    errEmailInvalid: 'Ingresa un correo electrónico válido.',
+    errPassShort: 'La contraseña debe tener al menos 6 caracteres.',
+    errUserExists: 'Este usuario ya existe.',
+    errEmailExists: 'Este correo ya está registrado.',
+    errOtpInvalid: 'Código inválido o expirado.',
+    errWrongCreds: 'Correo/usuario o contraseña incorrectos.',
     cancel: 'Cancelar',
     bgModalTitle: 'Fondo global de juegos',
     bgModalDesc: 'El color o imagen que elijas se aplicará al menú principal y a todos los juegos.',
@@ -1101,12 +1558,84 @@ const I18N = {
   }
 };
 
+// ================= ساخت آیدی انحصاری ۶ کاراکتری و همگام‌سازی با Supabase =================
+function generateCandidateId() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const digits = '23456789';
+  const all = letters + digits;
+  const arr = [
+    letters[Math.floor(Math.random() * letters.length)],
+    digits[Math.floor(Math.random() * digits.length)]
+  ];
+  for (let i = 0; i < 4; i++) {
+    arr.push(all[Math.floor(Math.random() * all.length)]);
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.join('');
+}
+
+async function ensureServerProfile(user, fallbackUsername = '') {
+  if (!sbClient || !user) return null;
+
+  const { data: existing } = await sbClient
+    .from('profiles')
+    .select('username, player_id, email')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (existing) {
+    return { username: existing.username, id: existing.player_id, email: existing.email };
+  }
+
+  const baseName = (fallbackUsername || user.user_metadata?.username || user.email.split('@')[0] || 'Player')
+    .trim()
+    .slice(0, 20);
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const candidateId = generateCandidateId();
+    const { data: inserted, error } = await sbClient
+      .from('profiles')
+      .insert({
+        user_id: user.id,
+        username: attempt === 0 ? baseName : `${baseName.slice(0, 16)}_${Math.floor(10 + Math.random() * 89)}`,
+        email: user.email.toLowerCase(),
+        player_id: candidateId
+      })
+      .select('username, player_id, email')
+      .single();
+
+    if (!error && inserted) {
+      return { username: inserted.username, id: inserted.player_id, email: inserted.email };
+    }
+  }
+  return null;
+}
+
+function saveActiveAccount(acc) {
+  currentAccount = acc || null;
+  currentUser = currentAccount ? currentAccount.username : '';
+  try {
+    if (currentAccount) {
+      localStorage.setItem(ACTIVE_ACCOUNT_KEY, JSON.stringify(currentAccount));
+    } else {
+      localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+    }
+  } catch (e) {}
+  saveHubState();
+}
+
 function saveHubState() {
   try {
     localStorage.setItem('hubLang', currentLang);
     localStorage.setItem('app_language', currentLang);
   } catch (e) {}
-  try { localStorage.setItem('hubUser', currentUser); } catch (e) {}
+  try {
+    if (currentUser) localStorage.setItem('hubUser', currentUser);
+    else localStorage.removeItem('hubUser');
+  } catch (e) {}
   try {
     if (currentBgKey) localStorage.setItem('hubBgKey', currentBgKey);
     else localStorage.removeItem('hubBgKey');
@@ -1119,28 +1648,46 @@ function saveHubState() {
 function loadHubState() {
   const params = new URLSearchParams(location.search);
   let lang = params.get('lang');
-  let user = params.get('user');
   let bgKey = params.get('bg') || '';
   let bg = '';
 
   let wn = null;
   try { wn = JSON.parse(window.name); } catch (e) {}
   if (!lang && wn && wn.lang) lang = wn.lang;
-  if (!user && wn && wn.user) user = wn.user;
   if (!bgKey && wn && wn.bgKey) bgKey = wn.bgKey;
   if (wn && typeof wn.bg === 'string') bg = wn.bg;
 
   try {
     if (!lang) lang = localStorage.getItem('hubLang') || localStorage.getItem('app_language');
-    if (!user) user = localStorage.getItem('hubUser');
     if (!bgKey) bgKey = localStorage.getItem('hubBgKey') || '';
     if (!bg) bg = localStorage.getItem('hubBg') || '';
+    const savedAcc = JSON.parse(localStorage.getItem(ACTIVE_ACCOUNT_KEY) || 'null');
+    if (savedAcc && savedAcc.username && savedAcc.id) {
+      currentAccount = savedAcc;
+      currentUser = savedAcc.username;
+    }
   } catch (e) {}
 
   currentLang = LANG_META[lang] ? lang : 'fa';
-  currentUser = (user || '').trim().slice(0, 20);
   currentBgKey = BG_PRESETS[bgKey] ? bgKey : '';
   currentBg = currentBgKey ? BG_PRESETS[currentBgKey] : (bg || '');
+}
+
+async function restoreSupabaseSession() {
+  if (!sbClient) return;
+  try {
+    const { data: { session } } = await sbClient.auth.getSession();
+    if (session && session.user) {
+      const profile = await ensureServerProfile(session.user);
+      if (profile) {
+        saveActiveAccount(profile);
+        updateProfileUI();
+      }
+    } else if (currentAccount) {
+      saveActiveAccount(null);
+      updateProfileUI();
+    }
+  } catch (e) {}
 }
 
 function applyHubBg(bgKey, customBgVal) {
@@ -1163,10 +1710,94 @@ function applyHubBg(bgKey, customBgVal) {
   saveHubState();
 }
 
-function updateUserUI() {
-  $('userPillText').textContent = currentUser || I18N[currentLang].setUser;
-  $('usernameInput').placeholder = I18N[currentLang].userPlaceholder;
-  $('openBgBtn').title = I18N[currentLang].bgModalTitle;
+function showAuthError(msg) {
+  const box = $('authErrorBox');
+  if (!msg) {
+    box.classList.add('hidden');
+    box.textContent = '';
+  } else {
+    box.textContent = msg;
+    box.classList.remove('hidden');
+  }
+}
+
+function setAuthStep(step) {
+  $('authCredentialsStep').classList.toggle('hidden', step !== 'creds');
+  $('authOtpStep').classList.toggle('hidden', step !== 'otp');
+  showAuthError('');
+}
+
+function startResendCooldown(seconds = 60) {
+  clearInterval(resendTimer);
+  const btn = $('resendOtpBtn');
+  const t = I18N[currentLang];
+  let left = seconds;
+  btn.disabled = true;
+  btn.textContent = `${t.resendWait || 'Resend in'} ${left}s`;
+
+  resendTimer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(resendTimer);
+      btn.disabled = false;
+      btn.textContent = I18N[currentLang].resendOtpBtn || 'Resend Code';
+    } else {
+      btn.textContent = `${I18N[currentLang].resendWait || 'Resend in'} ${left}s`;
+    }
+  }, 1000);
+}
+
+function renderAuthFormMode() {
+  const t = I18N[currentLang];
+  const isReg = authMode === 'register';
+  clearInterval(resendTimer);
+  setAuthStep('creds');
+  $('profileModalHeading').textContent = isReg ? t.registerTitle : t.loginTitle;
+  $('authSubtitle').textContent = isReg ? t.registerDesc : t.loginDesc;
+  $('authUsernameInput').classList.toggle('hidden', !isReg);
+  $('authEmailInput').placeholder = isReg ? t.emailRegPlaceholder : t.emailLoginPlaceholder;
+  $('authSubmitBtn').textContent = isReg ? t.registerSubmit : t.loginSubmit;
+  $('authSwitchText').textContent = isReg ? t.haveAccount : t.noAccount;
+  $('authSwitchBtn').textContent = isReg ? t.loginLink : t.registerLink;
+}
+
+function openProfileView(view) {
+  $('profileGuestView').classList.toggle('hidden', view !== 'guest');
+  $('profileAuthView').classList.toggle('hidden', view !== 'auth');
+  $('profileLoggedView').classList.toggle('hidden', view !== 'logged');
+
+  const t = I18N[currentLang];
+  if (view === 'auth') {
+    renderAuthFormMode();
+    setTimeout(() => (authMode === 'register' ? $('authUsernameInput') : $('authEmailInput')).focus(), 40);
+  } else {
+    $('profileModalHeading').textContent = t.profileTitle;
+  }
+
+  if (view === 'logged' && currentAccount) {
+    $('profileUsernameText').textContent = currentAccount.username;
+    $('profileAvatarChar').textContent = currentAccount.username.charAt(0).toUpperCase();
+    $('profilePlayerId').textContent = currentAccount.id;
+  }
+}
+
+function updateProfileUI() {
+  const t = I18N[currentLang];
+  $('profilePillText').textContent = currentAccount ? currentAccount.username : t.profileBtn;
+  $('authUsernameInput').placeholder = t.userPlaceholder;
+  $('authPasswordInput').placeholder = t.passPlaceholder;
+  $('copyPlayerIdBtn').title = t.copyIdTitle;
+  $('openBgBtn').title = t.bgModalTitle;
+
+  if (!$('profileAuthView').classList.contains('hidden')) {
+    if ($('authOtpStep').classList.contains('hidden')) {
+      renderAuthFormMode();
+    } else {
+      $('authSubtitle').textContent = t.otpDesc;
+    }
+  } else {
+    $('profileModalHeading').textContent = t.profileTitle;
+  }
 }
 
 function openGame(file) {
@@ -1208,7 +1839,7 @@ function applyLang(lang) {
     btn.setAttribute('aria-selected', String(isSelected));
   });
 
-  updateUserUI();
+  updateProfileUI();
   saveHubState();
 }
 
@@ -1232,25 +1863,243 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') setLangMenuOpen(false);
+  if (e.key === 'Escape') {
+    setLangMenuOpen(false);
+    $('profileModal').classList.add('hidden');
+    $('bgModal').classList.add('hidden');
+  }
 });
 
-$('openUserBtn').onclick = () => {
-  $('usernameInput').value = currentUser;
-  $('userModal').classList.remove('hidden');
-  setTimeout(() => $('usernameInput').focus(), 50);
+// ================= رویدادهای پروفایل، ثبت‌نام، تایید ایمیل و ورود =================
+$('openProfileBtn').onclick = () => {
+  $('profileModal').classList.remove('hidden');
+  openProfileView(currentAccount ? 'logged' : 'guest');
 };
-$('closeUserBtn').onclick = () => $('userModal').classList.add('hidden');
-$('saveUserBtn').onclick = () => {
-  currentUser = $('usernameInput').value.trim().slice(0, 20);
-  updateUserUI();
-  saveHubState();
-  $('userModal').classList.add('hidden');
-};
-$('usernameInput').onkeydown = e => {
-  if (e.key === 'Enter') $('saveUserBtn').click();
+$('closeProfileGuestBtn').onclick = () => $('profileModal').classList.add('hidden');
+$('closeProfileLoggedBtn').onclick = () => $('profileModal').classList.add('hidden');
+
+$('goAuthBtn').onclick = () => {
+  authMode = 'register';
+  $('authUsernameInput').value = '';
+  $('authEmailInput').value = '';
+  $('authPasswordInput').value = '';
+  openProfileView('auth');
 };
 
+$('authBackBtn').onclick = () => openProfileView('guest');
+
+$('authSwitchBtn').onclick = () => {
+  authMode = authMode === 'register' ? 'login' : 'register';
+  $('authPasswordInput').value = '';
+  renderAuthFormMode();
+};
+
+$('authSubmitBtn').onclick = async () => {
+  const t = I18N[currentLang];
+  if (!sbClient) return showAuthError(t.errNoKey);
+
+  const btn = $('authSubmitBtn');
+  showAuthError('');
+
+  if (authMode === 'register') {
+    const username = $('authUsernameInput').value.trim().slice(0, 20);
+    const email = $('authEmailInput').value.trim().toLowerCase();
+    const password = $('authPasswordInput').value;
+
+    if (username.length < 3) return showAuthError(t.errUserShort);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError(t.errEmailInvalid);
+    if (password.length < 6) return showAuthError(t.errPassShort);
+
+    btn.disabled = true;
+    try {
+      const { data: takenUser } = await sbClient
+        .from('profiles')
+        .select('username')
+        .ilike('username', username)
+        .maybeSingle();
+
+      if (takenUser) {
+        btn.disabled = false;
+        return showAuthError(t.errUserExists);
+      }
+
+      const { data, error } = await sbClient.auth.signUp({
+        email,
+        password,
+        options: { data: { username } }
+      });
+
+      if (error) {
+        btn.disabled = false;
+        return showAuthError(error.message);
+      }
+
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        btn.disabled = false;
+        return showAuthError(t.errEmailExists);
+      }
+
+      pendingSignup = { username, email };
+      $('authSubtitle').textContent = `${t.otpDesc} (${email})`;
+      $('authOtpInput').value = '';
+      setAuthStep('otp');
+      startResendCooldown(60);
+      setTimeout(() => $('authOtpInput').focus(), 40);
+    } catch (err) {
+      showAuthError(err.message || 'Error');
+    } finally {
+      btn.disabled = false;
+    }
+  } else {
+    const identifier = $('authEmailInput').value.trim().toLowerCase();
+    const password = $('authPasswordInput').value;
+    if (!identifier || !password) return showAuthError(t.errWrongCreds);
+
+    btn.disabled = true;
+    try {
+      let loginEmail = identifier;
+      if (!identifier.includes('@')) {
+        const { data: prof } = await sbClient
+          .from('profiles')
+          .select('email')
+          .ilike('username', identifier)
+          .maybeSingle();
+        if (!prof || !prof.email) {
+          btn.disabled = false;
+          return showAuthError(t.errWrongCreds);
+        }
+        loginEmail = prof.email;
+      }
+
+      const { data, error } = await sbClient.auth.signInWithPassword({
+        email: loginEmail,
+        password
+      });
+
+      if (error || !data.user) {
+        btn.disabled = false;
+        return showAuthError(t.errWrongCreds);
+      }
+
+      const profile = await ensureServerProfile(data.user, identifier);
+      if (profile) {
+        saveActiveAccount(profile);
+        updateProfileUI();
+        openProfileView('logged');
+      }
+    } catch (err) {
+      showAuthError(err.message || t.errWrongCreds);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+};
+
+$('verifyOtpBtn').onclick = async () => {
+  const t = I18N[currentLang];
+  if (!sbClient || !pendingSignup) return;
+
+  const code = $('authOtpInput').value.trim();
+  if (code.length < 6) return showAuthError(t.errOtpInvalid);
+
+  const btn = $('verifyOtpBtn');
+  btn.disabled = true;
+  showAuthError('');
+
+  try {
+    const { data, error } = await sbClient.auth.verifyOtp({
+      email: pendingSignup.email,
+      token: code,
+      type: 'signup'
+    });
+
+    if (error || !data.user) {
+      btn.disabled = false;
+      return showAuthError(t.errOtpInvalid);
+    }
+
+    const profile = await ensureServerProfile(data.user, pendingSignup.username);
+    if (profile) {
+      pendingSignup = null;
+      clearInterval(resendTimer);
+      saveActiveAccount(profile);
+      updateProfileUI();
+      setAuthStep('creds');
+      openProfileView('logged');
+    }
+  } catch (err) {
+    showAuthError(err.message || t.errOtpInvalid);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$('otpBackBtn').onclick = () => renderAuthFormMode();
+
+$('resendOtpBtn').onclick = async () => {
+  const t = I18N[currentLang];
+  if (!sbClient || !pendingSignup) return;
+  showAuthError('');
+  $('resendOtpBtn').disabled = true;
+
+  try {
+    const { error } = await sbClient.auth.resend({
+      type: 'signup',
+      email: pendingSignup.email
+    });
+    if (error) {
+      $('resendOtpBtn').disabled = false;
+      return showAuthError(error.message);
+    }
+    $('authSubtitle').textContent = `${t.otpResent || 'New code sent.'} (${pendingSignup.email})`;
+    startResendCooldown(60);
+  } catch (err) {
+    $('resendOtpBtn').disabled = false;
+    showAuthError(err.message || 'Error');
+  }
+};
+
+['authUsernameInput', 'authEmailInput', 'authPasswordInput'].forEach(id => {
+  $(id).onkeydown = e => {
+    if (e.key === 'Enter') $('authSubmitBtn').click();
+  };
+});
+$('authOtpInput').onkeydown = e => {
+  if (e.key === 'Enter') $('verifyOtpBtn').click();
+};
+
+$('copyPlayerIdBtn').onclick = async () => {
+  if (!currentAccount || !currentAccount.id) return;
+  try {
+    await navigator.clipboard.writeText(currentAccount.id);
+  } catch (e) {
+    const tmp = document.createElement('textarea');
+    tmp.value = currentAccount.id;
+    document.body.appendChild(tmp);
+    tmp.select();
+    document.execCommand('copy');
+    tmp.remove();
+  }
+  const btn = $('copyPlayerIdBtn');
+  const icon = $('copyPlayerIdIcon');
+  btn.classList.add('copied');
+  icon.innerHTML = '<use href="#i-check"/>';
+  setTimeout(() => {
+    btn.classList.remove('copied');
+    icon.innerHTML = '<use href="#i-copy"/>';
+  }, 1600);
+};
+
+$('logoutBtn').onclick = async () => {
+  if (sbClient) {
+    try { await sbClient.auth.signOut(); } catch (e) {}
+  }
+  saveActiveAccount(null);
+  updateProfileUI();
+  openProfileView('guest');
+};
+
+// ================= پس‌زمینه مشترک =================
 $('openBgBtn').onclick = () => $('bgModal').classList.remove('hidden');
 $('closeBgBtn').onclick = () => $('bgModal').classList.add('hidden');
 document.querySelectorAll('.bg-preset-btn').forEach(btn => {
@@ -1284,6 +2133,7 @@ $('hubBgFile').onchange = e => {
 loadHubState();
 applyHubBg(currentBgKey, currentBg);
 applyLang(currentLang);
+restoreSupabaseSession();
 
 function showPanel(id) {
   document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden'));
