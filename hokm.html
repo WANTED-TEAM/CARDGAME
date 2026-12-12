@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بازی حکم (Hokm) | آنلاین و آفلاین</title>
   <script src="net-optimizer.js"></script>
+  <script src="app-ui.js"></script>
   <script src="lang.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
@@ -685,7 +686,7 @@
       <div id="soloPanel">
         <div style="display:flex; gap:10px; margin-top:16px;">
           <button class="btn" id="startSoloBtn" style="flex:2; padding:13px;">شروع بازی حکم</button>
-          <button class="btn secondary" onclick="location.href='index.html'" style="flex:1;">🏠 منو</button>
+          <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')" style="flex:1;">🏠 منو</button>
         </div>
       </div>
 
@@ -714,7 +715,7 @@
 
         <div id="netStatus" class="net-status"></div>
         <button class="btn success hidden" id="startOnlineBtn" style="width:100%; margin-top:10px; padding:12px;">شروع بازی آنلاین</button>
-        <button class="btn secondary" onclick="location.href='index.html'" style="width:100%; margin-top:10px;">🏠 بازگشت به منوی اصلی</button>
+        <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')" style="width:100%; margin-top:10px;">🏠 بازگشت به منوی اصلی</button>
       </div>
     </div>
   </div>
@@ -845,6 +846,9 @@
 
   const $ = id => document.getElementById(id);
   const safeParse = raw => { try { return JSON.parse(raw); } catch { return null; } };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 
   let targetHands = 7;
   let isOnline = false;
@@ -854,6 +858,7 @@
   let sendAction = null;
   let mqttClient = null;
   let mqttGuests = new Map();
+  let unloadHandler = null;
 
   // ================= مدیریت نوع میز (تم‌ها) =================
   function applyTableTheme(themeName) {
@@ -896,13 +901,28 @@
 
   $('rulesBtn').onclick = () => $('rulesModal').classList.remove('hidden');
   $('exitGameBtn').onclick = () => {
-    closeMqtt();
-    location.href = 'index.html';
+    const doExit = () => {
+      closeMqtt();
+      HokmEngine.reset();
+      if (window.AppUI) AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...');
+      else location.href = 'index.html';
+    };
+    if (window.AppUI) {
+      AppUI.openExitScreen({
+        title: 'خروج از بازی حکم',
+        desc: 'در صورت خروج، بازی فعلی بسته می‌شود و به منوی اصلی برمی‌گردید.',
+        confirmText: 'بله، خروج به منو',
+        onConfirm: doExit
+      });
+    } else {
+      doExit();
+    }
   };
 
   // ================= موتور بازی حکم (مشترک برای تک‌نفره و میزبان آنلاین) =================
   const HokmEngine = (() => {
     let R = null;
+    let tmo = null;
 
     function createDeck() {
       const d = [];
@@ -1006,6 +1026,7 @@
     }
 
     function startHand() {
+      clearTimeout(tmo);
       R.deck = createDeck();
       R.hands = [[], [], [], []];
       R.teamTricks = [0, 0];
@@ -1023,7 +1044,7 @@
 
       if (!R.players[R.hakem].isHuman) {
         R.busy = true;
-        setTimeout(() => {
+        tmo = setTimeout(() => {
           if (!R || R.phase !== 'choose_hokm') return;
           R.busy = false;
           finalizeHokm(aiTrump(R.hakem));
@@ -1032,6 +1053,7 @@
     }
 
     function finalizeHokm(suit) {
+      clearTimeout(tmo);
       R.trumpSuit = suit;
       while (R.deck.length) {
         for (let i = 0; i < 4 && R.deck.length; i++) R.hands[i].push(R.deck.pop());
@@ -1049,7 +1071,8 @@
       const p = R.currentPlayer;
       if (!R.players[p].isHuman) {
         R.busy = true;
-        setTimeout(() => {
+        clearTimeout(tmo);
+        tmo = setTimeout(() => {
           if (!R || R.phase !== 'play' || R.currentPlayer !== p) return;
           R.busy = false;
           playCard(p, aiCard(p));
@@ -1065,7 +1088,8 @@
 
       if (R.currentTrick.length === 4) {
         R.busy = true;
-        setTimeout(resolveTrick, 850);
+        clearTimeout(tmo);
+        tmo = setTimeout(resolveTrick, 850);
       } else {
         R.currentPlayer = (R.currentPlayer + 1) % 4;
         R.statusMsg = `نوبت ${R.players[R.currentPlayer].name} است... (حکم: ${SUIT_NAMES[R.trumpSuit]})`;
@@ -1088,7 +1112,8 @@
         endHand(R.teamTricks[0] >= 7 ? 0 : 1);
       } else {
         broadcast();
-        setTimeout(() => {
+        clearTimeout(tmo);
+        tmo = setTimeout(() => {
           if (!R || R.phase !== 'play') return;
           R.statusMsg = `نوبت ${R.players[R.currentPlayer].name} است... (حکم: ${SUIT_NAMES[R.trumpSuit]})`;
           broadcast();
@@ -1098,6 +1123,7 @@
     }
 
     function endHand(winTeam) {
+      clearTimeout(tmo);
       R.phase = 'round_over';
       const loseTeam = 1 - winTeam;
       const hakemTeam = R.hakem % 2;
@@ -1177,7 +1203,7 @@
       }
     }
 
-    function reset() { R = null; }
+    function reset() { clearTimeout(tmo); tmo = null; R = null; }
     return { onMsg, onClose, reset };
   })();
 
@@ -1213,7 +1239,7 @@
     [1, 2, 3].forEach(offset => {
       const seat = (mySeat + offset) % 4;
       const p = st.players[seat];
-      $(`name-${offset}`).innerHTML = `${p.name} ${st.hakem === seat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
+      $(`name-${offset}`).innerHTML = `${esc(p.name)} ${st.hakem === seat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
       $(`count-${offset}`).textContent = `${st.hands[seat].length} کارت`;
       $(`box-${offset}`).classList.toggle('active-turn', st.phase === 'play' && st.currentPlayer === seat);
     });
@@ -1271,7 +1297,7 @@
       }
     }
 
-    $('handTitle').innerHTML = `${st.players[mySeat].name} ${st.hakem === mySeat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
+    $('handTitle').innerHTML = `${esc(st.players[mySeat].name)} ${st.hakem === mySeat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
     const handBox = $('handCards');
     handBox.innerHTML = '';
     myHand.forEach(card => {
@@ -1294,7 +1320,7 @@
         ${extra}
         <div>نتیجه این دست: <b>تیم شما ${st.teamTricks[myTeam]}</b> — <b>حریف ${st.teamTricks[oppTeam]}</b></div>
         <div style="margin-top:6px;">امتیاز کل: <b style="color:#4ade80;">تیم شما ${st.teamHands[myTeam]}</b> | <b style="color:#f87171;">حریف ${st.teamHands[oppTeam]}</b> (از ${st.targetHands})</div>
-        ${!info.matchOver ? `<div style="margin-top:8px; color:#94a3b8; font-size:13px;">حاکم دست بعدی: <b>${info.nextHakemName}</b></div>` : ''}
+        ${!info.matchOver ? `<div style="margin-top:8px; color:#94a3b8; font-size:13px;">حاکم دست بعدی: <b>${esc(info.nextHakemName)}</b></div>` : ''}
       `;
 
       const nextBtn = $('nextHandBtn');
@@ -1333,7 +1359,7 @@
       mySeat = msg.yourSeat;
       $('netStatus').textContent = `✅ متصل شدید (صندلی ${mySeat + 1}) | بازیکنان حاضر: ${msg.players.length} از ۴`;
       $('lobbyList').innerHTML = msg.players.map(p =>
-        `<span class="lobby-chip">صندلی ${p.seat + 1} (تیم ${(p.seat % 2) + 1}): ${p.name}</span>`
+        `<span class="lobby-chip">صندلی ${p.seat + 1} (تیم ${(p.seat % 2) + 1}): ${esc(p.name)}</span>`
       ).join('');
       $('startOnlineBtn').classList.toggle('hidden', mySeat !== 0);
     } else if (msg.type === 'state') {
@@ -1361,6 +1387,10 @@
 
   // ================= شبکه آنلاین (متصل به NetOptimizer) =================
   function closeMqtt() {
+    if (unloadHandler) {
+      window.removeEventListener('beforeunload', unloadHandler);
+      unloadHandler = null;
+    }
     if (mqttClient) { try { mqttClient.end(true); } catch {} mqttClient = null; }
     mqttGuests.clear();
   }
@@ -1472,9 +1502,10 @@
           onServerMessage(msg);
         });
 
-        window.addEventListener('beforeunload', () => {
+        unloadHandler = () => {
           if (client.connected) client.publish(outTopic, JSON.stringify({ from: myId, data: { type: 'leave' } }));
-        });
+        };
+        window.addEventListener('beforeunload', unloadHandler);
       }, err => $('netStatus').textContent = '❌ ' + err);
     });
   };

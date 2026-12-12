@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شطرنج (Chess) | آنلاین و آفلاین</title>
   <script src="net-optimizer.js"></script>
+  <script src="app-ui.js"></script>
   <script src="lang.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
@@ -944,7 +945,7 @@
       </div>
     </div>
     <div class="hub-actions">
-      <button class="btn secondary" onclick="location.href='index.html'">
+      <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')">
         <svg class="ic"><use href="#i-home"/></svg> پلتفرم اصلی
       </button>
     </div>
@@ -974,7 +975,7 @@
         <p>بازی با کد اتاق آنلاین، شبکه محلی یا اتصال مستقیم WebRTC</p>
       </div>
     </div>
-    <button class="btn secondary" onclick="location.href='index.html'" style="margin-bottom:6px">→ بازگشت</button>
+    <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')" style="margin-bottom:6px">→ بازگشت</button>
   </div>
 
   <!-- پنل بازی آفلاین -->
@@ -2544,14 +2545,26 @@ $('wCopyAnswerBtn').onclick = () => navigator.clipboard?.writeText($('wAnswerOut
 
 // دکمه‌های کنترل داخل بازی
 $('backMenuBtn').onclick = () => {
-  closeMqtt();
-  hideTimer();
-  closeModal('promoModal');
-  clearTimeout(botTimer);
-  if (activePC) { try { activePC.close(); } catch (e) {} activePC = null; activeDC = null; }
-  $('gameScreen').classList.add('hidden');
-  $('homeScreen').classList.remove('hidden');
-  showPanel(lastGamePanel || 'tab-mode');
+  const doExit = () => {
+    closeMqtt();
+    hideTimer();
+    closeModal('promoModal');
+    clearTimeout(botTimer);
+    if (activePC) { try { activePC.close(); } catch (e) {} activePC = null; activeDC = null; }
+    $('gameScreen').classList.add('hidden');
+    $('homeScreen').classList.remove('hidden');
+    showPanel(lastGamePanel || 'tab-mode');
+  };
+  if (window.AppUI) {
+    AppUI.openExitScreen({
+      title: 'خروج از بازی شطرنج',
+      desc: 'آیا مطمئن هستید که می‌خواهید از بازی فعلی خارج شوید؟',
+      confirmText: 'بله، خروج',
+      onConfirm: doExit
+    });
+  } else {
+    doExit();
+  }
 };
 
 $('resetBtn').onclick = () => {

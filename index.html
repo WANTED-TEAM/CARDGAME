@@ -2,6 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <script src="net-optimizer.js"></script>
+  <script src="app-ui.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -763,6 +764,9 @@
       <button class="user-pill-btn" id="openBgBtn" title="رنگ پس‌زمینه همه بازی‌ها">
         <svg class="ic"><use href="#i-palette"/></svg>
       </button>
+      <button class="user-pill-btn" id="openExitBtn" title="خروج">
+        <svg class="ic"><use href="#i-logout"/></svg>
+      </button>
     </div>
 
     <div class="hub-title">
@@ -914,7 +918,6 @@
   <div class="modal-box">
     <h3><svg class="ic"><use href="#i-user"/></svg> <span id="profileModalHeading" data-i18n="profileTitle">پروفایل کاربری</span></h3>
 
-    <!-- حالت ۱: کاربر مهمان -->
     <div id="profileGuestView">
       <div class="profile-card-head">
         <div class="profile-avatar"><svg class="ic" style="width:28px;height:28px;"><use href="#i-user"/></svg></div>
@@ -929,12 +932,10 @@
       </div>
     </div>
 
-    <!-- حالت ۲: فرم ورود، ثبت‌نام و کد تایید ایمیل -->
     <div id="profileAuthView" class="hidden">
       <p id="authSubtitle" data-i18n="registerDesc">حساب کاربری بسازید تا کد تأیید به ایمیل شما ارسال شود.</p>
       <div id="authErrorBox" class="auth-error hidden"></div>
 
-      <!-- مرحله فرم مشخصات -->
       <div id="authCredentialsStep">
         <input type="text" id="authUsernameInput" class="modal-input" maxlength="20" placeholder="نام کاربری (مثلاً: Ali)" autocomplete="username" />
         <input type="text" id="authEmailInput" class="modal-input" placeholder="ایمیل (مثلاً: ali@gmail.com)" autocomplete="email" />
@@ -951,7 +952,6 @@
         </div>
       </div>
 
-      <!-- مرحله وارد کردن کد تأیید ایمیل -->
       <div id="authOtpStep" class="hidden">
         <input type="text" id="authOtpInput" class="modal-input" maxlength="8" placeholder="123456" style="text-align:center;letter-spacing:6px;font-size:19px;font-weight:800;direction:ltr;" />
         <div class="modal-actions">
@@ -964,7 +964,6 @@
       </div>
     </div>
 
-    <!-- حالت ۳: کاربر واردشده (نمایش پروفایل و آیدی انحصاری ۶ کاراکتری) -->
     <div id="profileLoggedView" class="hidden">
       <div class="profile-card-head">
         <div class="profile-avatar" id="profileAvatarChar">A</div>
@@ -1012,7 +1011,6 @@
 </div>
 
 <script>
-// ================= کلید Supabase =================
 const SUPABASE_URL = 'https://wqpirjvspkvmkedcpzxz.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_XnH-GjSXgKrQRlnY0E0k7w_qq_AkTPh';
 
@@ -1024,9 +1022,9 @@ const $ = id => document.getElementById(id);
 let lastGamePanel = 'tab-games';
 let currentLang = 'fa';
 let currentUser = '';
-let currentAccount = null; // { username, id, email }
-let authMode = 'register'; // 'register' | 'login'
-let pendingSignup = null;  // { username, email }
+let currentAccount = null;
+let authMode = 'register';
+let pendingSignup = null;
 let currentBgKey = '';
 let currentBg = '';
 let resendTimer = null;
@@ -1558,7 +1556,6 @@ const I18N = {
   }
 };
 
-// ================= ساخت آیدی انحصاری ۶ کاراکتری و همگام‌سازی با Supabase =================
 function generateCandidateId() {
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const digits = '23456789';
@@ -1708,6 +1705,7 @@ function applyHubBg(bgKey, customBgVal) {
   document.body.style.backgroundSize = 'cover';
   document.body.style.backgroundAttachment = 'fixed';
   saveHubState();
+  if (window.AppUI) AppUI.setTheme(currentBgKey, currentBg);
 }
 
 function showAuthError(msg) {
@@ -1806,7 +1804,9 @@ function openGame(file) {
   params.set('lang', currentLang);
   if (currentUser) params.set('user', currentUser);
   if (currentBgKey) params.set('bg', currentBgKey);
-  location.href = `${file}?${params.toString()}`;
+  const url = `${file}?${params.toString()}`;
+  if (window.AppUI) AppUI.navigateTo(url, 'در حال ورود به بازی...');
+  else location.href = url;
 }
 
 function setLangMenuOpen(open) {
@@ -1870,13 +1870,29 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// ================= رویدادهای پروفایل، ثبت‌نام، تایید ایمیل و ورود =================
 $('openProfileBtn').onclick = () => {
   $('profileModal').classList.remove('hidden');
   openProfileView(currentAccount ? 'logged' : 'guest');
 };
 $('closeProfileGuestBtn').onclick = () => $('profileModal').classList.add('hidden');
 $('closeProfileLoggedBtn').onclick = () => $('profileModal').classList.add('hidden');
+
+$('openExitBtn').onclick = () => {
+  if (!window.AppUI) return;
+  AppUI.openExitScreen({
+    title: 'خروج از پلتفرم',
+    desc: 'آیا مطمئن هستید که می‌خواهید از پلتفرم بازی‌ها خارج شوید؟',
+    confirmText: 'بله، خارج شو',
+    onConfirm: () => {
+      AppUI.showLoading('تا دیدار بعدی...');
+      setTimeout(() => {
+        window.close();
+        const txt = document.getElementById('appLoaderText');
+        if (txt) txt.textContent = 'می‌توانید این صفحه را ببندید.';
+      }, 600);
+    }
+  });
+};
 
 $('goAuthBtn').onclick = () => {
   authMode = 'register';
@@ -2099,7 +2115,6 @@ $('logoutBtn').onclick = async () => {
   openProfileView('guest');
 };
 
-// ================= پس‌زمینه مشترک =================
 $('openBgBtn').onclick = () => $('bgModal').classList.remove('hidden');
 $('closeBgBtn').onclick = () => $('bgModal').classList.add('hidden');
 document.querySelectorAll('.bg-preset-btn').forEach(btn => {
