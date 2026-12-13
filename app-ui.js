@@ -1,6 +1,6 @@
 /**
  * app-ui.js
- * مدیریت یکپارچه تم همه بخش‌ها + صفحه لودینگ + صفحه خروج
+ * مدیریت یکپارچه تم همه بخش‌ها + صفحه لودینگ + صفحه خروج + بهینه‌سازی عملکرد موبایل
  */
 window.AppUI = (() => {
   const THEMES = {
@@ -66,6 +66,13 @@ window.AppUI = (() => {
     }
   };
 
+  function toHighOpacity(cssColor, alpha = 0.95) {
+    return String(cssColor || '').replace(
+      /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*[\d.]+\s*\)/g,
+      `rgba($1, $2, $3, ${alpha})`
+    );
+  }
+
   function getSavedTheme() {
     const params = new URLSearchParams(location.search);
     let key = params.get('bg') || '';
@@ -82,6 +89,9 @@ window.AppUI = (() => {
     const themeKey = THEMES[key] ? key : 'default';
     const t = THEMES[themeKey];
     const finalBg = customBg || t.bg;
+    const solidPanelBg = toHighOpacity(t.panelBg, 0.96);
+    const solidHeaderBg = toHighOpacity(t.headerBg, 0.96);
+    const solidCardBg = toHighOpacity(t.cardBg, 0.97);
 
     let styleEl = document.getElementById('app-global-theme');
     if (!styleEl) {
@@ -135,6 +145,15 @@ window.AppUI = (() => {
         border-color: ${t.accent} !important;
       }
 
+      /* حذف تاخیر لمس در تمام کنترل‌های بازی */
+      button, .btn, .pill-btn, .nav-tab, .mode-tab, .game-card,
+      .preset-card, .theme-option, .sq, .cell, .pawn, .card,
+      .promo-btn, .suit-btn, .color-btn, .user-pill-btn,
+      .lang-trigger, .lang-option {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
       /* ===== صفحه لودینگ ===== */
       #appLoadingScreen {
         position: fixed;
@@ -147,7 +166,7 @@ window.AppUI = (() => {
         align-items: center;
         justify-content: center;
         gap: 16px;
-        transition: opacity 0.35s ease, visibility 0.35s ease;
+        transition: opacity 0.28s ease, visibility 0.28s ease;
       }
       #appLoadingScreen.fade-out {
         opacity: 0;
@@ -174,6 +193,7 @@ window.AppUI = (() => {
         border-top-color: ${t.accent2};
         border-right-color: ${t.accent};
         animation: appSpin 0.85s linear infinite;
+        will-change: transform;
       }
       .app-loader-text {
         color: #f8fafc;
@@ -189,7 +209,7 @@ window.AppUI = (() => {
         position: fixed;
         inset: 0;
         z-index: 99990;
-        background: rgba(2, 6, 23, 0.82);
+        background: rgba(2, 6, 23, 0.84);
         backdrop-filter: blur(10px);
         display: flex;
         align-items: center;
@@ -239,6 +259,81 @@ window.AppUI = (() => {
         background: rgba(255, 255, 255, 0.1);
         color: #f8fafc;
         border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      }
+
+      /* ===== بهینه‌سازی کامل عملکرد و حذف لگ در موبایل و تبلت ===== */
+      @media (max-width: 820px), (hover: none) and (pointer: coarse) {
+        body {
+          background-attachment: scroll !important;
+        }
+        body::before,
+        body::after {
+          display: none !important;
+        }
+
+        /* حذف blur سنگین GPU و جایگزینی با پس‌زمینه پررنگ هماهنگ با تم */
+        .hub-header, .game-header, .hub-panel, .panel,
+        .hand-area, .npc-box, .status-bar, .nav-tabs, .mode-tabs,
+        .app-loader-card, .modal-overlay, #appExitScreen, .lang-dropdown {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        .hub-header, .game-header {
+          background: ${solidHeaderBg} !important;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+        .hub-panel, .panel, .hand-area, .npc-box, .status-bar {
+          background: ${solidPanelBg} !important;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
+        }
+        .game-card, .sub-card, .host-options-card {
+          background: ${solidCardBg} !important;
+          box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32) !important;
+        }
+        .modal-box, .app-exit-box {
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
+        }
+
+        /* سبک‌سازی سایه‌های میز بازی و کارت‌ها */
+        .board-frame {
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+        }
+        .trick-zone {
+          box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35) !important;
+        }
+        .card {
+          box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        /* حذف فیلتر drop-shadow چندلایه که نرخ فریم را در موبایل پایین می‌آورد */
+        .chess-piece,
+        .game-card .icon,
+        .card-center {
+          filter: none !important;
+        }
+
+        /* توقف انیمیشن‌های بی‌نهایت box-shadow و جایگزینی با نشانگر سبک */
+        .npc-box.active-turn,
+        .score-pill.active-turn {
+          animation: none !important;
+          box-shadow: 0 0 0 2px ${t.accent2} !important;
+        }
+        .pawn.movable {
+          animation: none !important;
+          transform: scale(1.12);
+          box-shadow: 0 0 0 3px #facc15 !important;
+        }
+        .sq.hint-from::before,
+        .sq.hint-to::before {
+          animation: none !important;
+          box-shadow: inset 0 0 0 3.5px #10b981 !important;
+        }
+
+        /* ایزوله‌سازی چیدمان برای جلوگیری از رندر مجدد کل صفحه */
+        .board, .cards-row {
+          contain: layout style;
+        }
       }
     `;
   }
@@ -309,7 +404,7 @@ window.AppUI = (() => {
 
   function navigateTo(url, text = 'در حال ورود...') {
     showLoading(text);
-    setTimeout(() => { location.href = url; }, 280);
+    setTimeout(() => { location.href = url; }, 220);
   }
 
   function openExitScreen({ title, desc, confirmText, onConfirm } = {}) {
@@ -337,7 +432,7 @@ window.AppUI = (() => {
   }
 
   window.addEventListener('load', () => {
-    setTimeout(hideLoading, 320);
+    setTimeout(hideLoading, 240);
   });
 
   return { setTheme, showLoading, hideLoading, navigateTo, openExitScreen };
