@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بیدل (Hearts) | آنلاین و آفلاین</title>
+  <title>بیدل (Hearts) | Jackal</title>
   <script src="net-optimizer.js"></script>
   <script src="app-ui.js"></script>
   <script src="lang.js"></script>
@@ -195,7 +195,7 @@
 
     .games-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 18px;
       margin-bottom: 16px;
     }
@@ -215,6 +215,28 @@
       transform: translateY(-6px);
       border-color: #fbbf24;
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 158, 11, 0.25);
+    }
+    .game-card.coming-soon {
+      cursor: not-allowed;
+      filter: grayscale(85%) brightness(0.58);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .game-card.coming-soon:hover {
+      transform: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .soon-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
     .game-card .icon {
       width: 64px;
@@ -245,6 +267,28 @@
     .field-group { display: flex; flex-direction: column; gap: 8px; }
     .field-group label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
 
+    /* برجسته‌سازی کادر نام بازیکن تا فراموش نشود */
+    .name-highlight-group {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
+    }
+    .name-highlight-group label {
+      color: #fde047 !important;
+      font-size: 13.5px !important;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .name-highlight-group input[type="text"] {
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: rgba(2, 6, 23, 0.7);
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
     input[type="text"], select, textarea {
       padding: 11px 14px;
       border-radius: 12px;
@@ -268,6 +312,8 @@
       color: #e2e8f0;
       font-size: 12.5px;
       cursor: pointer;
+      min-width: 0;
+      max-width: 100%;
     }
     textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: left; }
     select option { background: #0f172a; color: #fff; }
@@ -276,6 +322,21 @@
       background: transparent; cursor: pointer; padding: 2px;
     }
     .input-row { display: flex; gap: 8px; align-items: center; }
+
+    .bg-upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+      width: 100%;
+    }
+    .bg-upload-row input[type="file"] {
+      flex: 1 1 180px;
+      min-width: 0;
+    }
+    .bg-upload-row button {
+      flex: 0 0 auto;
+    }
 
     .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
@@ -350,22 +411,23 @@
     }
     .btn.secondary:hover:not(:disabled) { background: rgba(51, 65, 85, 0.92); }
     .btn.success { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
+    .btn.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
     .btn.icon-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 16px; }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .preset-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
       margin-bottom: 18px;
     }
     .preset-card {
-      padding: 15px 12px;
+      padding: 14px 10px;
       border-radius: 14px;
       border: 2px solid rgba(255, 255, 255, 0.16);
       cursor: pointer;
       text-align: center;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
@@ -482,9 +544,23 @@
       color: #fef08a;
     }
 
-    #turnBar { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #e2e8f0; padding: 0 4px; }
+    /* تایمر ثابت بدون پرش صفحه */
+    #turnBar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      padding: 0 4px;
+      min-height: 22px;
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+    #turnBar.timer-off {
+      opacity: 0.25;
+      filter: grayscale(1);
+    }
     #turnBar .tb { flex: 1; height: 7px; background: rgba(255, 255, 255, 0.12); border-radius: 99px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); }
-    #turnFill { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #2dd4bf, #38bdf8); border-radius: 99px; transition: width .25s linear, background .6s; box-shadow: 0 0 10px rgba(45, 212, 191, 0.6); }
+    #turnFill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #38bdf8); border-radius: 99px; transition: width .25s linear, background .6s; box-shadow: 0 0 10px rgba(45, 212, 191, 0.6); }
     #turnFill.late { background: linear-gradient(90deg, #f59e0b, #ef4444); box-shadow: 0 0 12px rgba(239, 68, 68, 0.65); }
     #turnNum { min-width: 22px; text-align: center; color: #fef08a; font-weight: 800; }
 
@@ -579,7 +655,7 @@
     #passTrayHint { font-size: 11.5px; color: #94a3b8; }
 
     .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 5px; z-index: 2; }
-    .trick-slot .card { animation: cardDrop 0.24s cubic-bezier(.2, .9, .3, 1.1); cursor: default; }
+    .trick-slot .card { cursor: default; }
     .slot-0 { bottom: 12px; }
     .slot-1 { left: 28px; }
     .slot-2 { top: 12px; }
@@ -593,7 +669,26 @@
       border-radius: 99px;
     }
 
-    /* بخش دست بازیکن (مشابه حکم: جمع شدن خودکار در غیر نوبت) */
+    /* کارت پروازی */
+    .flying-card {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      margin: 0 !important;
+      will-change: left, top, transform, opacity;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.65) !important;
+    }
+    .card-back-fly {
+      background: linear-gradient(135deg, #991b1b, #450a0a) !important;
+      border: 2px solid #fbbf24 !important;
+      color: #fde68a !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    /* بخش دست بازیکن */
     .hand-area {
       background: rgba(8, 13, 26, 0.62);
       backdrop-filter: blur(14px);
@@ -722,6 +817,8 @@
       #homeScreen { padding: 12px 10px 24px; }
       .hub-header { padding: 14px 16px; border-radius: 18px; }
       .hub-panel { padding: 16px; border-radius: 18px; }
+      .bg-upload-row input[type="file"],
+      .bg-upload-row button { flex: 1 1 100%; width: 100%; }
       .middle-row { grid-template-columns: 76px 1fr 76px; min-height: 215px; gap: 6px; }
       .trick-zone { height: 215px; border-radius: 42px; }
       .trick-zone::before { border-radius: 34px; inset: 8px; }
@@ -788,6 +885,13 @@
     <symbol id="i-enter" viewBox="0 0 24 24">
       <path d="M14 3h6v18h-6M10 8l4 4-4 4M14 12H3"/>
     </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+    </symbol>
+    <symbol id="i-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/>
+    </symbol>
     <symbol id="i-share" viewBox="0 0 24 24">
       <circle cx="18" cy="5" r="3"/>
       <circle cx="6" cy="12" r="3"/>
@@ -829,7 +933,7 @@
       </div>
       <div>
         <h1>بیدل (Hearts)</h1>
-        <small>بازی کارتی ۴ نفره با ربات، آنلاین و شبکه محلی</small>
+        <small>Jackal | بازی کارتی ۴ نفره با ربات، آنلاین و شبکه محلی</small>
       </div>
     </div>
     <div class="hub-actions">
@@ -889,6 +993,12 @@
         <h3>اتصال مستقیم اینترنتی (WebRTC)</h3>
         <p>ارتباط مستقیم P2P روی اینترنت با کد دعوت و پاسخ</p>
       </div>
+      <div class="game-card coming-soon">
+        <span class="soon-badge">به‌زودی</span>
+        <div class="icon"><svg class="ic"><use href="#i-pad"/></svg></div>
+        <h3>بازی لوکال</h3>
+        <p>در حال توسعه...</p>
+      </div>
     </div>
   </div>
 
@@ -899,8 +1009,8 @@
       <button class="btn secondary icon-btn" title="آموزش این روش" onclick="showModeHelp(event, 'solo')">؟</button>
     </div>
     <div class="form-grid">
-      <div class="field-group">
-        <label>نام بازیکن:</label>
+      <div class="field-group name-highlight-group">
+        <label><svg class="ic"><use href="#i-user"/></svg> نام بازیکن (حتماً وارد کنید):</label>
         <input type="text" id="soloNameInput" value="شما" placeholder="نام خود را وارد کنید..." />
       </div>
       <div class="field-group">
@@ -943,7 +1053,10 @@
     </div>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-globe"/></svg> بازی آنلاین با کد اتاق</h3>
     <div class="form-grid">
-      <div class="field-group"><label>نام شما:</label><input type="text" id="peerName" value="بازیکن" placeholder="نام خود را وارد کنید..."></div>
+      <div class="field-group name-highlight-group">
+        <label><svg class="ic"><use href="#i-user"/></svg> نام شما (حتماً وارد کنید):</label>
+        <input type="text" id="peerName" value="بازیکن" placeholder="نام خود را وارد کنید...">
+      </div>
       <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="peerTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
     </div>
 
@@ -965,10 +1078,13 @@
       </label>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div id="peerActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="peerHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> ساخت اتاق آنلاین</button>
       <button class="btn secondary" id="peerJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> پیوستن با کد اتاق</button>
     </div>
+    <button class="btn danger hidden" id="peerLeaveBtn" style="width:100%;margin-top:8px">
+      <svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق
+    </button>
 
     <div id="peerHostBox" class="net-box hidden">
       <div>کد اتاق شما: <b id="peerRoomCode" style="font-size:26px;letter-spacing:4px;color:#fde68a;direction:ltr;display:inline-block">...</b>
@@ -998,7 +1114,10 @@
     </div>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-wifi"/></svg> بازی بدون اینترنت (شبکه محلی)</h3>
     <div class="form-grid">
-      <div class="field-group"><label>نام شما:</label><input type="text" id="lanName" value="بازیکن" placeholder="نام خود را وارد کنید..."></div>
+      <div class="field-group name-highlight-group">
+        <label><svg class="ic"><use href="#i-user"/></svg> نام شما (حتماً وارد کنید):</label>
+        <input type="text" id="lanName" value="بازیکن" placeholder="نام خود را وارد کنید...">
+      </div>
       <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="lanTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
     </div>
 
@@ -1020,10 +1139,13 @@
       </label>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div id="lanActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="lanHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> میزبانی (ساخت اتاق محلی)</button>
       <button class="btn secondary" id="lanJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> پیوستن به اتاق محلی</button>
     </div>
+    <button class="btn danger hidden" id="lanLeaveBtn" style="width:100%;margin-top:8px">
+      <svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق
+    </button>
 
     <div id="lanHostBox" class="net-box hidden">
       <button class="btn secondary" id="lanMakeInviteBtn" style="margin-bottom:8px">۱) ساخت کد دعوت برای یک بازیکن</button>
@@ -1067,7 +1189,10 @@
     </div>
     <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-refresh"/></svg> اتصال مستقیم اینترنتی (WebRTC P2P)</h3>
     <div class="form-grid">
-      <div class="field-group"><label>نام شما:</label><input type="text" id="wName" value="بازیکن" placeholder="نام خود را وارد کنید..."></div>
+      <div class="field-group name-highlight-group">
+        <label><svg class="ic"><use href="#i-user"/></svg> نام شما (حتماً وارد کنید):</label>
+        <input type="text" id="wName" value="بازیکن" placeholder="نام خود را وارد کنید...">
+      </div>
       <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="wTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
     </div>
 
@@ -1089,10 +1214,13 @@
       </label>
     </div>
 
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div id="wActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="wHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> میزبان (تولید کد دعوت)</button>
       <button class="btn secondary" id="wJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> مهمان (وارد کردن کد دعوت)</button>
     </div>
+    <button class="btn danger hidden" id="wLeaveBtn" style="width:100%;margin-top:8px">
+      <svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق
+    </button>
 
     <div id="wHostBox" class="net-box hidden">
       <button class="btn secondary" id="wMakeInviteBtn" style="margin-bottom:8px">۱) تولید کد دعوت اینترنتی</button>
@@ -1141,8 +1269,8 @@
     <div class="form-grid">
       <div class="field-group">
         <label>انتخاب عکس پس‌زمینه دلخواه:</label>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <input type="file" id="customBgFile" accept="image/*" style="flex:1; min-width:180px;" />
+        <div class="bg-upload-row">
+          <input type="file" id="customBgFile" accept="image/*" />
           <button class="btn secondary" id="resetBgBtn">پیش‌فرض</button>
         </div>
         <small id="bgUploadMsg" style="color:#94a3b8; font-size:11.5px;"></small>
@@ -1182,7 +1310,7 @@
   </div>
 
   <div class="status-bar" id="statusBar">در حال آماده‌سازی...</div>
-  <div id="turnBar" class="hidden"><span id="turnLbl"></span><div class="tb"><i id="turnFill"></i></div><b id="turnNum"></b></div>
+  <div id="turnBar" class="timer-off"><span id="turnLbl">زمان نوبت</span><div class="tb"><i id="turnFill"></i></div><b id="turnNum"></b></div>
 
   <div class="top-player">
     <div class="npc-box" id="box-2">
@@ -1197,7 +1325,7 @@
       <div class="npc-cards-count" id="count-1">۱۳ کارت</div>
     </div>
 
-    <div class="trick-zone">
+    <div class="trick-zone" id="trickZone">
       <div id="passTray" class="hidden">
         <div id="passTrayTitle">۳ کارت برای پاس انتخاب کنید</div>
         <div class="pass-slots" id="passSlots">
@@ -1316,6 +1444,59 @@ let hasSubmittedPass = false;
 let revealTimer = null;
 let manualPeek = false;
 let lastWasMyTurn = false;
+let prevTrickCount = 0;
+
+// ================= انیمیشن پروازی کارت‌ها =================
+function flyCardBetween(card, fromEl, toEl, duration = 360, isBack = false) {
+  if (!fromEl || !toEl) return;
+  const r1 = fromEl.getBoundingClientRect();
+  const r2 = toEl.getBoundingClientRect();
+  if (!r1.width || !r2.width) return;
+
+  const flyer = isBack
+    ? (() => { const d = document.createElement('div'); d.className = 'card card-back-fly flying-card'; d.textContent = '✦'; return d; })()
+    : (() => { const d = renderCardEl(card, false); d.classList.remove('disabled'); d.classList.add('flying-card'); return d; })();
+
+  const w = r2.width || 64;
+  const h = r2.height || 94;
+  const sx = r1.left + (r1.width - w) / 2;
+  const sy = r1.top + (r1.height - h) / 2;
+  const ex = r2.left + (r2.width - w) / 2;
+  const ey = r2.top + (r2.height - h) / 2;
+
+  flyer.style.width = w + 'px';
+  flyer.style.height = h + 'px';
+  flyer.style.left = sx + 'px';
+  flyer.style.top = sy + 'px';
+  document.body.appendChild(flyer);
+
+  const midX = (sx + ex) / 2;
+  const midY = Math.min(sy, ey) - 34;
+
+  const anim = flyer.animate([
+    { left: sx + 'px', top: sy + 'px', transform: 'scale(0.88) rotate(-4deg)', opacity: 0.95 },
+    { left: midX + 'px', top: midY + 'px', transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.5 },
+    { left: ex + 'px', top: ey + 'px', transform: 'scale(1) rotate(0deg)', opacity: 1 }
+  ], {
+    duration,
+    easing: 'cubic-bezier(0.22, 0.85, 0.35, 1)',
+    fill: 'forwards'
+  });
+
+  anim.onfinish = () => flyer.remove();
+}
+
+function animateDealToHand(count = 13) {
+  const centerEl = $('trickZone');
+  const handEl = $('handArea');
+  if (!centerEl || !handEl) return;
+  const total = Math.min(count, 13);
+  for (let i = 0; i < total; i++) {
+    setTimeout(() => {
+      flyCardBetween(null, centerEl, handEl, 240, true);
+    }, i * 55);
+  }
+}
 
 const FACE_SVGS = {
   royal: {
@@ -1380,6 +1561,29 @@ window.showModeHelp = function(ev, key) {
 };
 function openModal(id) { $(id).classList.remove('hidden'); }
 function closeModal(id) { $(id).classList.add('hidden'); }
+
+// ================= کنترل دکمه ورود / خروج از اتاق =================
+function setRoomJoinedUI(method, joined) {
+  const map = {
+    peerjs: { row: 'peerActionRow', leave: 'peerLeaveBtn', hostBox: 'peerHostBox', joinBox: 'peerJoinBox', start: 'peerStartBtn', status: 'peerStatus' },
+    lan:    { row: 'lanActionRow',  leave: 'lanLeaveBtn',  hostBox: 'lanHostBox',  joinBox: 'lanJoinBox',  start: 'lanStartBtn',  status: 'lanStatus' },
+    webrtc: { row: 'wActionRow',    leave: 'wLeaveBtn',    hostBox: 'wHostBox',    joinBox: 'wJoinBox',    start: 'wStartBtn',    status: 'wStatus' }
+  };
+  const cfg = map[method];
+  if (!cfg) return;
+  $(cfg.row).classList.toggle('hidden', joined);
+  $(cfg.leave).classList.toggle('hidden', !joined);
+  if (!joined) {
+    $(cfg.hostBox).classList.add('hidden');
+    $(cfg.joinBox).classList.add('hidden');
+    $(cfg.start).classList.add('hidden');
+    $(cfg.status).textContent = '';
+  }
+}
+
+$('peerLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('peerjs', false); };
+$('lanLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('lan', false); };
+$('wLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('webrtc', false); };
 
 // ================= هوش مصنوعی بیدل (عادی و پیشرفته) =================
 function computeCardPts(c, useJd) {
@@ -1492,7 +1696,7 @@ function chooseAICardSmart(hand, currentTrick, trickNumber, heartsBroken, diff, 
   if (legal[0].suit === led) {
     const mx = Math.max(...currentTrick.filter(x => x.card.suit === led).map(x => x.card.rank));
     const u = legal.filter(c => c.rank < mx).sort((a, b) => b.rank - a.rank);
-    return u.length ? u[0] : legal.sort((a, b) => a.rank - b.rank)[0];
+    return u.length ? u[0] : legal.sort((a, b) => b.rank - a.rank)[0];
   }
   return legal.find(c => c.suit === '♠' && c.rank === 12)
     || legal.filter(c => c.suit === '♥').sort((a, b) => b.rank - a.rank)[0]
@@ -1592,7 +1796,7 @@ const HostEngine = (() => {
     R.received = rec;
     R.phase = 'pass_reveal';
     broadcast();
-    R.tmo = setTimeout(() => { if (R && R.phase === 'pass_reveal') beginPlay(); }, 5000);
+    R.tmo = setTimeout(() => { if (R && R.phase === 'pass_reveal') beginPlay(); }, 7000);
   }
 
   function beginPlay() {
@@ -1881,7 +2085,6 @@ const handCardsEl = $('handCards');
 const confirmPassBtn = $('confirmPassBtn');
 const roundOverlay = $('roundOverlay');
 
-// مکانیزم باز و بسته شدن خودکار دست (مشابه حکم)
 function syncHandCollapse() {
   const myHandCount = (hands[mySeat] || []).length;
   const isMyPass = (phase === 'pass') && !(isOnline && hasSubmittedPass);
@@ -1923,6 +2126,9 @@ $('backHomeBtn').onclick = () => {
     clearInterval(revealTimer);
     hideTimer();
     cleanupNet();
+    setRoomJoinedUI('peerjs', false);
+    setRoomJoinedUI('lan', false);
+    setRoomJoinedUI('webrtc', false);
     $('passTray').classList.add('hidden');
     gameScreen.classList.add('hidden');
     homeScreen.classList.remove('hidden');
@@ -2029,9 +2235,14 @@ function updateScoreboard() {
 }
 
 function renderTrick() {
+  const addedNew = currentTrick.length > prevTrickCount;
+  const latestPlay = addedNew ? currentTrick[currentTrick.length - 1] : null;
+  prevTrickCount = currentTrick.length;
+
   for (let i = 0; i < 4; i++) $(`slot-${i}`).innerHTML = '';
   for (const play of currentTrick) {
-    const slot = $(`slot-${(play.player - mySeat + 4) % 4}`);
+    const rel = (play.player - mySeat + 4) % 4;
+    const slot = $(`slot-${rel}`);
     const cardEl = renderCardEl(play.card, false);
     cardEl.classList.remove('disabled');
     slot.appendChild(cardEl);
@@ -2039,6 +2250,11 @@ function renderTrick() {
     lbl.className = 'slot-label';
     lbl.textContent = PLAYERS[play.player].name;
     slot.appendChild(lbl);
+
+    if (latestPlay && play.card.id === latestPlay.card.id) {
+      const originEl = rel === 0 ? $('handArea') : $(`box-${rel}`);
+      flyCardBetween(play.card, originEl, cardEl, 380, false);
+    }
   }
 }
 
@@ -2053,18 +2269,19 @@ function showReceivedCards(cards, onDone) {
   tray.classList.remove('hidden');
   title.textContent = 'کارت‌هایی که دریافت کردید:';
   slots.innerHTML = '';
-  cards.forEach(c => {
+  cards.forEach((c, idx) => {
     const slot = document.createElement('div');
     slot.className = 'pass-slot';
     const el = renderCardEl(c, false);
     el.classList.remove('disabled');
     slot.appendChild(el);
     slots.appendChild(slot);
+    setTimeout(() => flyCardBetween(c, $('trickZone'), el, 260, false), idx * 90);
   });
 
   syncHandCollapse();
 
-  let sec = 5;
+  let sec = 7;
   hint.textContent = `شروع بازی تا ${sec} ثانیه دیگر...`;
   revealTimer = setInterval(() => {
     sec--;
@@ -2355,6 +2572,7 @@ function startRound() {
   roundHasQS = [false, false, false, false];
   roundHasJD = [false, false, false, false];
   currentTrick = [];
+  prevTrickCount = 0;
   trickNumber = 1;
   heartsBroken = false;
   passSelections = [[], [], [], []];
@@ -2362,6 +2580,7 @@ function startRound() {
 
   renderTrick();
   updateScoreboard();
+  animateDealToHand(13);
   startPassPhase();
 }
 
@@ -2419,6 +2638,7 @@ function applyOnlineState(st) {
       lastPassRound = roundNumber;
       hasSubmittedPass = false;
       passSelections = [[], [], [], []];
+      animateDealToHand(13);
     }
     statusBarEl.textContent = `دست ${roundNumber + 1}: فاز پاس ۳ کارت به سمت «${PASS_DIRS[roundNumber % 4]}»`;
     renderPassHand(mySeat);
@@ -2476,6 +2696,7 @@ function cleanupNet() {
   hasSubmittedPass = false;
   manualPeek = false;
   lastWasMyTurn = false;
+  prevTrickCount = 0;
 }
 
 function drawQR(cv, text) {
@@ -2520,11 +2741,12 @@ function updateBotDiffVisibilityByCount(playerCount) {
   $('wBotDiffWrap').classList.toggle('hidden', isFull);
 }
 
-function makeOnSrv(statusFn, startBtnId, lobbyListId, rulesCardId) {
+function makeOnSrv(method, statusFn, startBtnId, lobbyListId, rulesCardId) {
   return function(msg) {
     if (!msg) return;
     if (msg.type === 'lobby') {
       mySeat = msg.yourSeat;
+      setRoomJoinedUI(method, true);
       statusFn(`متصل شدید (صندلی ${mySeat + 1}) | بازیکنان حاضر (${msg.players.length}/4): ${msg.players.join('، ')}`);
       renderLobbyChips(lobbyListId, msg.players);
       $(startBtnId).classList.toggle('hidden', mySeat !== 0);
@@ -2548,7 +2770,7 @@ function guestReady(send, seat) { isOnline = true; ws = { readyState: 1, send, c
 
 // ================= روش ۱: MQTT آنلاین (متصل به NetOptimizer) =================
 const peerStat = t => $('peerStatus').textContent = t;
-const peerOnSrv = makeOnSrv(peerStat, 'peerStartBtn', 'peerPlayersList', 'peerHostRulesCard');
+const peerOnSrv = makeOnSrv('peerjs', peerStat, 'peerStartBtn', 'peerPlayersList', 'peerHostRulesCard');
 
 let mqttClient = null, mqttGuests = new Map();
 
@@ -2600,6 +2822,7 @@ function peerHostRoom(resume) {
   cleanupNet();
   activeMethod = 'peerjs';
   showPanel('tab-peerjs');
+  setRoomJoinedUI('peerjs', true);
   $('peerHostBox').classList.remove('hidden');
   $('peerJoinBox').classList.add('hidden');
   $('peerStartBtn').classList.add('hidden');
@@ -2710,7 +2933,7 @@ $('peerShareBtn').onclick = () => {
 
 // ================= روش ۲: شبکه محلی (WebRTC آفلاین) =================
 const lanStat = t => $('lanStatus').textContent = t;
-const lanOnSrv = makeOnSrv(lanStat, 'lanStartBtn', 'lanPlayersList', 'lanHostRulesCard');
+const lanOnSrv = makeOnSrv('lan', lanStat, 'lanStartBtn', 'lanPlayersList', 'lanHostRulesCard');
 
 const gatherICE = (pc, maxMs = 4500) => new Promise(r => {
   if (pc.iceGatheringState === 'complete') return r();
@@ -2785,6 +3008,7 @@ $('lanHostBtn').onclick = () => {
   activeMethod = 'lan';
   curRole = 'host';
   curName = $('lanName').value.trim() || 'بازیکن';
+  setRoomJoinedUI('lan', true);
   $('lanHostBox').classList.remove('hidden');
   $('lanJoinBox').classList.add('hidden');
   $('lanHostRulesCard').classList.remove('hidden');
@@ -2907,7 +3131,7 @@ $('lanStartBtn').onclick = () => ws && ws.send(JSON.stringify({
 
 // ================= روش ۳: WebRTC P2P مستقیم =================
 const wStat = t => $('wStatus').textContent = t;
-const wOnSrv = makeOnSrv(wStat, 'wStartBtn', 'wPlayersList', 'wHostRulesCard');
+const wOnSrv = makeOnSrv('webrtc', wStat, 'wStartBtn', 'wPlayersList', 'wHostRulesCard');
 
 const PUBLIC_STUN = NetOptimizer.STUN_CONFIG;
 
@@ -2969,6 +3193,7 @@ $('wHostBtn').onclick = () => {
   activeMethod = 'webrtc';
   curRole = 'host';
   curName = $('wName').value.trim() || 'بازیکن';
+  setRoomJoinedUI('webrtc', true);
   $('wHostBox').classList.remove('hidden');
   $('wJoinBox').classList.add('hidden');
   $('wHostRulesCard').classList.remove('hidden');
@@ -3183,12 +3408,21 @@ function refreshResume() {
 }
 refreshResume();
 
-// ===== تایمر ۳۰ ثانیه‌ای =====
+// ===== تایمر ۳۰ ثانیه‌ای (خاموش شدن بدون حذف شدن از صفحه) =====
 let tInt = null, tEnd = 0, tTotal = 1, tExp = null;
-function hideTimer() { clearInterval(tInt); tInt = null; tExp = null; $('turnBar').classList.add('hidden'); }
+function hideTimer() {
+  clearInterval(tInt);
+  tInt = null;
+  tExp = null;
+  $('turnBar').classList.add('timer-off');
+  $('turnFill').style.width = '0%';
+  $('turnFill').classList.remove('late');
+  $('turnNum').textContent = '';
+}
 function showTimer(ms, label, onExp) {
   clearInterval(tInt); tEnd = Date.now() + ms; tTotal = ms; tExp = onExp;
-  $('turnBar').classList.remove('hidden'); $('turnLbl').textContent = label;
+  $('turnBar').classList.remove('timer-off');
+  $('turnLbl').textContent = label;
   const tick = () => {
     const left = tEnd - Date.now(), b = $('turnFill');
     b.style.width = (Math.max(0, left) / tTotal * 100) + '%'; b.classList.toggle('late', left < 8000);

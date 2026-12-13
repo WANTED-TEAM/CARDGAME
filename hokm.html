@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بازی حکم (Hokm) | آنلاین و آفلاین</title>
+  <title>بازی حکم (Hokm) | Jackal</title>
   <script src="net-optimizer.js"></script>
   <script src="app-ui.js"></script>
   <script src="lang.js"></script>
@@ -27,7 +27,6 @@
       --card-border: #e2e8f0;
     }
 
-    /* تم ۱: سبز کلاسیک */
     body[data-theme="emerald"] {
       --bg-style: radial-gradient(circle at 50% 30%, #166534 0%, #064e3b 52%, #021f17 100%);
       --table-felt: radial-gradient(ellipse at center, #15803d 0%, #14532d 62%, #052e16 100%);
@@ -36,7 +35,6 @@
       --table-inner-line: rgba(253, 224, 71, 0.26);
     }
 
-    /* تم ۲: لاجوردی سلطنتی */
     body[data-theme="royal"] {
       --bg-style: radial-gradient(circle at 50% 30%, #1e3a8a 0%, #172554 55%, #090d24 100%);
       --table-felt: radial-gradient(ellipse at center, #1d4ed8 0%, #1e3a8a 60%, #0f172a 100%);
@@ -48,7 +46,6 @@
       --accent-glow: rgba(56, 189, 248, 0.45);
     }
 
-    /* تم ۳: یاقوتی کازینو */
     body[data-theme="crimson"] {
       --bg-style: radial-gradient(circle at 50% 30%, #881337 0%, #4c0519 55%, #1f030c 100%);
       --table-felt: radial-gradient(ellipse at center, #9f1239 0%, #6b0f26 60%, #3b0714 100%);
@@ -57,7 +54,6 @@
       --table-inner-line: rgba(253, 224, 71, 0.25);
     }
 
-    /* تم ۴: چوب گردو */
     body[data-theme="wood"] {
       --bg-style: radial-gradient(circle at 50% 30%, #5c3419 0%, #3b1f0e 55%, #1c0e06 100%);
       --table-felt: repeating-linear-gradient(
@@ -73,7 +69,6 @@
       --table-inner-line: rgba(251, 191, 36, 0.24);
     }
 
-    /* تم ۵: شب مدرن */
     body[data-theme="obsidian"] {
       --bg-style: radial-gradient(circle at 50% 30%, #1e293b 0%, #0f172a 55%, #020617 100%);
       --table-felt: radial-gradient(ellipse at center, #1e293b 0%, #0f172a 65%, #020617 100%);
@@ -119,10 +114,6 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes cardDrop {
-      from { opacity: 0; transform: scale(0.75) translateY(-18px) rotate(-4deg); }
-      to { opacity: 1; transform: scale(1) translateY(0) rotate(0); }
-    }
     @keyframes turnPulse {
       0%, 100% { box-shadow: 0 0 14px var(--accent-glow), inset 0 0 10px rgba(255,255,255,0.06); }
       50% { box-shadow: 0 0 26px var(--accent-glow), inset 0 0 14px rgba(255,255,255,0.12); }
@@ -165,6 +156,10 @@
       background: linear-gradient(135deg, #4ade80, #16a34a);
       color: #052e16;
     }
+    .btn.danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #fff;
+    }
 
     /* ================= صفحه شروع ================= */
     #setupScreen {
@@ -198,27 +193,64 @@
       border-radius: 15px;
       margin-bottom: 18px;
       border: 1px solid rgba(255, 255, 255, 0.09);
+      flex-wrap: wrap;
     }
     .mode-tab {
       flex: 1;
-      padding: 10px;
+      min-width: 110px;
+      padding: 10px 8px;
       border: none;
       border-radius: 11px;
       background: transparent;
       color: #cbd5e1;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
       transition: all 0.2s ease;
+      position: relative;
     }
     .mode-tab.active {
       background: linear-gradient(135deg, var(--accent-2), var(--accent));
       color: #0f172a;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
     }
+    .mode-tab.coming-soon {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .soon-mini {
+      display: inline-block;
+      background: #dc2626;
+      color: #fff;
+      font-size: 9.5px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
 
     .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
     .field label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
+
+    /* برجسته‌سازی کادر نام بازیکن */
+    .name-highlight-group {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1.5px solid rgba(251, 191, 36, 0.58);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+    }
+    .name-highlight-group label {
+      color: #fde047 !important;
+      font-size: 13.5px !important;
+    }
+    .name-highlight-group input {
+      border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
+      background: rgba(2, 6, 23, 0.72) !important;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
     .field input {
       padding: 11px 14px;
       border-radius: 13px;
@@ -228,12 +260,14 @@
       font-size: 14px;
       outline: none;
       transition: border-color 0.2s;
+      width: 100%;
     }
     .field input:focus { border-color: var(--accent-2); }
 
     .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       flex: 1;
+      min-width: 85px;
       padding: 10px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -253,23 +287,25 @@
 
     .theme-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
       gap: 8px;
+      width: 100%;
     }
     .theme-option {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 14px;
       border: 1.5px solid rgba(255, 255, 255, 0.13);
       background: rgba(2, 6, 23, 0.42);
       color: #cbd5e1;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      min-width: 0;
     }
     .theme-option:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.35); }
     .theme-option.active {
@@ -279,8 +315,8 @@
       box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
     }
     .theme-swatch {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.35);
       box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -457,7 +493,7 @@
     }
 
     .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
-    .trick-slot .card { animation: cardDrop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1); cursor: default; }
+    .trick-slot .card { cursor: default; }
     .slot-0 { bottom: 12px; }
     .slot-1 { left: 28px; }
     .slot-2 { top: 12px; }
@@ -470,6 +506,25 @@
       border-radius: 99px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* کارت پروازی */
+    .flying-card {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      margin: 0 !important;
+      will-change: left, top, transform, opacity;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.65) !important;
+    }
+    .card-back-fly {
+      background: linear-gradient(135deg, #991b1b, #450a0a) !important;
+      border: 2px solid #fbbf24 !important;
+      color: #fde68a !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
     }
 
     #hokmPicker {
@@ -615,7 +670,7 @@
     .modal-box ul { text-align: right; line-height: 1.95; font-size: 13.5px; color: #e2e8f0; padding-right: 18px; }
 
     @media (max-width: 700px) {
-      .theme-grid { grid-template-columns: repeat(3, 1fr); }
+      .panel { padding: 18px 14px; }
       .middle-row { grid-template-columns: 82px 1fr 82px; min-height: 220px; gap: 6px; }
       .trick-zone { height: 220px; border-radius: 44px; border-width: 5px; }
       .trick-zone::before { inset: 7px; border-radius: 36px; }
@@ -635,15 +690,16 @@
   <div id="setupScreen">
     <div class="panel">
       <h1>👑 بازی حکم (Hokm)</h1>
-      <p class="sub">۴ نفره تیمی | تک‌نفره با ربات و آنلاین با کد اتاق</p>
+      <p class="sub">Jackal | ۴ نفره تیمی | تک‌نفره با ربات و آنلاین با کد اتاق</p>
 
       <div class="mode-tabs">
         <button class="mode-tab active" data-mode="solo">🤖 تک‌نفره</button>
         <button class="mode-tab" data-mode="online">🌐 آنلاین (کد اتاق)</button>
+        <button class="mode-tab coming-soon" type="button" disabled>🎮 لوکال <span class="soon-mini">به‌زودی</span></button>
       </div>
 
-      <div class="field">
-        <label>نام شما:</label>
+      <div class="field name-highlight-group">
+        <label>👤 نام شما (حتماً وارد کنید):</label>
         <input type="text" id="playerNameInput" value="شما" placeholder="نام خود را وارد کنید..." />
       </div>
 
@@ -692,10 +748,11 @@
 
       <!-- بخش آنلاین -->
       <div id="onlinePanel" class="hidden">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div id="onlineActionRow" style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" id="hostRoomBtn" style="flex:1;">🏠 ساخت اتاق آنلاین</button>
           <button class="btn secondary" id="joinRoomBtn" style="flex:1;">🚪 پیوستن با کد اتاق</button>
         </div>
+        <button class="btn danger hidden" id="leaveRoomBtn" style="width:100%; margin-top:8px;">خروج از اتاق</button>
 
         <div id="hostBox" class="net-box hidden">
           <div>
@@ -751,7 +808,7 @@
         <div class="npc-cards-count" id="count-1">۱۳ کارت</div>
       </div>
 
-      <div class="trick-zone">
+      <div class="trick-zone" id="trickZone">
         <div id="hokmPicker" class="hidden">
           <h3>👑 شما حاکم هستید! خال حکم را انتخاب کنید:</h3>
           <div class="suit-btns">
@@ -859,6 +916,78 @@
   let mqttClient = null;
   let mqttGuests = new Map();
   let unloadHandler = null;
+  let prevTrickCount = 0;
+  let prevHandSize = 0;
+
+  // ================= انیمیشن پروازی کارت‌ها =================
+  function flyCardBetween(card, fromEl, toEl, duration = 360, isBack = false) {
+    if (!fromEl || !toEl) return;
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    if (!r1.width || !r2.width) return;
+
+    const flyer = isBack
+      ? (() => { const d = document.createElement('div'); d.className = 'card card-back-fly flying-card'; d.textContent = '✦'; return d; })()
+      : (() => { const d = renderCardEl(card, false); d.classList.remove('disabled'); d.classList.add('flying-card'); return d; })();
+
+    const w = r2.width || 64;
+    const h = r2.height || 94;
+    const sx = r1.left + (r1.width - w) / 2;
+    const sy = r1.top + (r1.height - h) / 2;
+    const ex = r2.left + (r2.width - w) / 2;
+    const ey = r2.top + (r2.height - h) / 2;
+
+    flyer.style.width = w + 'px';
+    flyer.style.height = h + 'px';
+    flyer.style.left = sx + 'px';
+    flyer.style.top = sy + 'px';
+    document.body.appendChild(flyer);
+
+    const midX = (sx + ex) / 2;
+    const midY = Math.min(sy, ey) - 34;
+
+    const anim = flyer.animate([
+      { left: sx + 'px', top: sy + 'px', transform: 'scale(0.88) rotate(-4deg)', opacity: 0.95 },
+      { left: midX + 'px', top: midY + 'px', transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.5 },
+      { left: ex + 'px', top: ey + 'px', transform: 'scale(1) rotate(0deg)', opacity: 1 }
+    ], {
+      duration,
+      easing: 'cubic-bezier(0.22, 0.85, 0.35, 1)',
+      fill: 'forwards'
+    });
+
+    anim.onfinish = () => flyer.remove();
+  }
+
+  function animateDealToHand(count = 5) {
+    const centerEl = $('trickZone');
+    const handEl = $('handArea');
+    if (!centerEl || !handEl) return;
+    const total = Math.min(count, 13);
+    for (let i = 0; i < total; i++) {
+      setTimeout(() => {
+        flyCardBetween(null, centerEl, handEl, 240, true);
+      }, i * 55);
+    }
+  }
+
+  function setRoomJoinedUI(joined) {
+    $('onlineActionRow').classList.toggle('hidden', joined);
+    $('leaveRoomBtn').classList.toggle('hidden', !joined);
+    if (!joined) {
+      $('hostBox').classList.add('hidden');
+      $('joinBox').classList.add('hidden');
+      $('startOnlineBtn').classList.add('hidden');
+      $('netStatus').textContent = '';
+    }
+  }
+
+  $('leaveRoomBtn').onclick = () => {
+    closeMqtt();
+    HokmEngine.reset();
+    isOnline = false;
+    setRoomJoinedUI(false);
+  };
 
   // ================= مدیریت نوع میز (تم‌ها) =================
   function applyTableTheme(themeName) {
@@ -882,7 +1011,7 @@
   $('tableModalBtn').onclick = () => $('tableModal').classList.remove('hidden');
 
   // ================= تب‌ها و کنترل‌های صفحه شروع =================
-  document.querySelectorAll('.mode-tab').forEach(tab => {
+  document.querySelectorAll('.mode-tab[data-mode]').forEach(tab => {
     tab.onclick = () => {
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
@@ -1244,6 +1373,10 @@
       $(`box-${offset}`).classList.toggle('active-turn', st.phase === 'play' && st.currentPlayer === seat);
     });
 
+    const addedNewTrickCard = st.currentTrick.length > prevTrickCount;
+    const latestPlay = addedNewTrickCard ? st.currentTrick[st.currentTrick.length - 1] : null;
+    prevTrickCount = st.currentTrick.length;
+
     for (let i = 0; i < 4; i++) $(`slot-${i}`).innerHTML = '';
     for (const play of st.currentTrick) {
       const rel = (play.player - mySeat + 4) % 4;
@@ -1255,6 +1388,11 @@
       lbl.className = 'slot-label';
       lbl.textContent = st.players[play.player].name;
       slot.appendChild(lbl);
+
+      if (latestPlay && play.card.id === latestPlay.card.id) {
+        const originEl = rel === 0 ? $('handArea') : $(`box-${rel}`);
+        flyCardBetween(play.card, originEl, el, 380, false);
+      }
     }
 
     const isMyHokm = st.phase === 'choose_hokm' && st.hakem === mySeat;
@@ -1262,6 +1400,11 @@
     if (isMyHokm) $('statusBar').textContent = '👑 شما حاکم هستید! با توجه به ۵ کارت اول، خال حکم را انتخاب کنید.';
 
     const myHand = st.hands[mySeat] || [];
+    if (myHand.length > prevHandSize) {
+      animateDealToHand(myHand.length - prevHandSize);
+    }
+    prevHandSize = myHand.length;
+
     const canPlay = st.phase === 'play' && st.currentPlayer === mySeat;
 
     const isMyActive = canPlay || isMyHokm;
@@ -1343,6 +1486,7 @@
 
   $('nextHandBtn').onclick = () => {
     if (isOnline && mySeat !== 0) return;
+    prevHandSize = 0;
     sendAction && sendAction({ type: 'next_hand' });
   };
 
@@ -1357,6 +1501,7 @@
     if (!msg) return;
     if (msg.type === 'lobby') {
       mySeat = msg.yourSeat;
+      setRoomJoinedUI(true);
       $('netStatus').textContent = `✅ متصل شدید (صندلی ${mySeat + 1}) | بازیکنان حاضر: ${msg.players.length} از ۴`;
       $('lobbyList').innerHTML = msg.players.map(p =>
         `<span class="lobby-chip">صندلی ${p.seat + 1} (تیم ${(p.seat % 2) + 1}): ${esc(p.name)}</span>`
@@ -1377,6 +1522,8 @@
     mySeat = 0;
     manualPeek = false;
     lastWasMyTurn = false;
+    prevTrickCount = 0;
+    prevHandSize = 0;
     const pName = $('playerNameInput').value.trim() || 'شما';
     const localClient = { seat: -1, send: onServerMessage };
     sendAction = obj => HokmEngine.onMsg(localClient, obj);
@@ -1409,6 +1556,9 @@
     mySeat = 0;
     manualPeek = false;
     lastWasMyTurn = false;
+    prevTrickCount = 0;
+    prevHandSize = 0;
+    setRoomJoinedUI(true);
     $('hostBox').classList.remove('hidden');
     $('joinBox').classList.add('hidden');
     $('startOnlineBtn').classList.add('hidden');
@@ -1473,6 +1623,8 @@
     isOnline = true;
     manualPeek = false;
     lastWasMyTurn = false;
+    prevTrickCount = 0;
+    prevHandSize = 0;
     const pName = $('playerNameInput').value.trim() || 'بازیکن';
     $('netStatus').textContent = `در حال اتصال به اتاق #${code}...`;
 
