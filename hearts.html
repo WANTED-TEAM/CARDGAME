@@ -542,6 +542,10 @@
       font-size: 14px;
       font-weight: 600;
       color: #fef08a;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* تایمر ثابت بدون پرش صفحه */
@@ -688,7 +692,7 @@
       font-size: 22px;
     }
 
-    /* بخش دست بازیکن */
+    /* بخش دست بازیکن (ثابت بدون جمع شدن و پرش صفحه) */
     .hand-area {
       background: rgba(8, 13, 26, 0.62);
       backdrop-filter: blur(14px);
@@ -697,15 +701,12 @@
       text-align: center;
       border: 1px solid rgba(255, 255, 255, 0.13);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
-      transition: padding 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
       overflow: hidden;
     }
     .hand-area.my-turn {
       border-color: #fcd34d;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-glow);
-    }
-    .hand-area.collapsed {
-      padding: 10px 18px;
     }
     .hand-header {
       display: flex;
@@ -714,10 +715,7 @@
       gap: 12px;
       margin-bottom: 12px;
       flex-wrap: wrap;
-      transition: margin 0.3s ease;
-    }
-    .hand-area.collapsed .hand-header {
-      margin-bottom: 0;
+      min-height: 32px;
     }
     .hand-title { font-size: 14.5px; color: #fef08a; font-weight: 800; }
     .cards-row {
@@ -726,22 +724,10 @@
       flex-wrap: wrap;
       gap: 8px;
       min-height: 112px;
-      max-height: 260px;
       align-items: center;
-      opacity: 1;
-      transform: translateY(0);
-      transition: max-height 0.35s ease, min-height 0.35s ease, opacity 0.25s ease, transform 0.3s ease;
-    }
-    .hand-area.collapsed .cards-row {
-      max-height: 0;
-      min-height: 0;
-      opacity: 0;
-      transform: translateY(18px);
-      pointer-events: none;
     }
     #handCards { gap: 4px; padding: 6px 8px; }
     #handCards .card { margin-inline: -4px; }
-    #handCards .card.playable:hover { margin-inline: 2px; }
 
     /* ================= طراحی کارت‌ها ================= */
     .card {
@@ -761,12 +747,12 @@
       font-weight: 800;
       cursor: pointer;
       overflow: hidden;
-      transition: transform 0.2s cubic-bezier(.2, .85, .25, 1), margin 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s cubic-bezier(.2, .85, .25, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .card.is-special { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), inset 0 0 0 1.5px rgba(245, 158, 11, 0.42); }
     .card.red { color: #dc2626; }
     .card.playable:hover {
-      transform: translateY(-16px) scale(1.06);
+      transform: translateY(-14px) scale(1.05);
       border-color: #fbbf24;
       box-shadow: 0 18px 30px rgba(0, 0, 0, 0.6), 0 0 18px var(--accent-glow);
       z-index: 10;
@@ -813,6 +799,10 @@
     .modal-box ul, .modal-box ol { padding-right: 20px; line-height: 2; font-size: 13.5px; color: #e2e8f0; }
     .modal-footer { margin-top: 20px; text-align: left; }
 
+    @media (hover: none) {
+      .card.playable:hover { transform: none; }
+    }
+
     @media (max-width: 700px) {
       #homeScreen { padding: 12px 10px 24px; }
       .hub-header { padding: 14px 16px; border-radius: 18px; }
@@ -835,7 +825,7 @@
       .card-art { width: 32px; height: 34px; padding: 2px; }
       .card-ace-wrap { width: 34px; height: 34px; }
       .card-ace-suit { font-size: 23px; }
-      .cards-row { gap: 4px; min-height: 82px; }
+      .cards-row { gap: 4px; min-height: 162px; }
     }
   </style>
 </head>
@@ -1442,8 +1432,6 @@ let cardFaceStyle = 'royal';
 let lastPassRound = -1;
 let hasSubmittedPass = false;
 let revealTimer = null;
-let manualPeek = false;
-let lastWasMyTurn = false;
 let prevTrickCount = 0;
 
 // ================= انیمیشن پروازی کارت‌ها =================
@@ -2086,39 +2074,17 @@ const confirmPassBtn = $('confirmPassBtn');
 const roundOverlay = $('roundOverlay');
 
 function syncHandCollapse() {
-  const myHandCount = (hands[mySeat] || []).length;
   const isMyPass = (phase === 'pass') && !(isOnline && hasSubmittedPass);
   const isMyPlay = (phase === 'play') && (currentPlayer === mySeat);
   const isMyActive = isMyPass || isMyPlay;
 
-  if (isMyActive) {
-    manualPeek = false;
-  } else if (lastWasMyTurn) {
-    manualPeek = false;
-  }
-  lastWasMyTurn = isMyActive;
-
   const handArea = $('handArea');
   const toggleBtn = $('toggleHandBtn');
-  const shouldCollapse = !isMyActive && !manualPeek;
 
-  handArea.classList.toggle('collapsed', shouldCollapse);
+  handArea.classList.remove('collapsed');
   handArea.classList.toggle('my-turn', isMyActive);
-
-  if (isMyActive) {
-    toggleBtn.classList.add('hidden');
-  } else {
-    toggleBtn.classList.remove('hidden');
-    toggleBtn.textContent = manualPeek ? '🔽 بستن کارت‌ها' : `👁️ نمایش کارت‌ها (${myHandCount})`;
-  }
+  toggleBtn.classList.add('hidden');
 }
-
-$('toggleHandBtn').onclick = () => {
-  manualPeek = !manualPeek;
-  const myHandCount = (hands[mySeat] || []).length;
-  $('handArea').classList.toggle('collapsed', !manualPeek);
-  $('toggleHandBtn').textContent = manualPeek ? '🔽 بستن کارت‌ها' : `👁️ نمایش کارت‌ها (${myHandCount})`;
-};
 
 $('gameHelpBtn').onclick = () => openModal('gameHelpModal');
 $('backHomeBtn').onclick = () => {
@@ -2150,8 +2116,6 @@ $('startSoloBtn').onclick = () => {
   cleanupNet();
   isOnline = false;
   mySeat = 0;
-  manualPeek = false;
-  lastWasMyTurn = false;
   optPassRule = $('soloPassRule').checked;
   optJdRule = $('soloJdRule').checked;
 
@@ -2694,8 +2658,6 @@ function cleanupNet() {
   isOnline = false;
   lastPassRound = -1;
   hasSubmittedPass = false;
-  manualPeek = false;
-  lastWasMyTurn = false;
   prevTrickCount = 0;
 }
 
@@ -3381,7 +3343,7 @@ function resumeSolo() {
     hands, currentTrick, currentPlayer, trickNumber, roundNumber, heartsBroken,
     gameOver, phase, passSelections, targetScore, optPassRule, optJdRule, soloBotDiff
   } = data);
-  isOnline = false; mySeat = 0; manualPeek = false; lastWasMyTurn = false;
+  isOnline = false; mySeat = 0;
   $('targetBadge').textContent = `سقف: ${targetScore}`;
   homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); renderTrick(); updateScoreboard();
   if (trickNumber > 13) $('nextRoundBtn').onclick();

@@ -154,6 +154,34 @@ window.AppUI = (() => {
         -webkit-tap-highlight-color: transparent;
       }
 
+      /* جلوگیری از بالا و پایین پریدن صفحه هنگام انتخاب کارت در حکم و بیدل */
+      .hand-area.collapsed {
+        padding: 14px 16px 20px !important;
+      }
+      .hand-area.collapsed .hand-header {
+        margin-bottom: 12px !important;
+      }
+      .hand-area.collapsed .cards-row {
+        max-height: none !important;
+        min-height: 112px !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+      }
+      #toggleHandBtn {
+        display: none !important;
+      }
+      .card.playable:hover,
+      #handCards .card.playable:hover {
+        margin-inline: -4px !important;
+      }
+      .status-bar {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
       /* ===== صفحه لودینگ ===== */
       #appLoadingScreen {
         position: fixed;
@@ -271,7 +299,6 @@ window.AppUI = (() => {
           display: none !important;
         }
 
-        /* حذف blur سنگین GPU و جایگزینی با پس‌زمینه پررنگ هماهنگ با تم */
         .hub-header, .game-header, .hub-panel, .panel,
         .hand-area, .npc-box, .status-bar, .nav-tabs, .mode-tabs,
         .app-loader-card, .modal-overlay, #appExitScreen, .lang-dropdown {
@@ -295,7 +322,6 @@ window.AppUI = (() => {
           box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
         }
 
-        /* سبک‌سازی سایه‌های میز بازی و کارت‌ها */
         .board-frame {
           box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
         }
@@ -306,14 +332,12 @@ window.AppUI = (() => {
           box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
         }
 
-        /* حذف فیلتر drop-shadow چندلایه که نرخ فریم را در موبایل پایین می‌آورد */
         .chess-piece,
         .game-card .icon,
         .card-center {
           filter: none !important;
         }
 
-        /* توقف انیمیشن‌های بی‌نهایت box-shadow و جایگزینی با نشانگر سبک */
         .npc-box.active-turn,
         .score-pill.active-turn {
           animation: none !important;
@@ -330,9 +354,25 @@ window.AppUI = (() => {
           box-shadow: inset 0 0 0 3.5px #10b981 !important;
         }
 
-        /* ایزوله‌سازی چیدمان برای جلوگیری از رندر مجدد کل صفحه */
         .board, .cards-row {
           contain: layout style;
+        }
+      }
+
+      @media (max-width: 700px) {
+        .hand-area.collapsed .cards-row,
+        .cards-row {
+          min-height: 162px !important;
+        }
+        .card.playable:hover,
+        #handCards .card.playable:hover {
+          margin-inline: -3px !important;
+        }
+      }
+
+      @media (hover: none) {
+        .card.playable:hover {
+          transform: none !important;
         }
       }
     `;
@@ -421,7 +461,6 @@ window.AppUI = (() => {
     exitEl.classList.remove('hidden');
   }
 
-  // اجرای اولیه بلافاصله برای جلوگیری از پرش رنگ
   const saved = getSavedTheme();
   applyTheme(saved.key, saved.customBg);
 
