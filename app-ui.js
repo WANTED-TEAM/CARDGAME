@@ -1,8 +1,12 @@
 /**
  * app-ui.js
- * مدیریت یکپارچه تم همه بخش‌ها + صفحه لودینگ + صفحه خروج + بهینه‌سازی عملکرد موبایل
+ * مدیریت یکپارچه تم + صفحه ورود (Splash) و لودینگ با برند Jackal + صفحه خروج + بهینه‌سازی موبایل و ویندوز
  */
 window.AppUI = (() => {
+  const APP_NAME = 'Jackal';
+  const APP_SUBTITLE = 'پلتفرم بازی‌های آنلاین و آفلاین';
+  const SPLASH_SESSION_KEY = 'jackal_splash_shown_v1';
+
   const THEMES = {
     default: {
       bg: 'radial-gradient(ellipse at 50% 18%, #6b1426 0%, #3b0914 48%, #1c0309 85%, #0d0104 100%)',
@@ -65,6 +69,23 @@ window.AppUI = (() => {
       btnText: '#1e0536'
     }
   };
+
+  const JACKAL_LOGO_SVG = `
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="48" fill="#7c2d12"/>
+      <polygon points="24,48 30,14 48,38" fill="#ea580c"/>
+      <polygon points="76,48 70,14 52,38" fill="#ea580c"/>
+      <polygon points="29,44 33,22 44,38" fill="#fed7aa"/>
+      <polygon points="71,44 67,22 56,38" fill="#fed7aa"/>
+      <polygon points="22,46 50,86 78,46 50,34" fill="#f97316"/>
+      <polygon points="34,58 50,86 66,58 50,64" fill="#ffedd5"/>
+      <circle cx="38" cy="50" r="4.5" fill="#1c1917"/>
+      <circle cx="62" cy="50" r="4.5" fill="#1c1917"/>
+      <circle cx="39.5" cy="48.5" r="1.5" fill="#fff"/>
+      <circle cx="63.5" cy="48.5" r="1.5" fill="#fff"/>
+      <polygon points="45,74 55,74 50,81" fill="#1c1917"/>
+    </svg>
+  `;
 
   function toHighOpacity(cssColor, alpha = 0.95) {
     return String(cssColor || '').replace(
@@ -145,7 +166,6 @@ window.AppUI = (() => {
         border-color: ${t.accent} !important;
       }
 
-      /* حذف تاخیر لمس در تمام کنترل‌های بازی */
       button, .btn, .pill-btn, .nav-tab, .mode-tab, .game-card,
       .preset-card, .theme-option, .sq, .cell, .pawn, .card,
       .promo-btn, .suit-btn, .color-btn, .user-pill-btn,
@@ -154,13 +174,8 @@ window.AppUI = (() => {
         -webkit-tap-highlight-color: transparent;
       }
 
-      /* جلوگیری از بالا و پایین پریدن صفحه هنگام انتخاب کارت در حکم و بیدل */
-      .hand-area.collapsed {
-        padding: 14px 16px 20px !important;
-      }
-      .hand-area.collapsed .hand-header {
-        margin-bottom: 12px !important;
-      }
+      .hand-area.collapsed { padding: 14px 16px 20px !important; }
+      .hand-area.collapsed .hand-header { margin-bottom: 12px !important; }
       .hand-area.collapsed .cards-row {
         max-height: none !important;
         min-height: 112px !important;
@@ -168,33 +183,25 @@ window.AppUI = (() => {
         transform: none !important;
         pointer-events: auto !important;
       }
-      #toggleHandBtn {
-        display: none !important;
-      }
-      .card.playable:hover,
-      #handCards .card.playable:hover {
-        margin-inline: -4px !important;
-      }
-      .status-bar {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
+      #toggleHandBtn { display: none !important; }
+      .card.playable:hover, #handCards .card.playable:hover { margin-inline: -4px !important; }
+      .status-bar { min-height: 44px; display: flex; align-items: center; justify-content: center; }
 
-      /* ===== صفحه لودینگ ===== */
+      /* ===== صفحه ورود و لودینگ (اندروید و ویندوز) ===== */
       #appLoadingScreen {
         position: fixed;
         inset: 0;
+        height: 100dvh;
         z-index: 99999;
         background: ${finalBg};
         background-size: cover;
+        background-position: center;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 16px;
-        transition: opacity 0.28s ease, visibility 0.28s ease;
+        padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 16px);
+        transition: opacity 0.38s ease, visibility 0.38s ease;
       }
       #appLoadingScreen.fade-out {
         opacity: 0;
@@ -202,34 +209,79 @@ window.AppUI = (() => {
         pointer-events: none;
       }
       .app-loader-card {
+        width: min(92vw, 360px);
         background: ${t.panelBg};
         border: 1.5px solid ${t.panelBorder};
         backdrop-filter: blur(18px);
-        padding: 30px 38px;
-        border-radius: 24px;
+        padding: 34px 28px 28px;
+        border-radius: 28px;
         display: flex;
         flex-direction: column;
         align-items: center;
+        text-align: center;
         gap: 14px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 26px 65px rgba(0, 0, 0, 0.7), 0 0 36px ${t.accentGlow};
+        animation: appSplashIn 0.35s ease;
       }
-      .app-spinner {
-        width: 52px;
-        height: 52px;
+      .app-brand-logo {
+        width: 88px;
+        height: 88px;
         border-radius: 50%;
-        border: 4px solid rgba(255, 255, 255, 0.14);
-        border-top-color: ${t.accent2};
-        border-right-color: ${t.accent};
-        animation: appSpin 0.85s linear infinite;
-        will-change: transform;
+        padding: 4px;
+        border: 2.5px solid ${t.accent2};
+        box-shadow: 0 0 28px ${t.accentGlow};
+        animation: appLogoPulse 2s ease-in-out infinite;
+      }
+      .app-brand-logo svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 50%;
+      }
+      .app-brand-title {
+        margin: 2px 0 0;
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        background: linear-gradient(135deg, #fef08a 0%, ${t.accent2} 45%, ${t.accent} 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .app-brand-sub {
+        margin: -6px 0 6px;
+        font-size: 12.5px;
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+      .app-progress-wrap {
+        width: 100%;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .app-progress-bar {
+        height: 100%;
+        width: 0%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, ${t.accent}, ${t.accent2});
+        box-shadow: 0 0 12px ${t.accentGlow};
+        transition: width 0.25s ease;
       }
       .app-loader-text {
         color: #f8fafc;
-        font-size: 15px;
-        font-weight: 800;
+        font-size: 13.5px;
+        font-weight: 700;
+        min-height: 22px;
       }
-      @keyframes appSpin {
-        to { transform: rotate(360deg); }
+      @keyframes appSplashIn {
+        from { opacity: 0; transform: scale(0.92) translateY(10px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes appLogoPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
       }
 
       /* ===== صفحه خروج ===== */
@@ -255,125 +307,49 @@ window.AppUI = (() => {
         text-align: center;
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
       }
-      .app-exit-box h2 {
-        margin: 0 0 10px;
-        color: ${t.accent2};
-        font-size: 20px;
-      }
-      .app-exit-box p {
-        margin: 0 0 22px;
-        color: #cbd5e1;
-        font-size: 13.5px;
-        line-height: 1.8;
-      }
-      .app-exit-actions {
-        display: flex;
-        gap: 10px;
-      }
+      .app-exit-box h2 { margin: 0 0 10px; color: ${t.accent2}; font-size: 20px; }
+      .app-exit-box p { margin: 0 0 22px; color: #cbd5e1; font-size: 13.5px; line-height: 1.8; }
+      .app-exit-actions { display: flex; gap: 10px; }
       .app-exit-actions button {
-        flex: 1;
-        padding: 11px 14px;
-        border-radius: 12px;
-        font-weight: 800;
-        font-size: 13.5px;
-        cursor: pointer;
-        border: none;
+        flex: 1; padding: 11px 14px; border-radius: 12px;
+        font-weight: 800; font-size: 13.5px; cursor: pointer; border: none;
       }
-      .app-exit-confirm {
-        background: linear-gradient(135deg, #ef4444, #b91c1c);
-        color: #fff;
-      }
+      .app-exit-confirm { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
       .app-exit-cancel {
-        background: rgba(255, 255, 255, 0.1);
-        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.1); color: #f8fafc;
         border: 1px solid rgba(255, 255, 255, 0.18) !important;
       }
 
-      /* ===== بهینه‌سازی کامل عملکرد و حذف لگ در موبایل و تبلت ===== */
+      /* ===== بهینه‌سازی عملکرد موبایل و تبلت ===== */
       @media (max-width: 820px), (hover: none) and (pointer: coarse) {
-        body {
-          background-attachment: scroll !important;
-        }
-        body::before,
-        body::after {
-          display: none !important;
-        }
-
+        body { background-attachment: scroll !important; }
+        body::before, body::after { display: none !important; }
         .hub-header, .game-header, .hub-panel, .panel,
         .hand-area, .npc-box, .status-bar, .nav-tabs, .mode-tabs,
         .app-loader-card, .modal-overlay, #appExitScreen, .lang-dropdown {
           backdrop-filter: none !important;
           -webkit-backdrop-filter: none !important;
         }
-
-        .hub-header, .game-header {
-          background: ${solidHeaderBg} !important;
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
-        }
-        .hub-panel, .panel, .hand-area, .npc-box, .status-bar {
-          background: ${solidPanelBg} !important;
-          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important;
-        }
-        .game-card, .sub-card, .host-options-card {
-          background: ${solidCardBg} !important;
-          box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32) !important;
-        }
-        .modal-box, .app-exit-box {
-          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important;
-        }
-
-        .board-frame {
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
-        }
-        .trick-zone {
-          box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35) !important;
-        }
-        .card {
-          box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important;
-        }
-
-        .chess-piece,
-        .game-card .icon,
-        .card-center {
-          filter: none !important;
-        }
-
-        .npc-box.active-turn,
-        .score-pill.active-turn {
-          animation: none !important;
-          box-shadow: 0 0 0 2px ${t.accent2} !important;
-        }
-        .pawn.movable {
-          animation: none !important;
-          transform: scale(1.12);
-          box-shadow: 0 0 0 3px #facc15 !important;
-        }
-        .sq.hint-from::before,
-        .sq.hint-to::before {
-          animation: none !important;
-          box-shadow: inset 0 0 0 3.5px #10b981 !important;
-        }
-
-        .board, .cards-row {
-          contain: layout style;
-        }
+        .hub-header, .game-header { background: ${solidHeaderBg} !important; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important; }
+        .hub-panel, .panel, .hand-area, .npc-box, .status-bar { background: ${solidPanelBg} !important; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35) !important; }
+        .game-card, .sub-card, .host-options-card { background: ${solidCardBg} !important; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32) !important; }
+        .modal-box, .app-exit-box { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65) !important; }
+        .board-frame { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important; }
+        .trick-zone { box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35) !important; }
+        .card { box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35) !important; }
+        .chess-piece, .game-card .icon, .card-center { filter: none !important; }
+        .npc-box.active-turn, .score-pill.active-turn { animation: none !important; box-shadow: 0 0 0 2px ${t.accent2} !important; }
+        .pawn.movable { animation: none !important; transform: scale(1.12); box-shadow: 0 0 0 3px #facc15 !important; }
+        .sq.hint-from::before, .sq.hint-to::before { animation: none !important; box-shadow: inset 0 0 0 3.5px #10b981 !important; }
+        .board, .cards-row { contain: layout style; }
       }
 
       @media (max-width: 700px) {
-        .hand-area.collapsed .cards-row,
-        .cards-row {
-          min-height: 162px !important;
-        }
-        .card.playable:hover,
-        #handCards .card.playable:hover {
-          margin-inline: -3px !important;
-        }
+        .hand-area.collapsed .cards-row, .cards-row { min-height: 162px !important; }
+        .card.playable:hover, #handCards .card.playable:hover { margin-inline: -3px !important; }
       }
-
       @media (hover: none) {
-        .card.playable:hover {
-          transform: none !important;
-        }
+        .card.playable:hover { transform: none !important; }
       }
     `;
   }
@@ -394,17 +370,28 @@ window.AppUI = (() => {
     applyTheme(key || 'default', customBg);
   }
 
+  function setProgress(percent) {
+    const bar = document.getElementById('appProgressBar');
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+  }
+
   function mountUI() {
     if (!document.getElementById('appLoadingScreen')) {
       const loader = document.createElement('div');
       loader.id = 'appLoadingScreen';
       loader.innerHTML = `
         <div class="app-loader-card">
-          <div class="app-spinner"></div>
-          <div class="app-loader-text" id="appLoaderText">در حال بارگذاری...</div>
+          <div class="app-brand-logo">${JACKAL_LOGO_SVG}</div>
+          <h2 class="app-brand-title">${APP_NAME}</h2>
+          <div class="app-brand-sub">${APP_SUBTITLE}</div>
+          <div class="app-progress-wrap">
+            <div class="app-progress-bar" id="appProgressBar"></div>
+          </div>
+          <div class="app-loader-text" id="appLoaderText">در حال آماده‌سازی ${APP_NAME}...</div>
         </div>
       `;
       document.body.appendChild(loader);
+      requestAnimationFrame(() => setProgress(35));
     }
 
     if (!document.getElementById('appExitScreen')) {
@@ -429,22 +416,26 @@ window.AppUI = (() => {
     }
   }
 
-  function showLoading(text = 'در حال بارگذاری...') {
+  function showLoading(text = `در حال بارگذاری ${APP_NAME}...`) {
     mountUI();
     const el = document.getElementById('appLoadingScreen');
     const txt = document.getElementById('appLoaderText');
     if (txt) txt.textContent = text;
     if (el) el.classList.remove('fade-out');
+    setProgress(75);
   }
 
   function hideLoading() {
-    const el = document.getElementById('appLoadingScreen');
-    if (el) el.classList.add('fade-out');
+    setProgress(100);
+    setTimeout(() => {
+      const el = document.getElementById('appLoadingScreen');
+      if (el) el.classList.add('fade-out');
+    }, 180);
   }
 
   function navigateTo(url, text = 'در حال ورود...') {
     showLoading(text);
-    setTimeout(() => { location.href = url; }, 220);
+    setTimeout(() => { location.href = url; }, 240);
   }
 
   function openExitScreen({ title, desc, confirmText, onConfirm } = {}) {
@@ -471,7 +462,20 @@ window.AppUI = (() => {
   }
 
   window.addEventListener('load', () => {
-    setTimeout(hideLoading, 240);
+    let isFirstLaunch = false;
+    try {
+      if (!sessionStorage.getItem(SPLASH_SESSION_KEY)) {
+        isFirstLaunch = true;
+        sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
+      }
+    } catch {}
+
+    if (isFirstLaunch) {
+      setProgress(70);
+      setTimeout(() => hideLoading(), 1100);
+    } else {
+      setTimeout(() => hideLoading(), 220);
+    }
   });
 
   return { setTheme, showLoading, hideLoading, navigateTo, openExitScreen };

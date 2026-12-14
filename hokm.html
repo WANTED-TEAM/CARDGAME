@@ -670,17 +670,91 @@
     .modal-box ul { text-align: right; line-height: 1.95; font-size: 13.5px; color: #e2e8f0; padding-right: 18px; }
 
     @media (max-width: 700px) {
+      #gameScreen {
+        padding: 8px 6px 14px;
+        gap: 8px;
+      }
+      .game-header {
+        padding: 8px 10px;
+        gap: 6px;
+      }
       .panel { padding: 18px 14px; }
-      .middle-row { grid-template-columns: 82px 1fr 82px; min-height: 220px; gap: 6px; }
-      .trick-zone { height: 220px; border-radius: 44px; border-width: 5px; }
-      .trick-zone::before { inset: 7px; border-radius: 36px; }
-      .trick-zone::after { font-size: 22px; letter-spacing: 6px; }
-      .slot-1 { left: 6px; }
-      .slot-3 { right: 6px; }
-      .npc-box { font-size: 11px; padding: 8px 4px; min-width: 0; }
-      .card { width: 52px; height: 76px; padding: 3px 4px; border-radius: 9px; }
-      .card-top, .card-bottom { font-size: 10.5px; }
-      .card-center { font-size: 21px; }
+
+      .middle-row {
+        grid-template-columns: 64px 1fr 64px;
+        min-height: 255px;
+        gap: 5px;
+      }
+      .npc-box {
+        font-size: 10.5px;
+        padding: 8px 3px;
+        min-width: 0;
+        border-radius: 14px;
+      }
+      .npc-cards-count {
+        font-size: 10px;
+        padding: 2px 6px;
+      }
+
+      .trick-zone {
+        height: 255px;
+        border-radius: 38px;
+        border-width: 5px;
+      }
+      .trick-zone::before {
+        inset: 7px;
+        border-radius: 30px;
+      }
+      .trick-zone::after {
+        font-size: 18px;
+        letter-spacing: 5px;
+      }
+
+      .trick-slot {
+        gap: 3px;
+      }
+      .slot-0 { bottom: 8px; left: 50%; transform: translateX(-50%); }
+      .slot-2 { top: 8px; left: 50%; transform: translateX(-50%); }
+      .slot-1 { left: 8px; top: 50%; transform: translateY(-50%); }
+      .slot-3 { right: 8px; top: 50%; transform: translateY(-50%); }
+
+      .trick-zone .card {
+        width: 44px;
+        height: 64px;
+        padding: 3px;
+        border-radius: 8px;
+        margin-inline: 0;
+      }
+      .trick-zone .card-top,
+      .trick-zone .card-bottom {
+        font-size: 9.5px;
+      }
+      .trick-zone .card-center {
+        font-size: 18px;
+      }
+      .trick-zone .slot-label {
+        font-size: 9.5px;
+        padding: 1px 6px;
+        max-width: 68px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .hand-area .card {
+        width: 50px;
+        height: 74px;
+        padding: 3px 4px;
+        border-radius: 9px;
+        margin-inline: -2px;
+      }
+      .hand-area .card-top,
+      .hand-area .card-bottom {
+        font-size: 10.5px;
+      }
+      .hand-area .card-center {
+        font-size: 20px;
+      }
     }
   </style>
 </head>
