@@ -1,6 +1,6 @@
 /**
  * app-ui.js
- * مدیریت یکپارچه تم + صفحه ورود (Splash) و لودینگ با برند Jackal + صفحه خروج + بهینه‌سازی موبایل و ویندوز
+ * مدیریت یکپارچه تم + صفحه ورود (Splash) و لودینگ با برند Jackal + صفحه خروج + قفل کامل صفحه بازی
  */
 window.AppUI = (() => {
   const APP_NAME = 'Jackal';
@@ -130,6 +130,10 @@ window.AppUI = (() => {
         --panel-bg: ${t.panelBg} !important;
         --panel-border: ${t.panelBorder} !important;
       }
+      html {
+        overflow-y: scroll;
+        scrollbar-gutter: stable;
+      }
       body {
         background: ${finalBg} !important;
         background-size: cover !important;
@@ -174,18 +178,104 @@ window.AppUI = (() => {
         -webkit-tap-highlight-color: transparent;
       }
 
-      .hand-area.collapsed { padding: 14px 16px 20px !important; }
-      .hand-area.collapsed .hand-header { margin-bottom: 12px !important; }
-      .hand-area.collapsed .cards-row {
-        max-height: none !important;
-        min-height: 112px !important;
+      /* ===== قفل ارتفاع تمام بخش‌های میز بازی تا صفحه اصلاً کوچک و بزرگ نشود ===== */
+      #gameScreen .score-pill,
+      #gameScreen .score-pill.active-turn {
+        font-weight: 700 !important;
+      }
+      #gameScreen .status-bar {
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        overflow: hidden !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      #gameScreen #turnBar {
+        height: 22px !important;
+        min-height: 22px !important;
+        max-height: 22px !important;
+      }
+      #gameScreen .npc-box {
+        height: 84px !important;
+        min-height: 84px !important;
+        max-height: 84px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+      #gameScreen .npc-box.active-turn {
+        transform: none !important;
+      }
+      #gameScreen .middle-row {
+        height: 275px !important;
+        min-height: 275px !important;
+        max-height: 275px !important;
+        flex: 0 0 auto !important;
+      }
+      #gameScreen .trick-zone {
+        height: 275px !important;
+        min-height: 275px !important;
+        max-height: 275px !important;
+      }
+
+      .hand-area,
+      .hand-area.collapsed {
+        padding: 12px 16px 14px !important;
+        overflow: visible !important;
+        transition: none !important;
+      }
+      .hand-area .hand-header,
+      .hand-area.collapsed .hand-header {
+        margin-bottom: 8px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        max-height: 36px !important;
+        flex-wrap: nowrap !important;
+        overflow: hidden !important;
+      }
+      .hand-area .cards-row,
+      .hand-area.collapsed .cards-row,
+      #gameScreen #handCards {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        height: 118px !important;
+        min-height: 118px !important;
+        max-height: 118px !important;
+        align-items: center !important;
+        padding: 8px 10px !important;
+        gap: 0 !important;
         opacity: 1 !important;
         transform: none !important;
+        transition: none !important;
         pointer-events: auto !important;
+        overflow: visible !important;
+      }
+      #gameScreen #handCards .card {
+        flex: 0 0 auto !important;
       }
       #toggleHandBtn { display: none !important; }
-      .card.playable:hover, #handCards .card.playable:hover { margin-inline: -4px !important; }
-      .status-bar { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+      .flying-card.card-back-fly { display: none !important; }
+
+      /* جلوگیری از روی‌هم‌افتادگی کارت بالا و پایین روی میز وسط */
+      #gameScreen .trick-zone .card {
+        width: 60px !important;
+        height: 86px !important;
+        padding: 4px 5px !important;
+      }
+      #gameScreen .trick-zone .card-top,
+      #gameScreen .trick-zone .card-bottom {
+        font-size: 11.5px !important;
+      }
+      #gameScreen .trick-zone .card-center {
+        font-size: 23px !important;
+      }
+      #gameScreen .trick-slot.slot-0 { bottom: 8px !important; }
+      #gameScreen .trick-slot.slot-2 { top: 8px !important; }
 
       /* ===== صفحه ورود و لودینگ (اندروید و ویندوز) ===== */
       #appLoadingScreen {
@@ -345,13 +435,71 @@ window.AppUI = (() => {
       }
 
       @media (max-width: 700px) {
-        .hand-area.collapsed .cards-row, .cards-row { min-height: 162px !important; }
-        .card.playable:hover, #handCards .card.playable:hover { margin-inline: -3px !important; }
+        #gameScreen .middle-row,
+        #gameScreen .trick-zone {
+          height: 250px !important;
+          min-height: 250px !important;
+          max-height: 250px !important;
+        }
+        #gameScreen .npc-box {
+          height: 74px !important;
+          min-height: 74px !important;
+          max-height: 74px !important;
+        }
+        .hand-area .cards-row,
+        .hand-area.collapsed .cards-row,
+        #gameScreen #handCards {
+          height: 92px !important;
+          min-height: 92px !important;
+          max-height: 92px !important;
+          padding: 6px !important;
+        }
+        #gameScreen .trick-zone .card {
+          width: 44px !important;
+          height: 64px !important;
+          padding: 3px !important;
+        }
+        #gameScreen .trick-zone .card-top,
+        #gameScreen .trick-zone .card-bottom {
+          font-size: 9.5px !important;
+        }
+        #gameScreen .trick-zone .card-center {
+          font-size: 17px !important;
+        }
       }
       @media (hover: none) {
         .card.playable:hover { transform: none !important; }
       }
     `;
+  }
+
+  // تنظیم خودکار فاصله و همپوشانی کارت‌های دست در هر دو بازی بیدل و حکم
+  function spreadHandCards() {
+    const container = document.getElementById('handCards');
+    if (!container) return;
+    const containerW = container.clientWidth - 20;
+    if (containerW <= 0) return;
+    const cards = container.querySelectorAll('.card');
+    const count = cards.length;
+    if (!count) return;
+    const cardW = cards[0].offsetWidth || (window.innerWidth <= 700 ? 50 : 72);
+    const neededW = count * cardW;
+    let margin = 4;
+    if (neededW > containerW && count > 1) {
+      margin = -Math.ceil((neededW - containerW) / (count - 1) / 2) - 2;
+    }
+    cards.forEach((c, idx) => {
+      c.style.marginInline = idx === 0 ? `0 ${margin}px` : `${margin}px`;
+    });
+  }
+
+  function initHandAutoSpread() {
+    const container = document.getElementById('handCards');
+    if (!container) return;
+    spreadHandCards();
+    const obs = new MutationObserver(() => requestAnimationFrame(spreadHandCards));
+    obs.observe(container, { childList: true });
+    window.addEventListener('resize', spreadHandCards);
   }
 
   function setTheme(key, customBg = '') {
@@ -414,6 +562,8 @@ window.AppUI = (() => {
         exitEl.classList.add('hidden');
       };
     }
+
+    initHandAutoSpread();
   }
 
   function showLoading(text = `در حال بارگذاری ${APP_NAME}...`) {

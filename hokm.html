@@ -1309,15 +1309,16 @@
       R.statusMsg = `${R.players[win.player].name} این دور را برد!`;
       R.currentTrick = [];
       R.currentPlayer = win.player;
-      R.busy = false;
 
       if (R.teamTricks[0] >= 7 || R.teamTricks[1] >= 7) {
+        R.busy = false;
         endHand(R.teamTricks[0] >= 7 ? 0 : 1);
       } else {
         broadcast();
         clearTimeout(tmo);
         tmo = setTimeout(() => {
           if (!R || R.phase !== 'play') return;
+          R.busy = false;
           R.statusMsg = `نوبت ${R.players[R.currentPlayer].name} است... (حکم: ${SUIT_NAMES[R.trumpSuit]})`;
           broadcast();
           kickAI();

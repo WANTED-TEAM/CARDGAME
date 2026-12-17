@@ -1741,8 +1741,10 @@ let gameMode = 'bot';
 let myColor = 'w', roomCode = '', mqttClient = null;
 let isAnimating = false, botTimer = null;
 let hintMove = null, hintShownThisTurn = false;
+let gameSessionId = 0;
 
 function initBoard() {
+  gameSessionId++;
   board = [
     ['bR','bN','bB','bQ','bK','bB','bN','bR'],
     ['bP','bP','bP','bP','bP','bP','bP','bP'],
@@ -1878,8 +1880,13 @@ function pseudoMoves(b, r, c, skipCastle = false, cst = castling) {
 }
 
 function isAttacked(b, tr, tc, byCol) {
+  const pawnDir = byCol === 'w' ? 1 : -1;
+  for (const dc of [-1, 1]) {
+    const pr = tr + pawnDir, pc = tc + dc;
+    if (inB(pr, pc) && b[pr][pc] === byCol + 'P') return true;
+  }
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-    if (b[r][c] && b[r][c][0] === byCol) {
+    if (b[r][c] && b[r][c][0] === byCol && b[r][c][1] !== 'P') {
       if (pseudoMoves(b, r, c, true).some(m => m.r === tr && m.c === tc)) return true;
     }
   }
@@ -2273,6 +2280,7 @@ function animatePieceMove(pieceCode, fromSqEl, toSqEl) {
 
 async function makeMove(fr, fc, m, sendNet = true) {
   if (isAnimating) return;
+  const mySession = gameSessionId;
   isAnimating = true;
   hideTimer();
   clearTimeout(botTimer);
@@ -2285,6 +2293,7 @@ async function makeMove(fr, fc, m, sendNet = true) {
   if (movingPiece[1] === 'P' && (moveObj.r === 0 || moveObj.r === 7) && !moveObj.promo) {
     if (enableCustomPromo && isHumanTurn) {
       moveObj.promo = await askPawnPromotion(movingPiece[0]);
+      if (mySession !== gameSessionId) return;
     } else {
       moveObj.promo = 'Q';
     }
@@ -2309,14 +2318,15 @@ async function makeMove(fr, fc, m, sendNet = true) {
     anims.push(animateCapturedPieceFly(capturedPiece, toSqEl));
   }
   await Promise.all(anims);
+  if (mySession !== gameSessionId) return;
 
   board = applyMoveOn(board, fr, fc, moveObj);
   if (movingPiece === 'wK') { castling.wK = castling.wQ = false; }
   if (movingPiece === 'bK') { castling.bK = castling.bQ = false; }
-  if (fr === 7 && fc === 0) castling.wQ = false;
-  if (fr === 7 && fc === 7) castling.wK = false;
-  if (fr === 0 && fc === 0) castling.bQ = false;
-  if (fr === 0 && fc === 7) castling.bK = false;
+  if ((fr === 7 && fc === 0) || (moveObj.r === 7 && moveObj.c === 0)) castling.wQ = false;
+  if ((fr === 7 && fc === 7) || (moveObj.r === 7 && moveObj.c === 7)) castling.wK = false;
+  if ((fr === 0 && fc === 0) || (moveObj.r === 0 && moveObj.c === 0)) castling.bQ = false;
+  if ((fr === 0 && fc === 7) || (moveObj.r === 0 && moveObj.c === 7)) castling.bK = false;
 
   lastMove = { fr, fc, tr: moveObj.r, tc: moveObj.c, teleported: moveAnimMode === 'teleport' };
   hintMove = null;
@@ -2667,6 +2677,7 @@ $('wCopyAnswerBtn').onclick = () => navigator.clipboard?.writeText($('wAnswerOut
 // دکمه‌های کنترل داخل بازی
 $('backMenuBtn').onclick = () => {
   const doExit = () => {
+    gameSessionId++;
     closeMqtt();
     hideTimer();
     closeModal('promoModal');

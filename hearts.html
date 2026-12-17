@@ -1518,6 +1518,7 @@ let cardFaceStyle = 'royal';
 let lastPassRound = -1;
 let hasSubmittedPass = false;
 let revealTimer = null;
+let soloTimer = null;
 let prevTrickCount = 0;
 
 // ================= انیمیشن پروازی کارت‌ها =================
@@ -2080,6 +2081,7 @@ function applyPreset(name) {
   document.documentElement.style.setProperty('--card-bg', p.cBg);
   document.documentElement.style.setProperty('--card-border', p.cBorder);
   document.documentElement.style.setProperty('--card-text', p.cText);
+  if (window.AppUI) AppUI.setTheme(name, p.bg);
   $('cardBgPicker').value = p.cBg;
   $('cardBorderPicker').value = p.cBorder;
   $('cardTextPicker').value = p.cText;
@@ -2106,7 +2108,9 @@ $('customBgFile').onchange = e => {
       cv.width = w; cv.height = h;
       cv.getContext('2d').drawImage(img, 0, 0, w, h);
       const dataUrl = cv.toDataURL('image/jpeg', 0.8);
-      document.documentElement.style.setProperty('--bg-style', `url('${dataUrl}') center/cover no-repeat fixed`);
+      const customBg = `url('${dataUrl}') center/cover no-repeat fixed`;
+      document.documentElement.style.setProperty('--bg-style', customBg);
+      if (window.AppUI) AppUI.setTheme('', customBg);
       msgEl.textContent = 'تصویر پس‌زمینه اعمال شد.';
       saveSettings();
     };
@@ -2119,6 +2123,7 @@ $('resetBgBtn').onclick = () => {
   $('customBgFile').value = '';
   $('bgUploadMsg').textContent = '';
   document.documentElement.style.setProperty('--bg-style', DEFAULT_BG);
+  if (window.AppUI) AppUI.setTheme('default', '');
   saveSettings();
 };
 
@@ -2175,6 +2180,7 @@ function syncHandCollapse() {
 $('gameHelpBtn').onclick = () => openModal('gameHelpModal');
 $('backHomeBtn').onclick = () => {
   const doExit = () => {
+    clearTimeout(soloTimer);
     clearInterval(revealTimer);
     hideTimer();
     cleanupNet();
@@ -2185,6 +2191,7 @@ $('backHomeBtn').onclick = () => {
     gameScreen.classList.add('hidden');
     homeScreen.classList.remove('hidden');
     showPanel(lastGamePanel || 'tab-mode');
+    refreshResume();
   };
   if (window.AppUI) {
     AppUI.openExitScreen({
@@ -2199,6 +2206,8 @@ $('backHomeBtn').onclick = () => {
 };
 
 $('startSoloBtn').onclick = () => {
+  clearTimeout(soloTimer);
+  clearInterval(revealTimer);
   cleanupNet();
   isOnline = false;
   mySeat = 0;
@@ -2496,7 +2505,8 @@ function playCard(pIdx, card) {
   renderTrick();
   updateScoreboard();
   if (currentTrick.length === 4) {
-    setTimeout(resolveTrick, 850);
+    clearTimeout(soloTimer);
+    soloTimer = setTimeout(resolveTrick, 850);
   } else {
     currentPlayer = (currentPlayer + 1) % 4;
     nextTurn();
@@ -2530,7 +2540,10 @@ function resolveTrick() {
   updateScoreboard();
 
   if (trickNumber > 13) endRound();
-  else setTimeout(nextTurn, 650);
+  else {
+    clearTimeout(soloTimer);
+    soloTimer = setTimeout(nextTurn, 650);
+  }
 }
 
 function endRound() {
@@ -2550,6 +2563,7 @@ function endRound() {
   for (let i = 0; i < 4; i++) totalScores[i] += roundScores[i];
   updateScoreboard();
   gameOver = Math.max(...totalScores) >= targetScore;
+  if (gameOver) LS.del('hrtSolo');
 
   $('roundTitle').innerHTML = gameOver ? `${svgIcon('trophy')} پایان بازی!` : `پایان دست ${roundNumber + 1}`;
   let html = moonMsg + PLAYERS.map((p, i) =>
@@ -2579,7 +2593,8 @@ function nextTurn() {
 
   if (!p.isHuman) {
     hideTimer();
-    setTimeout(() => {
+    clearTimeout(soloTimer);
+    soloTimer = setTimeout(() => {
       const card = chooseAICardSmart(hands[currentPlayer], currentTrick, trickNumber, heartsBroken, soloBotDiff, optJdRule);
       playCard(currentPlayer, card);
     }, 600);
@@ -3433,7 +3448,7 @@ function resumeSolo() {
   $('targetBadge').textContent = `سقف: ${targetScore}`;
   homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); renderTrick(); updateScoreboard();
   if (trickNumber > 13) $('nextRoundBtn').onclick();
-  else if (currentTrick.length === 4) setTimeout(resolveTrick, 500);
+  else if (currentTrick.length === 4) { clearTimeout(soloTimer); soloTimer = setTimeout(resolveTrick, 500); }
   else if (phase === 'pass') { statusBarEl.textContent = 'ادامه: انتخاب ۳ کارت برای پاس'; renderPassHand(0); }
   else nextTurn();
 }
