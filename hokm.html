@@ -87,7 +87,7 @@
       background: var(--bg-style);
       background-attachment: fixed;
       color: #f8fafc;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -232,7 +232,6 @@
     .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
     .field label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
 
-    /* برجسته‌سازی کادر نام بازیکن */
     .name-highlight-group {
       background: rgba(245, 158, 11, 0.11);
       border: 1.5px solid rgba(251, 191, 36, 0.58);
@@ -348,7 +347,7 @@
     }
     .net-status { margin-top: 12px; font-size: 13px; color: #fde68a; line-height: 1.8; }
 
-    /* ================= میز بازی ================= */
+    /* ================= میز بازی (ثابت بدون لرزش در موبایل) ================= */
     #gameScreen {
       width: 100%;
       max-width: 1080px;
@@ -374,7 +373,7 @@
       gap: 10px;
     }
 
-    .score-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .score-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
     .score-pill {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -398,16 +397,23 @@
     }
 
     .status-bar {
+      height: 42px;
       text-align: center;
       background: rgba(8, 13, 26, 0.68);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 9px 16px;
+      padding: 0 16px;
       border-radius: 14px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: #fef08a;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
     }
 
     .top-player { display: flex; justify-content: center; }
@@ -420,13 +426,17 @@
       font-size: 13px;
       font-weight: 700;
       border: 1.5px solid rgba(255, 255, 255, 0.13);
+      height: 76px;
       min-width: 132px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
-      transition: border-color 0.25s, transform 0.25s;
+      transition: border-color 0.25s;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
     }
     .npc-box.active-turn {
       border-color: var(--accent-2);
-      transform: scale(1.03);
       animation: turnPulse 1.6s infinite;
     }
     .npc-cards-count {
@@ -438,6 +448,7 @@
       border: 1px solid rgba(52, 211, 153, 0.28);
       font-size: 11px;
       color: #a7f3d0;
+      font-variant-numeric: tabular-nums;
     }
     .hakem-tag {
       display: inline-block;
@@ -455,8 +466,8 @@
       grid-template-columns: 142px 1fr 142px;
       align-items: center;
       gap: 14px;
-      flex: 1;
-      min-height: 270px;
+      height: 270px;
+      flex: none;
     }
 
     .trick-zone {
@@ -508,7 +519,6 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
-    /* کارت پروازی */
     .flying-card {
       position: fixed;
       z-index: 9999;
@@ -556,50 +566,41 @@
     .hand-area {
       background: var(--panel-bg);
       backdrop-filter: blur(16px);
-      padding: 14px 16px 20px;
+      padding: 12px 16px;
       border-radius: 24px;
       text-align: center;
       border: 1px solid var(--panel-border);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
-      transition: padding 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      height: 176px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       overflow: hidden;
     }
     .hand-area.my-turn {
       border-color: var(--accent-2);
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-glow);
     }
-    .hand-area.collapsed {
-      padding: 10px 16px;
-    }
     .hand-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
-      transition: margin 0.3s ease;
-    }
-    .hand-area.collapsed .hand-header {
-      margin-bottom: 0;
+      height: 32px;
     }
     .hand-title { font-size: 14px; color: #fef08a; font-weight: 800; }
     .cards-row {
       display: flex;
       justify-content: center;
-      flex-wrap: wrap;
       gap: 4px;
-      min-height: 112px;
-      max-height: 260px;
+      height: 116px;
       align-items: center;
-      opacity: 1;
-      transform: translateY(0);
-      transition: max-height 0.35s ease, min-height 0.35s ease, opacity 0.25s ease, transform 0.3s ease;
+      overflow-x: auto;
+      overflow-y: hidden;
     }
     .hand-area.collapsed .cards-row {
-      max-height: 0;
-      min-height: 0;
-      opacity: 0;
-      transform: translateY(18px);
+      visibility: hidden;
       pointer-events: none;
     }
 
@@ -621,6 +622,7 @@
       font-weight: 900;
       cursor: pointer;
       margin-inline: -4px;
+      flex: 0 0 auto;
       transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .card::after {
@@ -633,10 +635,10 @@
     }
     .card.red { color: #dc2626; }
     .card.playable:hover {
-      transform: translateY(-18px) scale(1.07);
+      transform: translateY(-12px) scale(1.05);
       border-color: var(--accent-2);
       box-shadow: 0 16px 28px rgba(0, 0, 0, 0.55), 0 0 14px var(--accent-glow);
-      margin-inline: 4px;
+      margin-inline: 2px;
       z-index: 10;
     }
     .card.disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(30%); }
@@ -669,92 +671,42 @@
     .modal-box h2 { margin-top: 0; color: #fef08a; font-size: 19px; }
     .modal-box ul { text-align: right; line-height: 1.95; font-size: 13.5px; color: #e2e8f0; padding-right: 18px; }
 
+    @media (hover: none) {
+      .card.playable:hover { transform: none; }
+    }
+
     @media (max-width: 700px) {
-      #gameScreen {
-        padding: 8px 6px 14px;
-        gap: 8px;
-      }
-      .game-header {
-        padding: 8px 10px;
-        gap: 6px;
-      }
+      #gameScreen { padding: 6px 6px 12px; gap: 6px; }
+      .game-header { padding: 7px 9px; gap: 5px; }
+      .score-pill { padding: 3px 7px; font-size: 10.5px; }
+      .status-bar { height: 36px; font-size: 12px; }
       .panel { padding: 18px 14px; }
 
-      .middle-row {
-        grid-template-columns: 64px 1fr 64px;
-        min-height: 255px;
-        gap: 5px;
-      }
-      .npc-box {
-        font-size: 10.5px;
-        padding: 8px 3px;
-        min-width: 0;
-        border-radius: 14px;
-      }
-      .npc-cards-count {
-        font-size: 10px;
-        padding: 2px 6px;
-      }
+      .middle-row { grid-template-columns: 60px 1fr 60px; height: 240px; gap: 4px; }
+      .npc-box { height: 70px; font-size: 10px; padding: 4px 2px; min-width: 0; border-radius: 12px; }
+      .npc-cards-count { font-size: 9.5px; padding: 1px 6px; }
 
-      .trick-zone {
-        height: 255px;
-        border-radius: 38px;
-        border-width: 5px;
-      }
-      .trick-zone::before {
-        inset: 7px;
-        border-radius: 30px;
-      }
-      .trick-zone::after {
-        font-size: 18px;
-        letter-spacing: 5px;
-      }
+      .trick-zone { height: 240px; border-radius: 34px; border-width: 5px; }
+      .trick-zone::before { inset: 7px; border-radius: 28px; }
+      .trick-zone::after { font-size: 18px; letter-spacing: 5px; }
 
-      .trick-slot {
-        gap: 3px;
-      }
-      .slot-0 { bottom: 8px; left: 50%; transform: translateX(-50%); }
-      .slot-2 { top: 8px; left: 50%; transform: translateX(-50%); }
-      .slot-1 { left: 8px; top: 50%; transform: translateY(-50%); }
-      .slot-3 { right: 8px; top: 50%; transform: translateY(-50%); }
+      .trick-slot { gap: 3px; }
+      .slot-0 { bottom: 6px; left: 50%; transform: translateX(-50%); }
+      .slot-2 { top: 6px; left: 50%; transform: translateX(-50%); }
+      .slot-1 { left: 6px; top: 50%; transform: translateY(-50%); }
+      .slot-3 { right: 6px; top: 50%; transform: translateY(-50%); }
 
-      .trick-zone .card {
-        width: 44px;
-        height: 64px;
-        padding: 3px;
-        border-radius: 8px;
-        margin-inline: 0;
-      }
-      .trick-zone .card-top,
-      .trick-zone .card-bottom {
-        font-size: 9.5px;
-      }
-      .trick-zone .card-center {
-        font-size: 18px;
-      }
-      .trick-zone .slot-label {
-        font-size: 9.5px;
-        padding: 1px 6px;
-        max-width: 68px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
+      .trick-zone .card { width: 43px; height: 62px; padding: 2px; border-radius: 7px; margin-inline: 0; }
+      .trick-zone .card-top, .trick-zone .card-bottom { font-size: 9px; }
+      .trick-zone .card-center { font-size: 17px; }
+      .trick-zone .slot-label { font-size: 9px; padding: 1px 5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-      .hand-area .card {
-        width: 50px;
-        height: 74px;
-        padding: 3px 4px;
-        border-radius: 9px;
-        margin-inline: -2px;
-      }
-      .hand-area .card-top,
-      .hand-area .card-bottom {
-        font-size: 10.5px;
-      }
-      .hand-area .card-center {
-        font-size: 20px;
-      }
+      .hand-area { height: 136px; padding: 8px 10px; border-radius: 16px; }
+      .hand-header { height: 26px; }
+      .cards-row { height: 86px; }
+      .hand-area .card { width: 49px; height: 73px; padding: 3px; border-radius: 8px; margin-inline: -2px; }
+      .hand-area .card-top, .hand-area .card-bottom { font-size: 10px; }
+      .hand-area .card-center { font-size: 19px; }
     }
   </style>
 </head>
@@ -993,8 +945,8 @@
   let prevTrickCount = 0;
   let prevHandSize = 0;
 
-  // ================= انیمیشن پروازی کارت‌ها =================
-  function flyCardBetween(card, fromEl, toEl, duration = 360, isBack = false) {
+  function flyCardBetween(card, fromEl, toEl, duration = 320, isBack = false) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!fromEl || !toEl) return;
     const r1 = fromEl.getBoundingClientRect();
     const r2 = toEl.getBoundingClientRect();
@@ -1034,6 +986,7 @@
   }
 
   function animateDealToHand(count = 5) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const centerEl = $('trickZone');
     const handEl = $('handArea');
     if (!centerEl || !handEl) return;
@@ -1063,7 +1016,6 @@
     setRoomJoinedUI(false);
   };
 
-  // ================= مدیریت نوع میز (تم‌ها) =================
   function applyTableTheme(themeName) {
     const valid = ['emerald', 'royal', 'crimson', 'wood', 'obsidian'];
     const theme = valid.includes(themeName) ? themeName : 'emerald';
@@ -1084,7 +1036,6 @@
 
   $('tableModalBtn').onclick = () => $('tableModal').classList.remove('hidden');
 
-  // ================= تب‌ها و کنترل‌های صفحه شروع =================
   document.querySelectorAll('.mode-tab[data-mode]').forEach(tab => {
     tab.onclick = () => {
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
@@ -1122,7 +1073,6 @@
     }
   };
 
-  // ================= موتور بازی حکم (مشترک برای تک‌نفره و میزبان آنلاین) =================
   const HokmEngine = (() => {
     let R = null;
     let tmo = null;
@@ -1395,6 +1345,12 @@
     function onClose(c) {
       if (!R || c.seat < 0 || R.clients[c.seat] !== c) return;
       R.clients[c.seat] = null;
+      if (!R.clients.some(Boolean)) {
+        clearTimeout(tmo);
+        tmo = null;
+        R = null;
+        return;
+      }
       if (!R.started) return broadcastLobby();
       R.players[c.seat].isHuman = false;
       R.players[c.seat].name = '🤖 ' + R.players[c.seat].name;
@@ -1411,7 +1367,6 @@
     return { onMsg, onClose, reset };
   })();
 
-  // ================= رندر وضعیت بازی در سمت کلاینت =================
   function renderCardEl(card, playable = false, onClick = null) {
     const div = document.createElement('div');
     const isRed = card.suit === '♥' || card.suit === '♦';
@@ -1466,7 +1421,7 @@
 
       if (latestPlay && play.card.id === latestPlay.card.id) {
         const originEl = rel === 0 ? $('handArea') : $(`box-${rel}`);
-        flyCardBetween(play.card, originEl, el, 380, false);
+        flyCardBetween(play.card, originEl, el, 320, false);
       }
     }
 
@@ -1483,9 +1438,7 @@
     const canPlay = st.phase === 'play' && st.currentPlayer === mySeat;
 
     const isMyActive = canPlay || isMyHokm;
-    if (isMyActive) {
-      manualPeek = false;
-    } else if (lastWasMyTurn) {
+    if (isMyActive || lastWasMyTurn) {
       manualPeek = false;
     }
     lastWasMyTurn = isMyActive;
@@ -1589,7 +1542,6 @@
     }
   }
 
-  // ================= شروع تک‌نفره =================
   $('startSoloBtn').onclick = () => {
     closeMqtt();
     HokmEngine.reset();
@@ -1607,7 +1559,6 @@
     HokmEngine.onMsg(localClient, { type: 'start_game', targetHands });
   };
 
-  // ================= شبکه آنلاین (متصل به NetOptimizer) =================
   function closeMqtt() {
     if (unloadHandler) {
       window.removeEventListener('beforeunload', unloadHandler);

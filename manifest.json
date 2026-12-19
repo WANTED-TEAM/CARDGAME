@@ -1,0 +1,10 @@
+{
+  "name": "Jackal",
+  "short_name": "Jackal",
+  "description": "پلتفرم بازی‌های آنلاین و آفلاین Jackal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c0309",
+  "theme_color": "#3b0914"
+}

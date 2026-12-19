@@ -87,6 +87,9 @@ window.AppUI = (() => {
     </svg>
   `;
 
+  let handSpreadInitialized = false;
+  let spreadRafId = null;
+
   function toHighOpacity(cssColor, alpha = 0.95) {
     return String(cssColor || '').replace(
       /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*[\d.]+\s*\)/g,
@@ -178,104 +181,54 @@ window.AppUI = (() => {
         -webkit-tap-highlight-color: transparent;
       }
 
-      /* ===== قفل ارتفاع تمام بخش‌های میز بازی تا صفحه اصلاً کوچک و بزرگ نشود ===== */
+      /* ===== قفل ارتفاع بخش‌های میز بازی تا صفحه پرش نکند ===== */
       #gameScreen .score-pill,
       #gameScreen .score-pill.active-turn {
         font-weight: 700 !important;
       }
       #gameScreen .status-bar {
-        height: 44px !important;
         min-height: 44px !important;
-        max-height: 44px !important;
-        overflow: hidden !important;
-        white-space: nowrap !important;
-        text-overflow: ellipsis !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
       }
       #gameScreen #turnBar {
-        height: 22px !important;
         min-height: 22px !important;
-        max-height: 22px !important;
-      }
-      #gameScreen .npc-box {
-        height: 84px !important;
-        min-height: 84px !important;
-        max-height: 84px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: center !important;
-        align-items: center !important;
       }
       #gameScreen .npc-box.active-turn {
         transform: none !important;
       }
       #gameScreen .middle-row {
-        height: 275px !important;
-        min-height: 275px !important;
-        max-height: 275px !important;
+        min-height: 250px !important;
         flex: 0 0 auto !important;
       }
       #gameScreen .trick-zone {
-        height: 275px !important;
-        min-height: 275px !important;
-        max-height: 275px !important;
+        min-height: 250px !important;
       }
 
-      .hand-area,
-      .hand-area.collapsed {
+      .hand-area:not(.collapsed) {
         padding: 12px 16px 14px !important;
         overflow: visible !important;
-        transition: none !important;
       }
-      .hand-area .hand-header,
-      .hand-area.collapsed .hand-header {
-        margin-bottom: 8px !important;
-        height: 36px !important;
+      .hand-area .hand-header {
         min-height: 36px !important;
-        max-height: 36px !important;
-        flex-wrap: nowrap !important;
-        overflow: hidden !important;
       }
-      .hand-area .cards-row,
-      .hand-area.collapsed .cards-row,
-      #gameScreen #handCards {
+      .hand-area:not(.collapsed) .cards-row,
+      #gameScreen .hand-area:not(.collapsed) #handCards {
         display: flex !important;
         flex-wrap: nowrap !important;
-        height: 118px !important;
-        min-height: 118px !important;
-        max-height: 118px !important;
         align-items: center !important;
         padding: 8px 10px !important;
         gap: 0 !important;
         opacity: 1 !important;
         transform: none !important;
-        transition: none !important;
         pointer-events: auto !important;
-        overflow: visible !important;
+        overflow-x: auto !important;
+        overflow-y: visible !important;
       }
       #gameScreen #handCards .card {
         flex: 0 0 auto !important;
       }
-      #toggleHandBtn { display: none !important; }
-      .flying-card.card-back-fly { display: none !important; }
-
-      /* جلوگیری از روی‌هم‌افتادگی کارت بالا و پایین روی میز وسط */
-      #gameScreen .trick-zone .card {
-        width: 60px !important;
-        height: 86px !important;
-        padding: 4px 5px !important;
-      }
-      #gameScreen .trick-zone .card-top,
-      #gameScreen .trick-zone .card-bottom {
-        font-size: 11.5px !important;
-      }
-      #gameScreen .trick-zone .card-center {
-        font-size: 23px !important;
-      }
-      #gameScreen .trick-slot.slot-0 { bottom: 8px !important; }
-      #gameScreen .trick-slot.slot-2 { top: 8px !important; }
 
       /* ===== صفحه ورود و لودینگ (اندروید و ویندوز) ===== */
       #appLoadingScreen {
@@ -434,41 +387,12 @@ window.AppUI = (() => {
         .board, .cards-row { contain: layout style; }
       }
 
-      @media (max-width: 700px) {
-        #gameScreen .middle-row,
-        #gameScreen .trick-zone {
-          height: 250px !important;
-          min-height: 250px !important;
-          max-height: 250px !important;
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
-        #gameScreen .npc-box {
-          height: 74px !important;
-          min-height: 74px !important;
-          max-height: 74px !important;
-        }
-        .hand-area .cards-row,
-        .hand-area.collapsed .cards-row,
-        #gameScreen #handCards {
-          height: 92px !important;
-          min-height: 92px !important;
-          max-height: 92px !important;
-          padding: 6px !important;
-        }
-        #gameScreen .trick-zone .card {
-          width: 44px !important;
-          height: 64px !important;
-          padding: 3px !important;
-        }
-        #gameScreen .trick-zone .card-top,
-        #gameScreen .trick-zone .card-bottom {
-          font-size: 9.5px !important;
-        }
-        #gameScreen .trick-zone .card-center {
-          font-size: 17px !important;
-        }
-      }
-      @media (hover: none) {
-        .card.playable:hover { transform: none !important; }
       }
     `;
   }
@@ -494,12 +418,17 @@ window.AppUI = (() => {
   }
 
   function initHandAutoSpread() {
+    if (handSpreadInitialized) return;
     const container = document.getElementById('handCards');
     if (!container) return;
+    handSpreadInitialized = true;
     spreadHandCards();
-    const obs = new MutationObserver(() => requestAnimationFrame(spreadHandCards));
+    const obs = new MutationObserver(() => {
+      if (spreadRafId) cancelAnimationFrame(spreadRafId);
+      spreadRafId = requestAnimationFrame(spreadHandCards);
+    });
     obs.observe(container, { childList: true });
-    window.addEventListener('resize', spreadHandCards);
+    window.addEventListener('resize', spreadHandCards, { passive: true });
   }
 
   function setTheme(key, customBg = '') {

@@ -1,7 +1,7 @@
 /**
- * lang.js (v2.0.1 - Full)
+ * lang.js (v2.0.2 - Full)
  * پشتیبانی کامل از ۷ زبان (fa, en, ar, tr, ru, fr, es) با حفظ تمامی کلیدها و الگوهای نسخه اصلی
- * + یوزرنیم خودکار + اعمال امن رنگ و تصویر پس‌زمینه
+ * + یوزرنیم خودکار + اعمال امن رنگ و تصویر پس‌زمینه + جلوگیری از لوپ در MutationObserver
  */
 (() => {
   const BG_PRESETS = {
@@ -25,7 +25,7 @@
     if (!val || typeof val !== 'string') return false;
     if (/[;{}<>]/.test(val)) return false;
     return /^(radial-gradient|linear-gradient)\([^)]+\)$/.test(val) ||
-           /^url\('data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+'\) center\/cover no-repeat fixed$/.test(val);
+           /^url\('data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+'\) center\/cover no-repeat fixed$/.test(val);
   }
 
   const readState = () => {
@@ -191,7 +191,7 @@
 
     // بیدل (Hearts)
     'بیدل (Hearts)': { en: 'Hearts', ar: 'هارتس (بيدل)', tr: 'Hearts', ru: 'Червы (Hearts)', fr: 'Dame de Pique', es: 'Corazones' },
-    'بیدل (Hearts) | آنلاین و آفلاین': { en: 'Hearts | Online & Offline', ar: 'هارتس | أونلاين وأوفلاين', tr: 'Hearts | Çevrimiçi ve Çevrimdışı', ru: 'Червы | Онлайн и офлайн', fr: 'Dame de Pique | En ligne & Hors ligne', es: 'Corazones | En línea y sin conexión' },
+    'بیدل (Hearts) | Jackal': { en: 'Hearts | Jackal', ar: 'هارتس | Jackal', tr: 'Hearts | Jackal', ru: 'Червы | Jackal', fr: 'Dame de Pique | Jackal', es: 'Corazones | Jackal' },
     'بازی کارتی ۴ نفره با ربات، آنلاین و شبکه محلی': { en: '4-Player Card Game (Bots, Online & LAN)', ar: 'لعبة ورق ٤ لاعبين (روبوت، أونلاين وشبكة محلية)', tr: '4 Oyunculu Kart Oyunu (Bot, Çevrimiçi & LAN)', ru: 'Карточная игра на 4 игрока (Боты, Онлайн, LAN)', fr: 'Jeu de cartes 4 joueurs (Bots, En ligne & LAN)', es: 'Juego de cartas 4 jugadores (Bots, Online y LAN)' },
     'تنظیمات بیدل': { en: 'Hearts Settings', ar: 'إعدادات هارتس', tr: 'Hearts Ayarları', ru: 'Настройки Черв', fr: 'Paramètres', es: 'Ajustes de Corazones' },
     'بازی آفلاین در برابر ۳ ربات': { en: 'Play offline against 3 bots', ar: 'اللعب أوفلاين ضد ٣ روبوتات', tr: '3 bota karşı çevrimdışı oyna', ru: 'Игра офлайн против 3 ботов', fr: 'Jouer hors ligne contre 3 bots', es: 'Jugar sin conexión contra 3 bots' },
@@ -232,7 +232,7 @@
 
     // حکم (Hokm)
     '👑 بازی حکم (Hokm)': { en: '👑 Hokm', ar: '👑 لعبة حكم', tr: '👑 Hokm', ru: '👑 Хокм (Hokm)', fr: '👑 Hokm', es: '👑 Hokm' },
-    'بازی حکم (Hokm) | آنلاین و آفلاین': { en: 'Hokm | Online & Offline', ar: 'حكم | أونلاين وأوفلاين', tr: 'Hokm | Çevrimiçi ve Çevrimdışı', ru: 'Хокм | Онлайн и офлайн', fr: 'Hokm | En ligne & Hors ligne', es: 'Hokm | En línea y sin conexión' },
+    'بازی حکم (Hokm) | Jackal': { en: 'Hokm | Jackal', ar: 'حكم | Jackal', tr: 'Hokm | Jackal', ru: 'Хокм | Jackal', fr: 'Hokm | Jackal', es: 'Hokm | Jackal' },
     '۴ نفره تیمی | تک‌نفره با ربات و آنلاین با کد اتاق': { en: '4-Player Team | Solo vs Bots & Online', ar: '٤ لاعبين فرق | فردي ضد الروبوت وأونلاين', tr: '4 Oyunculu Takım | Bot ve Çevrimiçi', ru: 'Командная 2×2 | Против ботов и онлайн', fr: '4 Joueurs en équipe | Solo & En ligne', es: '4 Jugadores en equipo | Solo y Online' },
     'نوع میز بازی:': { en: 'Table Theme:', ar: 'تصميم الطاولة:', tr: 'Masa Teması:', ru: 'Стиль стола:', fr: 'Thème de table :', es: 'Tema de mesa:' },
     '🎨 نوع میز': { en: '🎨 Table', ar: '🎨 الطاولة', tr: '🎨 Masa', ru: '🎨 Стол', fr: '🎨 Table', es: '🎨 Mesa' },
@@ -261,8 +261,7 @@
     '🔥 حاکم کتی! (۳ امتیاز)': { en: '🔥 Hakem Kot! (3 pts)', ar: '🔥 حاكم كتي! (٣ نقاط)', tr: '🔥 Hakim Kot! (3 puan)', ru: '🔥 Хаким Кот! (3 очка)', fr: '🔥 Hakem Kot ! (3 pts)', es: '🔥 ¡Hakem Kot! (3 pts)' },
 
     // شطرنج (Chess)
-    'شطرنج (Chess)': { en: 'Chess', ar: 'الشطرنج', tr: 'Satranç', ru: 'Шахматы', fr: 'Échecs', es: 'Ajedrez' },
-    'شطرنج (Chess) | آنلاین و آفلاین': { en: 'Chess | Online & Offline', ar: 'الشطرنج | أونلاين وأوفلاين', tr: 'Satranç | Çevrimiçi ve Çevrimdışı', ru: 'Шахматы | Онлайн и офлайн', fr: 'Échecs | En ligne & Hors ligne', es: 'Ajedrez | En línea y sin conexión' },
+    'شطرنج (Chess) | Jackal': { en: 'Chess | Jackal', ar: 'الشطرنج | Jackal', tr: 'Satranç | Jackal', ru: 'Шахматы | Jackal', fr: 'Échecs | Jackal', es: 'Ajedrez | Jackal' },
     'بازی تک‌نفره با هوش مصنوعی، دونفره آفلاین و آنلاین': { en: 'AI, 2-Player Offline & Online Chess', ar: 'ضد الذكاء الاصطناعي، لاعبان أوفلاين وأونلاين', tr: 'Yapay Zeka, 2K Çevrimdışı ve Çevrimiçi Satranç', ru: 'Шахматы с ИИ, вдвоём офлайн и онлайн', fr: 'Échecs IA, 2 joueurs hors ligne et en ligne', es: 'Ajedrez con IA, 2 jugadores offline y online' },
     'تنظیمات شطرنج': { en: 'Chess Settings', ar: 'إعدادات الشطرنج', tr: 'Satranç Ayarları', ru: 'Настройки шахмат', fr: 'Paramètres d’échecs', es: 'Ajustes de ajedrez' },
     'بازی با هوش مصنوعی یا بازیکن دیگر روی یک دستگاه': { en: 'Play vs AI or 2-player on one device', ar: 'العب ضد الذكاء الاصطناعي أو لاعب آخر على نفس الجهاز', tr: 'Yapay zeka veya aynı cihazda 2 kişi oyna', ru: 'Игра с ИИ или вдвоём на одном устройстве', fr: 'Jouer contre l’IA ou à 2 sur un appareil', es: 'Jugar contra IA o 2 jugadores en un dispositivo' },
@@ -271,8 +270,6 @@
     'بازی با بازیکن دیگر': { en: 'Play vs Human', ar: 'ضد لاعب آخر', tr: 'İki Kişilik', ru: 'Вдвоём', fr: '2 Joueurs', es: '2 Jugadores' },
     'سطح سختی ربات:': { en: 'Bot Difficulty:', ar: 'مستوى الروبوت:', tr: 'Bot Seviyesi:', ru: 'Уровень бота:', fr: 'Niveau IA :', es: 'Nivel del bot:' },
     'رنگ مهره شما:': { en: 'Your Piece Color:', ar: 'لون قطعك:', tr: 'Taş Renginiz:', ru: 'Ваш цвет:', fr: 'Votre couleur :', es: 'Tu color:' },
-    'سفید': { en: 'White', ar: 'أبيض', tr: 'Beyaz', ru: 'Белые', fr: 'Blanc', es: 'Blanco' },
-    'سیاه': { en: 'Black', ar: 'أسود', tr: 'Siyah', ru: 'Чёрные', fr: 'Noir', es: 'Negro' },
     'قوانین اختیاری بازی:': { en: 'Optional Rules:', ar: 'قوانين اختيارية:', tr: 'İsteğe Bağlı Kurallar:', ru: 'Доп. правила:', fr: 'Règles optionnelles :', es: 'Reglas opcionales:' },
     'فعال بودن دکمه راهنمای حرکت (Hint)': { en: 'Enable Move Hint Button', ar: 'تفعيل زر التلميح (Hint)', tr: 'İpucu (Hint) Düğmesini Aç', ru: 'Включить подсказки (Hint)', fr: 'Activer le bouton Indice (Hint)', es: 'Activar botón de pista (Hint)' },
     'فعال بودن دکمه بازگشت حرکت (Undo)': { en: 'Enable Undo Move Button', ar: 'تفعيل زر التراجع (Undo)', tr: 'Geri Al (Undo) Düğmesini Aç', ru: 'Включить отмену хода (Undo)', fr: 'Activer le bouton Annuler (Undo)', es: 'Activar botón Deshacer (Undo)' },
@@ -312,8 +309,7 @@
     'قوانین بازی شطرنج': { en: 'Chess Rules', ar: 'قوانين الشطرنج', tr: 'Satranç Kuralları', ru: 'Правила шахмат', fr: 'Règles des échecs', es: 'Reglas del ajedrez' },
 
     // منچ (Ludo)
-    'منچ (Ludo)': { en: 'Ludo (Mench)', ar: 'ليدو (منش)', tr: 'Kızma Birader', ru: 'Лудо (Mench)', fr: 'Ludo (Mench)', es: 'Parchís / Ludo' },
-    'منچ (Ludo) | آنلاین و آفلاین': { en: 'Ludo | Online & Offline', ar: 'ليدو | أونلاين وأوفلاين', tr: 'Kızma Birader | Çevrimiçi & Çevrimdışı', ru: 'Лудо | Онлайн и офлайн', fr: 'Ludo | En ligne & Hors ligne', es: 'Ludo | En línea y sin conexión' },
+    'منچ (Ludo) | Jackal': { en: 'Ludo | Jackal', ar: 'ليدو | Jackal', tr: 'Kızma Birader | Jackal', ru: 'Лудо | Jackal', fr: 'Ludo | Jackal', es: 'Ludo | Jackal' },
     'انتخاب حالت بازی، شخصی‌سازی مهره‌ها و اتصال چندنفره': { en: 'Solo, Multiplayer & Customization', ar: 'اختيار الوضع، التخصيص واللعب الجماعي', tr: 'Tekli, Çoklu Oyun ve Özelleştirme', ru: 'Одиночная, мультиплеер и настройки', fr: 'Solo, Multijoueur et Personnalisation', es: 'Solo, Multijugador y Personalización' },
     'تنظیمات منچ': { en: 'Ludo Settings', ar: 'إعدادات ليدو', tr: 'Ludo Ayarları', ru: 'Настройки Лудо', fr: 'Paramètres Ludo', es: 'Ajustes de Ludo' },
     'بازی آفلاین با ۱ تا ۳ ربات هوشمند': { en: 'Play offline against 1 to 3 bots', ar: 'اللعب أوفلاين ضد ١ إلى ٣ روبوتات', tr: '1-3 akıllı bota karşı çevrimdışı oyna', ru: 'Офлайн против 1–3 умных ботов', fr: 'Jouer hors ligne contre 1 à 3 bots', es: 'Jugar offline contra 1 a 3 bots' },
@@ -387,7 +383,7 @@
     [/^پایان دست\s*([0-9۰-۹]+)$/, (_, n) => `${tk('endHand')} ${faDigits(n)}`],
     [/^قانون ورود:\s*(.+)$/, (_, r) => `${tk('exitRule')}: ${r.includes('زوج') ? trExact('اعداد زوج (۲، ۴ یا ۶)') : trExact('فقط با ۶')}`],
     [/^حالت:\s*ربات \((.+)\)$/, (_, d) => `${tk('mode')}: ${tk('bot')} (${trExact(d)})`],
-    [/^آنلاین \(اتاق (#[A-Z0-9]+)\)$/, (_, c) => `${tk('onlineRm')} ${c})`],
+    [/^آنلاین\s*\(اتاق\s*(#[A-Z0-9]+)\)$/, (_, c) => `${tk('onlineRm')} ${c})`],
     [/^صندلی\s*([0-9۰-۹]+):\s*(.+)$/, (_, n, nm) => `${tk('seat')} ${faDigits(n)}: ${nm}`]
   ];
 
@@ -408,12 +404,15 @@
     return raw;
   }
 
+  let isApplying = false;
+
   function processNode(node) {
     if (node.nodeType === 3) {
       const next = translateText(node.nodeValue);
       if (next !== node.nodeValue) node.nodeValue = next;
     } else if (node.nodeType === 1) {
       if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+      if (node.id === 'turnNum' || node.id === 'peerRoomCode' || node.id === 'roomCodeText') return;
       if (node.placeholder) {
         const p = translateText(node.placeholder);
         if (p !== node.placeholder) node.placeholder = p;
@@ -427,14 +426,19 @@
   }
 
   function init() {
+    isApplying = true;
     document.title = translateText(document.title);
     processNode(document.body);
+    isApplying = false;
 
     const observer = new MutationObserver(mutations => {
+      if (isApplying) return;
+      isApplying = true;
       for (const m of mutations) {
         if (m.type === 'characterData') processNode(m.target);
         else if (m.type === 'childList') m.addedNodes.forEach(processNode);
       }
+      isApplying = false;
     });
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
