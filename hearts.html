@@ -630,8 +630,18 @@
     .hand-area.my-turn { border-color: #fcd34d; }
     .hand-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; }
     .hand-title { font-size: 14px; color: #fef08a; font-weight: 800; }
-    .cards-row { display: flex; justify-content: center; gap: 6px; height: 114px; align-items: center; overflow-x: auto; overflow-y: hidden; }
-    #handCards { gap: 4px; padding: 4px 6px; }
+    .cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      height: 114px;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+    .cards-row::-webkit-scrollbar { display: none; }
+    #handCards { gap: 4px; padding: 8px 6px 2px; }
 
     .card {
       position: relative;
@@ -691,11 +701,11 @@
       .trick-zone .card-top, .trick-zone .card-bottom { font-size: 9px; }
       .trick-zone .card-center { font-size: 16px; }
       .trick-zone .slot-label { font-size: 9px; padding: 1px 5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .hand-area { height: 136px; padding: 8px 10px; border-radius: 16px; }
+      .hand-area { height: 150px; padding: 8px 8px 10px; border-radius: 16px; }
       .hand-header { height: 26px; }
       .hand-title { font-size: 12px; }
-      .cards-row { height: 86px; }
-      .hand-area .card { width: 49px; height: 73px; padding: 3px; border-radius: 8px; }
+      .cards-row { height: 98px; padding-top: 10px; }
+      .hand-area .card { width: 49px; height: 74px; padding: 3px 4px; border-radius: 8px; }
       .hand-area .card-top, .hand-area .card-bottom { font-size: 10px; }
       .hand-area .card-center { font-size: 19px; }
       .pass-slot { width: 48px; height: 72px; }
@@ -1042,7 +1052,7 @@ defs['QRMath']=function(m){var QM={glog:function(n){return QM.LOG_TABLE[n]},gexp
 defs['QRMode']=function(m){m.exports={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8}};
 defs['QRPolynomial']=function(m,e,r){var QM=r('./QRMath');function P(n,s){var o=0;while(o<n.length&&n[o]===0)o++;this.num=new Array(n.length-o+s);for(var i=0;i<n.length-o;i++)this.num[i]=n[i+o]}P.prototype={get:function(i){return this.num[i]},getLength:function(){return this.num.length},multiply:function(e){var n=new Array(this.getLength()+e.getLength()-1);for(var i=0;i<this.getLength();i++)for(var j=0;j<e.getLength();j++)n[i+j]^=QM.gexp(QM.glog(this.get(i))+QM.glog(e.get(j)));return new P(n,0)},mod:function(e){if(this.getLength()-e.getLength()<0)return this;var ratio=QM.glog(this.get(0))-QM.glog(e.get(0));var n=this.num.slice();for(var x=0;x<e.getLength();x++)n[x]^=QM.gexp(QM.glog(e.get(x))+ratio);return new P(n,0).mod(e)}};m.exports=P};
 defs['QRRSBlock']=function(m,e,r){var EC=r('./QRErrorCorrectLevel');function R(t,d){this.totalCount=t;this.dataCount=d}R.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13]];R.getRSBlocks=function(t,ec){var idx=(t-1)*4+(ec===EC.L?0:ec===EC.M?1:ec===EC.Q?2:3);var row=R.RS_BLOCK_TABLE[idx]||R.RS_BLOCK_TABLE[0];var out=[];for(var i=0;i<row[0];i++)out.push(new R(row[1],row[2]));return out};m.exports=R};
-defs['QRUtil']=function(m,e,r){var QM=r('./QRMode'),QP=r('./QRPolynomial'),QMa=r('./QRMath'),QMP=r('./QRMaskPattern');m.exports={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26]],G15:(1<<10)|(1<<8)|(1<<5)|(1<<4)|(1<<2)|(1<<1)|(1<<0),G15_MASK:(1<<14)|(1<<12)|(1<<10)|(1<<4)|(1<<1),getBCHTypeInfo:function(d){var x=d<<10;while(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)>=0)x^=(m.exports.G15<<(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)));return((d<<10)|x)^m.exports.G15_MASK},getBCHDigit:function(d){var n=0;while(d!==0){n++;d>>>=1}return n},getMask:function(p,i,j){return p===0?(i+j)%2===0:i%2===0},getErrorCorrectPolynomial:function(l){var a=new QP([1],0);for(var i=0;i<l;i++)a=a.multiply(new QP([1,QMa.gexp(i)],0));return a},getLengthInBits:function(mode,t){return 8},getLostPoint:function(){return 0}}};
+defs['QRUtil']=function(m,e,r){var QM=r('./QRMode'),QP=r('./QRPolynomial'),QMa=r('./QRMath'),QMP=r('./QRMaskPattern');m.exports={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26]],G15:(1<<10)|(1<<8)|(1<<5)|(1<<4)|(1<<2)|(1<<1)|(1<<0),G15_MASK:(1<<14)|(1<<12)|(1<<10)|(1<<4)|(1<<1),getBCHTypeInfo:function(d){var x=d<<10;while(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)>=0)x^=(m.exports.G15<<(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)));return((d<<10)|x)^m.exports.G15_MASK},getBCHTypeNumber:function(data){var d=data<<12;while(QRUtil.getBCHDigit(d)-QRUtil.getBCHDigit(QRUtil.G18)>=0){d^=(QRUtil.G18<<(QRUtil.getBCHDigit(d)-QRUtil.getBCHDigit(QRUtil.G18)));}return(data<<12)|d;},getBCHDigit:function(d){var n=0;while(d!==0){n++;d>>>=1}return n},getMask:function(p,i,j){return p===0?(i+j)%2===0:i%2===0},getErrorCorrectPolynomial:function(l){var a=new QP([1],0);for(var i=0;i<l;i++)a=a.multiply(new QP([1,QMa.gexp(i)],0));return a},getLengthInBits:function(mode,t){return 8},getLostPoint:function(){return 0}}};
 defs['index']=function(m,e,r){var Q8=r('./QR8bitByte'),QU=r('./QRUtil'),QP=r('./QRPolynomial'),QRB=r('./QRRSBlock'),QBB=r('./QRBitBuffer');function Q(t,ec){this.typeNumber=t;this.errorCorrectLevel=ec;this.modules=null;this.moduleCount=0;this.dataCache=null;this.dataList=[]}Q.prototype={addData:function(d){this.dataList.push(new Q8(d));this.dataCache=null},isDark:function(r,c){return this.modules[r][c]},getModuleCount:function(){return this.moduleCount},make:function(){this.typeNumber=2;this.makeImpl(false,0)},makeImpl:function(test,mask){this.moduleCount=this.typeNumber*4+17;this.modules=Array.from({length:this.moduleCount},()=>Array(this.moduleCount).fill(null));this.setupPositionProbePattern(0,0);this.setupPositionProbePattern(this.moduleCount-7,0);this.setupPositionProbePattern(0,this.moduleCount-7);this.setupTimingPattern();this.setupTypeInfo(test,mask);if(!this.dataCache)this.dataCache=Q.createData(this.typeNumber,this.errorCorrectLevel,this.dataList);this.mapData(this.dataCache,mask)},setupPositionProbePattern:function(row,col){for(var r=-1;r<=7;r++)for(var c=-1;c<=7;c++)if(row+r>=0&&row+r<this.moduleCount&&col+c>=0&&col+c<this.moduleCount)this.modules[row+r][col+c]=(0<=r&&r<=6&&(c===0||c===6))||(0<=c&&c<=6&&(r===0||r===6))||(2<=r&&r<=4&&2<=c&&c<=4)},setupTimingPattern:function(){for(var r=8;r<this.moduleCount-8;r++)if(this.modules[r][6]===null)this.modules[r][6]=r%2===0;for(var c=8;c<this.moduleCount-8;c++)if(this.modules[6][c]===null)this.modules[6][c]=c%2===0},setupTypeInfo:function(test,mask){var d=(this.errorCorrectLevel<<3)|mask,b=QU.getBCHTypeInfo(d);for(var v=0;v<15;v++){var mod=((b>>v)&1)===1;if(v<6)this.modules[v][8]=mod;else if(v<8)this.modules[v+1][8]=mod;else this.modules[this.moduleCount-15+v][8]=mod}this.modules[this.moduleCount-8][8]=!test},mapData:function(data,mask){var inc=-1,row=this.moduleCount-1,bit=7,byte=0;for(var col=this.moduleCount-1;col>0;col-=2){if(col===6)col--;while(true){for(var c=0;c<2;c++)if(this.modules[row][col-c]===null){var dark=byte<data.length&&(((data[byte]>>>bit)&1)===1);if(QU.getMask(mask,row,col-c))dark=!dark;this.modules[row][col-c]=dark;if(--bit===-1){byte++;bit=7}}row+=inc;if(row<0||row>=this.moduleCount){row-=inc;inc=-inc;break}}}}};Q.createData=function(t,ec,list){var blocks=QRB.getRSBlocks(t,ec),buf=new QBB();for(var i=0;i<list.length;i++){var d=list[i];buf.put(4,4);buf.put(d.getLength(),8);d.write(buf)}var total=blocks.reduce((a,b)=>a+b.dataCount,0);while(buf.length<total*8)buf.putBit(false);var out=buf.buffer.slice(0,total);var poly=QU.getErrorCorrectPolynomial(blocks[0].totalCount-blocks[0].dataCount);var rem=new QP(out,poly.getLength()-1).mod(poly).num;return out.concat(rem)};m.exports=Q};
 return {QRCode:req('index'),L:req('QRErrorCorrectLevel').L};})();
 

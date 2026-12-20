@@ -181,7 +181,6 @@ window.AppUI = (() => {
         -webkit-tap-highlight-color: transparent;
       }
 
-      /* ===== قفل ارتفاع بخش‌های میز بازی تا صفحه پرش نکند ===== */
       #gameScreen .score-pill,
       #gameScreen .score-pill.active-turn {
         font-weight: 700 !important;
@@ -207,30 +206,35 @@ window.AppUI = (() => {
       }
 
       .hand-area:not(.collapsed) {
-        padding: 12px 16px 14px !important;
+        padding: 12px 14px 12px !important;
         overflow: visible !important;
       }
       .hand-area .hand-header {
-        min-height: 36px !important;
+        min-height: 32px !important;
       }
       .hand-area:not(.collapsed) .cards-row,
       #gameScreen .hand-area:not(.collapsed) #handCards {
         display: flex !important;
         flex-wrap: nowrap !important;
         align-items: center !important;
-        padding: 8px 10px !important;
+        justify-content: center !important;
+        padding: 10px 6px 4px !important;
         gap: 0 !important;
         opacity: 1 !important;
         transform: none !important;
         pointer-events: auto !important;
-        overflow-x: auto !important;
+        overflow-x: hidden !important;
         overflow-y: visible !important;
+        scrollbar-width: none !important;
+      }
+      .hand-area:not(.collapsed) .cards-row::-webkit-scrollbar,
+      #gameScreen .hand-area:not(.collapsed) #handCards::-webkit-scrollbar {
+        display: none !important;
       }
       #gameScreen #handCards .card {
         flex: 0 0 auto !important;
       }
 
-      /* ===== صفحه ورود و لودینگ (اندروید و ویندوز) ===== */
       #appLoadingScreen {
         position: fixed;
         inset: 0;
@@ -327,7 +331,6 @@ window.AppUI = (() => {
         50% { transform: scale(1.05); }
       }
 
-      /* ===== صفحه خروج ===== */
       #appExitScreen {
         position: fixed;
         inset: 0;
@@ -363,7 +366,6 @@ window.AppUI = (() => {
         border: 1px solid rgba(255, 255, 255, 0.18) !important;
       }
 
-      /* ===== بهینه‌سازی عملکرد موبایل و تبلت ===== */
       @media (max-width: 820px), (hover: none) and (pointer: coarse) {
         body { background-attachment: scroll !important; }
         body::before, body::after { display: none !important; }
@@ -397,23 +399,31 @@ window.AppUI = (() => {
     `;
   }
 
-  // تنظیم خودکار فاصله و همپوشانی کارت‌های دست در هر دو بازی بیدل و حکم
+  // تنظیم خودکار فاصله و همپوشانی کارت‌های دست بدون برش کارت اول یا اسکرول اضافی
   function spreadHandCards() {
     const container = document.getElementById('handCards');
     if (!container) return;
-    const containerW = container.clientWidth - 20;
-    if (containerW <= 0) return;
-    const cards = container.querySelectorAll('.card');
+    const cards = Array.from(container.querySelectorAll('.card'));
     const count = cards.length;
     if (!count) return;
-    const cardW = cards[0].offsetWidth || (window.innerWidth <= 700 ? 50 : 72);
-    const neededW = count * cardW;
-    let margin = 4;
-    if (neededW > containerW && count > 1) {
-      margin = -Math.ceil((neededW - containerW) / (count - 1) / 2) - 2;
+
+    const containerW = container.clientWidth - 12;
+    if (containerW <= 0) return;
+
+    const cardW = cards[0].getBoundingClientRect().width || (window.innerWidth <= 700 ? 49 : 72);
+    const gap = 4;
+    const totalNeeded = count * cardW + (count - 1) * gap;
+
+    let margin = gap / 2;
+    if (totalNeeded > containerW && count > 1) {
+      const overlap = (totalNeeded - containerW) / (count - 1);
+      margin = Math.max(-cardW * 0.55, -(overlap / 2));
     }
+
     cards.forEach((c, idx) => {
-      c.style.marginInline = idx === 0 ? `0 ${margin}px` : `${margin}px`;
+      c.style.marginInline = idx === 0
+        ? `0 ${Math.max(0, margin)}px`
+        : `${margin}px`;
     });
   }
 
