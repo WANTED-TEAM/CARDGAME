@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بیدل (Hearts) | Jackal</title>
   <script src="net-optimizer.js"></script>
+  <script src="lan-client.js"></script>
   <script src="app-ui.js"></script>
   <script src="lang.js"></script>
   <style>
@@ -22,10 +23,7 @@
       --glass-highlight: rgba(255, 255, 255, 0.08);
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Vazirmatn', Tahoma, 'Segoe UI', Arial, sans-serif; }
 
     body {
       margin: 0;
@@ -43,750 +41,177 @@
       overflow-x: hidden;
     }
 
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background-image:
-        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.06), transparent 60%),
-        radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
-      background-size: 100% 100%, 22px 22px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
     .hidden { display: none !important; }
 
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: rgba(2, 6, 23, 0.35); }
-    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.45); border-radius: 99px; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes cardDrop {
-      from { opacity: 0; transform: scale(0.78) translateY(-14px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    @keyframes turnPulse {
-      0%, 100% { box-shadow: 0 0 12px var(--accent-glow), 0 0 0 0 rgba(251, 191, 36, 0.45); }
-      50% { box-shadow: 0 0 20px var(--accent-glow), 0 0 0 6px rgba(251, 191, 36, 0); }
-    }
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.92) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
     .ic {
-      width: 1.15em;
-      height: 1.15em;
-      vertical-align: -0.22em;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.85;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      flex: none;
-      display: inline-block;
+      width: 1.15em; height: 1.15em; vertical-align: -0.22em;
+      fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+      flex: none; display: inline-block;
     }
 
-    #homeScreen {
-      width: 100%;
-      max-width: 1040px;
-      padding: 26px 16px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      z-index: 10;
-      animation: fadeUp 0.35s ease;
-    }
-
+    #homeScreen { width: 100%; max-width: 1040px; padding: 26px 16px 36px; display: flex; flex-direction: column; gap: 18px; z-index: 10; }
     .hub-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      display: flex; justify-content: space-between; align-items: center;
       background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.65));
-      backdrop-filter: blur(18px) saturate(140%);
-      padding: 18px 24px;
-      border-radius: 22px;
-      border: 1px solid var(--panel-border);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
-      flex-wrap: wrap;
-      gap: 12px;
+      backdrop-filter: blur(18px); padding: 18px 24px; border-radius: 22px; border: 1px solid var(--panel-border);
+      flex-wrap: wrap; gap: 12px;
     }
-
     .hub-title { display: flex; align-items: center; gap: 14px; }
     .hub-logo {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.1));
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ef4444;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      width: 46px; height: 46px; border-radius: 14px;
+      background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(251, 191, 36, 0.45);
+      display: flex; align-items: center; justify-content: center; color: #ef4444;
     }
-    .hub-title h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 800;
-      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    .hub-title h1 { margin: 0; font-size: 22px; font-weight: 800; color: #fef08a; }
     .hub-title small { color: #94a3b8; font-size: 12px; }
-    .hub-actions { display: flex; gap: 8px; }
 
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-      background: rgba(2, 6, 23, 0.55);
-      backdrop-filter: blur(12px);
-      padding: 6px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-    .nav-tab {
-      flex: 1;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 12px;
-      background: transparent;
-      color: #cbd5e1;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.22s ease;
-    }
-    .nav-tab:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
-    .nav-tab.active {
-      background: linear-gradient(135deg, #fcd34d, #f59e0b);
-      color: #0f172a;
-      box-shadow: 0 6px 20px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    }
+    .nav-tabs { display: flex; gap: 8px; background: rgba(2, 6, 23, 0.55); padding: 6px; border-radius: 16px; }
+    .nav-tab { flex: 1; padding: 12px 16px; border: none; border-radius: 12px; background: transparent; color: #cbd5e1; font-weight: 700; cursor: pointer; }
+    .nav-tab.active { background: linear-gradient(135deg, #fcd34d, #f59e0b); color: #0f172a; }
 
-    .hub-panel {
-      background: var(--panel-bg);
-      backdrop-filter: blur(20px) saturate(135%);
-      border: 1px solid var(--panel-border);
-      border-radius: 24px;
-      padding: 26px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 var(--glass-highlight);
-      animation: fadeUp 0.25s ease;
-    }
-
-    .panel-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 18px;
-      margin-bottom: 16px;
-    }
+    .hub-panel { background: var(--panel-bg); backdrop-filter: blur(20px); border: 1px solid var(--panel-border); border-radius: 24px; padding: 26px; }
+    .panel-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-bottom: 16px; }
     .game-card {
-      position: relative;
-      background: linear-gradient(160deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.94));
-      border: 1.5px solid rgba(245, 158, 11, 0.5);
-      border-radius: 20px;
-      padding: 26px 18px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.24s cubic-bezier(.2, .8, .2, 1), box-shadow 0.24s ease, border-color 0.24s ease;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      overflow: hidden;
+      position: relative; background: linear-gradient(160deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.94));
+      border: 1.5px solid rgba(245, 158, 11, 0.5); border-radius: 20px; padding: 26px 18px; text-align: center; cursor: pointer;
     }
-    .game-card:hover {
-      transform: translateY(-6px);
-      border-color: #fbbf24;
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48), 0 0 24px rgba(245, 158, 11, 0.25);
-    }
-    .game-card.coming-soon {
-      cursor: not-allowed;
-      filter: grayscale(85%) brightness(0.58);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-    .game-card.coming-soon:hover {
-      transform: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-    .soon-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: linear-gradient(135deg, #ef4444, #991b1b);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 99px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-    }
-    .game-card .icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 18px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
-      transition: transform 0.25s ease;
-    }
-    .game-card .icon .ic { width: 32px; height: 32px; stroke-width: 1.6; }
-    .game-card:hover .icon { transform: scale(1.08); }
-    .game-card h3 { margin: 0 0 8px; font-size: 17px; color: #fef08a; font-weight: 800; }
-    .game-card p { margin: 0; font-size: 12.5px; color: #94a3b8; line-height: 1.75; }
+    .game-card h3 { margin: 8px 0 6px; font-size: 17px; color: #fef08a; }
+    .game-card p { margin: 0; font-size: 12.5px; color: #94a3b8; }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 18px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px; }
     .field-group { display: flex; flex-direction: column; gap: 8px; }
     .field-group label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
-
-    .name-highlight-group {
-      background: rgba(245, 158, 11, 0.1);
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      border-radius: 16px;
-      padding: 12px 14px;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
-    }
-    .name-highlight-group label {
-      color: #fde047 !important;
-      font-size: 13.5px !important;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .name-highlight-group input[type="text"] {
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      background: rgba(2, 6, 23, 0.7);
-      font-weight: 700;
-      font-size: 14.5px;
-    }
-
+    .name-highlight-group { background: rgba(245, 158, 11, 0.1); border: 1.5px solid rgba(251, 191, 36, 0.55); border-radius: 16px; padding: 12px 14px; }
     input[type="text"], select, textarea {
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(2, 6, 23, 0.45);
-      color: #fff;
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      padding: 11px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(2, 6, 23, 0.55); color: #fff; font-size: 13.5px; outline: none;
     }
-    input[type="text"]:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-      background: rgba(2, 6, 23, 0.65);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
-    }
-    input[type="file"] {
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      background: rgba(2, 6, 23, 0.4);
-      color: #e2e8f0;
-      font-size: 12.5px;
-      cursor: pointer;
-      min-width: 0;
-      max-width: 100%;
-    }
-    textarea { resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; text-align: left; }
-    select option { background: #0f172a; color: #fff; }
-    input[type="color"] {
-      width: 44px; height: 34px; border: 2px solid rgba(255, 255, 255, 0.22); border-radius: 10px;
-      background: transparent; cursor: pointer; padding: 2px;
-    }
-    .input-row { display: flex; gap: 8px; align-items: center; }
-
-    .bg-upload-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: stretch;
-      width: 100%;
-    }
-    .bg-upload-row input[type="file"] { flex: 1 1 180px; min-width: 0; }
-    .bg-upload-row button { flex: 0 0 auto; }
+    .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill-btn {
-      flex: 1;
-      min-width: 95px;
-      padding: 9px 15px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: #e2e8f0;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: all 0.18s ease;
-    }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }
-    .pill-btn.active {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: #fbbf24;
-      color: #fef08a;
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.24);
-    }
+    .pill-btn { flex: 1; min-width: 95px; padding: 9px 15px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.05); color: #e2e8f0; font-weight: 700; cursor: pointer; }
+    .pill-btn.active { background: rgba(245, 158, 11, 0.22); border-color: #fbbf24; color: #fef08a; }
 
-    .sub-card {
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 2px;
-      color: #e2e8f0;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .check-row input { width: 18px; height: 18px; accent-color: #22c55e; cursor: pointer; flex: none; }
+    .sub-card { background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
+    .check-row { display: flex; align-items: center; gap: 9px; padding: 6px 2px; color: #e2e8f0; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: #22c55e; }
 
-    .btn {
-      background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
-      color: #0f172a;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.07);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.32);
-    }
+    .btn { background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); color: #0f172a; border: none; padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
     .btn.secondary { background: rgba(30, 41, 59, 0.85); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.14); }
-    .btn.secondary:hover:not(:disabled) { background: rgba(51, 65, 85, 0.92); }
     .btn.success { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
     .btn.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
-    .btn.icon-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; font-size: 16px; }
-    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
-
-    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 18px; }
-    .preset-card {
-      padding: 14px 10px;
-      border-radius: 14px;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      cursor: pointer;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-    .preset-card:hover { border-color: #fbbf24; transform: translateY(-3px); }
+    .btn.icon-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; }
 
     .net-box { margin-top: 14px; padding: 16px; background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 16px; line-height: 1.9; font-size: 13px; }
     .net-status { margin-top: 12px; font-size: 13.5px; color: #fde68a; line-height: 1.8; }
     .lobby-list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
     .lobby-chip { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(74, 222, 128, 0.45); color: #bbf7d0; padding: 5px 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; }
 
-    #gameScreen {
-      width: 100%;
-      max-width: 1080px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 14px 16px;
-      gap: 8px;
-      z-index: 10;
-      animation: fadeUp 0.3s ease;
-    }
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .preset-card { padding: 14px 10px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.16); cursor: pointer; text-align: center; font-weight: 700; }
 
-    .game-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(8, 13, 26, 0.78);
-      backdrop-filter: blur(16px);
-      padding: 9px 14px;
-      border-radius: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38), inset 0 1px 0 var(--glass-highlight);
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
+    #gameScreen { width: 100%; max-width: 1080px; flex: 1; display: flex; flex-direction: column; padding: 12px 14px 16px; gap: 8px; z-index: 10; }
+    .game-header { display: flex; justify-content: space-between; align-items: center; background: rgba(8, 13, 26, 0.78); padding: 9px 14px; border-radius: 18px; flex-wrap: wrap; gap: 8px; }
     .scoreboard { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-    .score-pill {
-      background: rgba(255, 255, 255, 0.07);
-      padding: 5px 10px;
-      border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-variant-numeric: tabular-nums;
-    }
-    .score-pill.active-turn {
-      background: linear-gradient(135deg, #fcd34d, #f59e0b);
-      color: #0f172a;
-      font-weight: 800;
-      border-color: #fef08a;
-    }
-    .badge-heart { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
-    .badge-qs { background: #0f172a; color: #f8fafc; border: 1px solid #94a3b8; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; font-weight: 800; }
-    .badge-jd { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; font-weight: 700; }
+    .score-pill { background: rgba(255, 255, 255, 0.07); padding: 5px 10px; border-radius: 99px; font-size: 12px; display: flex; align-items: center; gap: 5px; }
+    .score-pill.active-turn { background: linear-gradient(135deg, #fcd34d, #f59e0b); color: #0f172a; font-weight: 800; }
+    .badge-heart { background: #dc2626; color: #fff; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; }
+    .badge-qs { background: #0f172a; color: #f8fafc; border: 1px solid #94a3b8; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; }
+    .badge-jd { background: #0284c7; color: #fff; padding: 1px 6px; border-radius: 99px; font-size: 10.5px; }
 
-    .status-bar {
-      height: 42px;
-      text-align: center;
-      background: rgba(8, 13, 26, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 0 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #fef08a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-
-    #turnBar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 24px;
-      font-size: 12px;
-      color: #e2e8f0;
-      padding: 0 8px;
-      background: rgba(8, 13, 26, 0.56);
-      border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-variant-numeric: tabular-nums;
-    }
-    #turnBar.timer-off { opacity: 0.32; filter: grayscale(0.8); }
-    #turnLbl { min-width: 78px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+    .status-bar { height: 42px; text-align: center; background: rgba(8, 13, 26, 0.76); padding: 0 14px; border-radius: 14px; font-size: 13px; font-weight: 700; color: #fef08a; display: flex; align-items: center; justify-content: center; }
+    #turnBar { display: flex; align-items: center; gap: 8px; height: 24px; font-size: 12px; padding: 0 8px; background: rgba(8, 13, 26, 0.56); border-radius: 99px; }
+    #turnBar.timer-off { opacity: 0.32; }
     #turnBar .tb { flex: 1; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 99px; overflow: hidden; }
-    #turnFill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #38bdf8); border-radius: 99px; will-change: width; }
+    #turnFill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #38bdf8); }
     #turnFill.late { background: linear-gradient(90deg, #f59e0b, #ef4444); }
-    #turnNum { width: 28px; text-align: center; color: #fef08a; font-weight: 800; flex: none; }
+    #turnNum { width: 28px; text-align: center; color: #fef08a; font-weight: 800; }
 
     .top-player { display: flex; justify-content: center; }
+    .middle-row { display: grid; grid-template-columns: 145px 1fr 145px; align-items: center; gap: 14px; height: 275px; }
+    .npc-box { text-align: center; background: rgba(8, 13, 26, 0.66); padding: 10px 12px; border-radius: 18px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255, 255, 255, 0.13); height: 82px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .npc-box.active-turn { border-color: #fcd34d; }
+    .npc-cards-count { margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: rgba(16, 185, 129, 0.16); font-size: 11px; color: #a7f3d0; }
 
-    .middle-row {
-      display: grid;
-      grid-template-columns: 145px 1fr 145px;
-      align-items: center;
-      gap: 14px;
-      height: 275px;
-      flex: none;
-    }
+    .trick-zone { position: relative; height: 275px; background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.36) 100%); border: 2px solid rgba(251, 191, 36, 0.28); border-radius: 140px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    #passTray { position: relative; z-index: 20; background: rgba(15, 23, 42, 0.96); border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 20px; padding: 12px 16px; text-align: center; min-width: 250px; }
+    .pass-slots { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+    .pass-slot { width: 66px; height: 96px; border-radius: 12px; border: 2px dashed rgba(251, 191, 36, 0.45); display: flex; align-items: center; justify-content: center; }
 
-    .npc-box {
-      text-align: center;
-      background: rgba(8, 13, 26, 0.66);
-      padding: 10px 12px;
-      border-radius: 18px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1.5px solid rgba(255, 255, 255, 0.13);
-      height: 82px;
-      min-width: 130px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-    .npc-box.active-turn { border-color: #fcd34d; box-shadow: 0 0 0 2px rgba(252, 211, 77, 0.35); }
-    .npc-cards-count {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 10px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      font-size: 11px;
-      color: #a7f3d0;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .trick-zone {
-      position: relative;
-      height: 275px;
-      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.36) 100%);
-      border: 2px solid rgba(251, 191, 36, 0.28);
-      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.55), 0 14px 36px rgba(0, 0, 0, 0.38);
-      border-radius: 140px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    #passTray {
-      position: relative;
-      z-index: 20;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(8, 13, 26, 0.98));
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      border-radius: 20px;
-      padding: 12px 16px;
-      text-align: center;
-      min-width: 250px;
-    }
-    #passTrayTitle { font-size: 13px; font-weight: 800; color: #fef08a; margin-bottom: 8px; }
-    .pass-slots { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
-    .pass-slot {
-      width: 66px;
-      height: 96px;
-      border-radius: 12px;
-      border: 2px dashed rgba(251, 191, 36, 0.45);
-      background: rgba(255, 255, 255, 0.04);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: rgba(254, 240, 138, 0.45);
-      font-size: 18px;
-      font-weight: 800;
-    }
-    .pass-slot .card { margin: 0 !important; width: 100%; height: 100%; }
-    #passTrayHint { font-size: 11px; color: #94a3b8; }
-
-    .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
-    .trick-slot .card { cursor: default; }
+    .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .slot-0 { bottom: 10px; }
     .slot-1 { left: 24px; }
     .slot-2 { top: 10px; }
     .slot-3 { right: 24px; }
-    .slot-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(2, 6, 23, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 1px 9px;
-      border-radius: 99px;
-    }
+    .slot-label { font-size: 10.5px; background: rgba(2, 6, 23, 0.86); padding: 1px 9px; border-radius: 99px; }
 
-    .flying-card { position: fixed; z-index: 9999; pointer-events: none; margin: 0 !important; }
-    .card-back-fly {
-      background: linear-gradient(135deg, #991b1b, #450a0a) !important;
-      border: 2px solid #fbbf24 !important;
-      color: #fde68a !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-
-    .hand-area {
-      background: rgba(8, 13, 26, 0.72);
-      padding: 12px 16px;
-      border-radius: 22px;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      height: 178px;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .hand-area.my-turn { border-color: #fcd34d; }
-    .hand-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 32px; }
+    .hand-area { background: rgba(8, 13, 26, 0.72); padding: 12px 16px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.13); height: 178px; display: flex; flex-direction: column; justify-content: space-between; }
+    .hand-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .hand-title { font-size: 14px; color: #fef08a; font-weight: 800; }
-    .cards-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      height: 114px;
-      align-items: center;
-      overflow-x: hidden;
-      overflow-y: hidden;
-      scrollbar-width: none;
-    }
-    .cards-row::-webkit-scrollbar { display: none; }
-    #handCards { gap: 4px; padding: 8px 6px 2px; }
+    .cards-row { display: flex; justify-content: center; gap: 6px; height: 114px; align-items: center; overflow-x: auto; }
 
-    .card {
-      position: relative;
-      width: 72px;
-      height: 104px;
-      background: var(--card-bg);
-      color: var(--card-text);
-      border: 2px solid var(--card-border);
-      border-radius: 12px;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.44);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 5px 6px;
-      font-weight: 800;
-      cursor: pointer;
-      overflow: hidden;
-      flex: 0 0 auto;
-    }
+    .card { width: 72px; height: 104px; background: var(--card-bg); color: var(--card-text); border: 2px solid var(--card-border); border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; padding: 5px 6px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
     .card.red { color: #dc2626; }
-    .card.playable:hover { transform: translateY(-10px); border-color: #fbbf24; z-index: 10; }
-    .card.disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(40%) brightness(0.85); }
-    .card-top, .card-bottom { font-size: 13px; line-height: 1; display: flex; align-items: center; gap: 2px; }
-    .card-bottom { justify-content: flex-end; }
-    .card-center { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; }
-    .card-art { width: 44px; height: 46px; display: flex; align-items: center; justify-content: center; }
-    .card-art svg { width: 100%; height: 100%; }
-    .card-ace-wrap { position: relative; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; }
-    .card-ace-ring { position: absolute; inset: 0; opacity: 0.38; }
-    .card-ace-suit { font-size: 31px; position: relative; z-index: 1; }
+    .card.playable:hover { transform: translateY(-10px); border-color: #fbbf24; }
+    .card.disabled { opacity: 0.45; cursor: not-allowed; }
+    .card-center { font-size: 28px; text-align: center; }
 
     .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: flex; justify-content: center; align-items: center; z-index: 200; padding: 16px; }
-    .modal-box { background: linear-gradient(160deg, #131d33, #0b1120); border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 24px; padding: 26px; max-width: 490px; width: 100%; max-height: 85vh; overflow-y: auto; }
-    .modal-box h2 { margin-top: 0; color: #fef08a; font-size: 19px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 12px; }
-    .modal-box ul, .modal-box ol { padding-right: 20px; line-height: 2; font-size: 13.5px; color: #e2e8f0; }
-    .modal-footer { margin-top: 20px; text-align: left; }
+    .modal-box { background: linear-gradient(160deg, #131d33, #0b1120); border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 24px; padding: 26px; max-width: 490px; width: 100%; }
 
     @media (max-width: 700px) {
-      #homeScreen { padding: 12px 10px 24px; }
-      .hub-header, .hub-panel { padding: 16px; border-radius: 18px; }
-      .bg-upload-row input[type="file"], .bg-upload-row button { flex: 1 1 100%; width: 100%; }
-      #gameScreen { padding: 6px 6px 12px; gap: 6px; }
-      .game-header { padding: 7px 9px; gap: 5px; }
-      .score-pill { padding: 3px 7px; font-size: 10.5px; }
-      .status-bar { height: 36px; font-size: 12px; }
-      #turnBar { height: 22px; font-size: 11px; }
-      #turnLbl { min-width: 64px; }
       .middle-row { grid-template-columns: 60px 1fr 60px; height: 240px; gap: 4px; }
-      .npc-box { height: 70px; font-size: 10px; padding: 4px 2px; min-width: 0; border-radius: 12px; }
-      .npc-cards-count { font-size: 9.5px; padding: 1px 6px; }
       .trick-zone { height: 240px; border-radius: 34px; }
-      .slot-0 { bottom: 6px; left: 50%; transform: translateX(-50%); }
-      .slot-2 { top: 6px; left: 50%; transform: translateX(-50%); }
-      .slot-1 { left: 6px; top: 50%; transform: translateY(-50%); }
-      .slot-3 { right: 6px; top: 50%; transform: translateY(-50%); }
-      .trick-zone .card { width: 43px; height: 62px; padding: 2px; border-radius: 7px; }
-      .trick-zone .card-top, .trick-zone .card-bottom { font-size: 9px; }
-      .trick-zone .card-center { font-size: 16px; }
-      .trick-zone .slot-label { font-size: 9px; padding: 1px 5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .hand-area { height: 150px; padding: 8px 8px 10px; border-radius: 16px; }
-      .hand-header { height: 26px; }
-      .hand-title { font-size: 12px; }
-      .cards-row { height: 98px; padding-top: 10px; }
-      .hand-area .card { width: 49px; height: 74px; padding: 3px 4px; border-radius: 8px; }
-      .hand-area .card-top, .hand-area .card-bottom { font-size: 10px; }
-      .hand-area .card-center { font-size: 19px; }
-      .pass-slot { width: 48px; height: 72px; }
+      .trick-zone .card { width: 43px; height: 62px; }
+      .hand-area .card { width: 49px; height: 74px; }
     }
   </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute;pointer-events:none">
-  <defs>
-    <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.7a4.2 4.2 0 0 1 7.5 2.5c0 5.7-7.5 10.3-7.5 10.3z"/></symbol>
-    <symbol id="i-pad" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4"/><circle cx="16" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="18" cy="13" r="1" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
-    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18"/></symbol>
-    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4.5-10-9-10z"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></symbol>
-    <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13h.01M15 13h.01M9.5 16.5h5"/></symbol>
-    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></symbol>
-    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5.5 10v10h13V10"/></symbol>
-    <symbol id="i-enter" viewBox="0 0 24 24"><path d="M14 3h6v18h-6M10 8l4 4-4 4M14 12H3"/></symbol>
-    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
-    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
-    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
-    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 4.5l12 7.5-12 7.5z"/></symbol>
-    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-8-1v13c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1z"/></symbol>
-    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 21h8"/></symbol>
-  </defs>
-</svg>
-
 <div id="homeScreen">
   <div class="hub-header">
     <div class="hub-title">
-      <div class="hub-logo"><svg class="ic" style="width:26px;height:26px;"><use href="#i-heart"/></svg></div>
+      <div class="hub-logo">♥</div>
       <div>
         <h1>بیدل (Hearts)</h1>
         <small>Jackal | بازی کارتی ۴ نفره با ربات، آنلاین و شبکه محلی</small>
       </div>
     </div>
-    <div class="hub-actions">
-      <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')"><svg class="ic"><use href="#i-home"/></svg> پلتفرم اصلی</button>
-    </div>
+    <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت...') : (location.href='index.html')">پلتفرم اصلی</button>
   </div>
 
-  <div id="resumeBar" class="hidden" style="background:rgba(245,158,11,.18);border:1px solid var(--accent);padding:10px 14px;border-radius:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px"></div>
+  <div id="resumeBar" class="hidden" style="background:rgba(245,158,11,.18);border:1px solid var(--accent);padding:10px 14px;border-radius:12px;"></div>
 
   <div class="nav-tabs">
-    <button class="nav-tab active" data-tab="tab-mode"><svg class="ic"><use href="#i-pad"/></svg> بازی</button>
-    <button class="nav-tab" data-tab="tab-custom"><svg class="ic"><use href="#i-gear"/></svg> تنظیمات بیدل</button>
+    <button class="nav-tab active" data-tab="tab-mode">بازی</button>
+    <button class="nav-tab" data-tab="tab-custom">تنظیمات بیدل</button>
   </div>
 
   <div class="hub-panel" id="tab-mode">
     <h3 style="margin-top:0;color:#fde68a">۲) حالت بازی را انتخاب کنید</h3>
     <div class="games-grid">
-      <div class="game-card" data-go="tab-solo"><div class="icon"><svg class="ic"><use href="#i-robot"/></svg></div><h3>تک‌نفره</h3><p>بازی آفلاین در برابر ۳ ربات</p></div>
-      <div class="game-card" data-go="tab-multi-choice"><div class="icon"><svg class="ic"><use href="#i-wifi"/></svg></div><h3>چندنفره</h3><p>بازی آنلاین، شبکه محلی یا اتصال مستقیم WebRTC</p></div>
+      <div class="game-card" data-go="tab-solo"><h3>تک‌نفره</h3><p>بازی آفلاین در برابر ۳ ربات</p></div>
+      <div class="game-card" data-go="tab-multi-choice"><h3>چندنفره</h3><p>بازی آنلاین با کد اتاق یا شبکه محلی بدون اینترنت</p></div>
     </div>
-    <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')">→ بازگشت</button>
   </div>
 
   <div class="hub-panel hidden" id="tab-multi-choice">
     <button class="btn secondary" data-go="tab-mode" style="margin-bottom:14px">→ بازگشت</button>
-    <h3 style="margin-top:0;color:#fde68a">روش بازی چندنفره را انتخاب کنید</h3>
     <div class="games-grid">
-      <div class="game-card" data-go="tab-peerjs"><div class="icon"><svg class="ic"><use href="#i-globe"/></svg></div><h3>بازی آنلاین با کد اتاق</h3><p>ساخت اتاق با کد کوتاه و اتصال خودکار از طریق اینترنت</p></div>
-      <div class="game-card" data-go="tab-lan"><div class="icon"><svg class="ic"><use href="#i-wifi"/></svg></div><h3>بازی بدون اینترنت (شبکه محلی)</h3><p>اتصال روی وای‌فای یا هات‌اسپات مشترک با کد دعوت و پاسخ</p></div>
-      <div class="game-card" data-go="tab-webrtc-direct"><div class="icon"><svg class="ic"><use href="#i-home"/></svg></div><h3>اتصال مستقیم اینترنتی (WebRTC)</h3><p>ارتباط مستقیم P2P روی اینترنت با کد دعوت و پاسخ</p></div>
-      <div class="game-card coming-soon"><span class="soon-badge">به‌زودی</span><div class="icon"><svg class="ic"><use href="#i-pad"/></svg></div><h3>بازی لوکال</h3><p>در حال توسعه...</p></div>
+      <div class="game-card" data-go="tab-peerjs"><h3>بازی آنلاین با کد اتاق</h3><p>اتصال خودکار از طریق اینترنت</p></div>
+      <div class="game-card" data-go="tab-lan"><h3>بازی بدون اینترنت (شبکه محلی)</h3><p>اتصال با JackalLAN روی وای‌فای یا همان مرورگر</p></div>
     </div>
   </div>
 
   <div class="hub-panel hidden" id="tab-solo">
     <div class="panel-title-row">
       <button class="btn secondary" data-go="tab-mode">→ بازگشت</button>
-      <button class="btn secondary icon-btn" onclick="showModeHelp(event, 'solo')">؟</button>
     </div>
     <div class="form-grid">
       <div class="field-group name-highlight-group">
-        <label><svg class="ic"><use href="#i-user"/></svg> نام بازیکن (حتماً وارد کنید):</label>
+        <label>نام بازیکن:</label>
         <input type="text" id="soloNameInput" value="شما" />
       </div>
       <div class="field-group">
@@ -808,173 +233,81 @@
       <label class="check-row"><input type="checkbox" id="soloPassRule" checked> پاس دادن ۳ کارت در ابتدای هر دست</label>
       <label class="check-row"><input type="checkbox" id="soloJdRule" checked> قانون سرباز خشت (۱۰- امتیاز)</label>
     </div>
-    <button class="btn" style="width:100%; padding:13px; font-size:15px;" id="startSoloBtn"><svg class="ic"><use href="#i-play"/></svg> شروع بازی بیدل</button>
+    <button class="btn" style="width:100%; padding:13px;" id="startSoloBtn">شروع بازی بیدل</button>
   </div>
 
   <div class="hub-panel hidden" id="tab-peerjs">
-    <div class="panel-title-row">
-      <button class="btn secondary" data-go="tab-multi-choice">→ بازگشت</button>
-      <button class="btn secondary icon-btn" onclick="showModeHelp(event, 'peerjs')">؟</button>
-    </div>
-    <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-globe"/></svg> بازی آنلاین با کد اتاق</h3>
+    <div class="panel-title-row"><button class="btn secondary" data-go="tab-multi-choice">→ بازگشت</button></div>
+    <h3 style="margin-top:0;color:#fde68a">بازی آنلاین با کد اتاق</h3>
     <div class="form-grid">
-      <div class="field-group name-highlight-group"><label><svg class="ic"><use href="#i-user"/></svg> نام شما:</label><input type="text" id="peerName" value="بازیکن"></div>
+      <div class="field-group name-highlight-group"><label>نام شما:</label><input type="text" id="peerName" value="بازیکن"></div>
       <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="peerTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
     </div>
-    <div class="sub-card" id="peerHostRulesCard">
-      <div class="field-group" id="peerBotDiffWrap" style="margin-bottom:10px;">
-        <label>درجه سختی ربات‌ها:</label>
-        <div class="pill-group" id="peerBotDiffGroup"><button class="pill-btn active" data-diff="normal">عادی</button><button class="pill-btn" data-diff="hard">پیشرفته</button></div>
-      </div>
-      <label class="check-row"><input type="checkbox" id="peerPassRule" checked> پاس دادن ۳ کارت در ابتدای هر دست</label>
-      <label class="check-row"><input type="checkbox" id="peerJdRule" checked> قانون سرباز خشت (۱۰- امتیاز)</label>
-    </div>
     <div id="peerActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="peerHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> ساخت اتاق آنلاین</button>
-      <button class="btn secondary" id="peerJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> پیوستن با کد اتاق</button>
+      <button class="btn" id="peerHostBtn" style="flex:1">ساخت اتاق آنلاین</button>
+      <button class="btn secondary" id="peerJoinBtn" style="flex:1">پیوستن با کد اتاق</button>
     </div>
-    <button class="btn danger hidden" id="peerLeaveBtn" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق</button>
+    <button class="btn danger hidden" id="peerLeaveBtn" style="width:100%;margin-top:8px">خروج از اتاق</button>
     <div id="peerHostBox" class="net-box hidden">
-      <div>کد اتاق شما: <b id="peerRoomCode" style="font-size:26px;letter-spacing:4px;color:#fde68a;direction:ltr;display:inline-block">...</b> <button class="btn secondary" id="peerShareBtn" style="padding:6px 10px;font-size:12px"><svg class="ic"><use href="#i-share"/></svg> ارسال دعوت</button></div>
-      <canvas id="peerRoomQR" class="hidden" style="border-radius:8px;margin-top:8px"></canvas>
+      <div>کد اتاق شما: <b id="peerRoomCode" style="font-size:24px;color:#fde68a;">...</b> <button class="btn secondary" id="peerShareBtn">کپی کد</button></div>
       <div id="peerPlayersList" class="lobby-list"></div>
     </div>
     <div id="peerJoinBox" class="net-box hidden">
-      <div class="input-row">
-        <input type="text" id="peerJoinInput" placeholder="کد اتاق (مثلاً #0A7K2)" style="flex:1">
-        <button class="btn" id="peerJoinGo">ورود</button>
-        <button class="btn secondary" id="peerScanBtn"><svg class="ic"><use href="#i-cam"/></svg></button>
-      </div>
+      <div class="input-row"><input type="text" id="peerJoinInput" placeholder="کد اتاق" style="flex:1"><button class="btn" id="peerJoinGo">ورود</button></div>
     </div>
     <div id="peerStatus" class="net-status"></div>
     <button class="btn success hidden" id="peerStartBtn" style="width:100%;margin-top:10px">شروع بازی</button>
   </div>
 
+  <!-- شبکه محلی ساده با JackalLAN -->
   <div class="hub-panel hidden" id="tab-lan">
-    <div class="panel-title-row">
-      <button class="btn secondary" data-go="tab-multi-choice">→ بازگشت</button>
-      <button class="btn secondary icon-btn" onclick="showModeHelp(event, 'lan')">؟</button>
-    </div>
-    <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-wifi"/></svg> بازی بدون اینترنت (شبکه محلی)</h3>
+    <div class="panel-title-row"><button class="btn secondary" data-go="tab-multi-choice">→ بازگشت</button></div>
+    <h3 style="margin-top:0;color:#fde68a">بازی بدون اینترنت (شبکه محلی)</h3>
     <div class="form-grid">
-      <div class="field-group name-highlight-group"><label><svg class="ic"><use href="#i-user"/></svg> نام شما:</label><input type="text" id="lanName" value="بازیکن"></div>
+      <div class="field-group name-highlight-group"><label>نام شما:</label><input type="text" id="lanName" value="بازیکن"></div>
       <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="lanTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
     </div>
     <div class="sub-card" id="lanHostRulesCard">
-      <div class="field-group" id="lanBotDiffWrap" style="margin-bottom:10px;">
-        <label>درجه سختی ربات‌ها:</label>
-        <div class="pill-group" id="lanBotDiffGroup"><button class="pill-btn active" data-diff="normal">عادی</button><button class="pill-btn" data-diff="hard">پیشرفته</button></div>
-      </div>
       <label class="check-row"><input type="checkbox" id="lanPassRule" checked> پاس دادن ۳ کارت در ابتدای هر دست</label>
       <label class="check-row"><input type="checkbox" id="lanJdRule" checked> قانون سرباز خشت (۱۰- امتیاز)</label>
     </div>
-    <div id="lanActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="lanHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> میزبانی (ساخت اتاق محلی)</button>
-      <button class="btn secondary" id="lanJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> پیوستن به اتاق محلی</button>
+    <div class="input-row" style="margin-bottom:10px;">
+      <input type="text" id="lanWsInput" placeholder="آدرس سرور LAN (اختیاری: ws://192.168.1.10:8765)" style="flex:1;">
+      <button class="btn secondary" id="lanConnectWsBtn">اتصال به سرور</button>
     </div>
-    <button class="btn danger hidden" id="lanLeaveBtn" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق</button>
+    <div id="lanActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="lanHostBtn" style="flex:1">میزبانی (ساخت اتاق محلی)</button>
+      <button class="btn secondary" id="lanJoinBtn" style="flex:1">پیوستن به اتاق محلی</button>
+    </div>
+    <button class="btn danger hidden" id="lanLeaveBtn" style="width:100%;margin-top:8px">خروج از اتاق</button>
     <div id="lanHostBox" class="net-box hidden">
-      <button class="btn secondary" id="lanMakeInviteBtn" style="margin-bottom:8px">۱) ساخت کد دعوت برای یک بازیکن</button>
-      <textarea id="lanOfferOut" readonly rows="2" style="width:100%" onclick="this.select()"></textarea>
-      <canvas id="lanOfferQR" class="hidden" style="border-radius:8px;display:block;margin:8px 0"></canvas>
-      <button class="btn secondary hidden" id="lanShareOfferBtn" style="margin-bottom:10px"><svg class="ic"><use href="#i-share"/></svg> کپی / ارسال کد دعوت</button>
-      <div>۲) کد پاسخ مهمان:</div>
-      <textarea id="lanAnswerIn" rows="2" style="width:100%"></textarea>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="lanAcceptBtn">۳) تأیید و اتصال بازیکن</button><button class="btn secondary" id="lanScanAnswerBtn"><svg class="ic"><use href="#i-cam"/></svg> اسکن QR</button></div>
-      <div id="lanPlayersList" class="lobby-list"></div>
+      <div>کد اتاق LAN: <b id="lanOfferOut" style="font-size:22px;color:#fde68a;">...</b></div>
     </div>
     <div id="lanJoinBox" class="net-box hidden">
-      <div class="input-row"><input type="text" id="lanJoinInput" style="flex:1"><button class="btn" id="lanJoinGo">ساخت پاسخ</button><button class="btn secondary" id="lanScanJoinBtn"><svg class="ic"><use href="#i-cam"/></svg></button></div>
-      <div id="lanAnswerBox" class="hidden" style="margin-top:10px"><canvas id="lanAnswerQR" style="display:block;border-radius:8px;margin:8px 0"></canvas><textarea id="lanAnswerOut" readonly rows="2" style="width:100%" onclick="this.select()"></textarea><button class="btn secondary" id="lanCopyAnswerBtn" style="margin-top:6px"><svg class="ic"><use href="#i-copy"/></svg> کپی کد پاسخ</button></div>
+      <div class="input-row"><input type="text" id="lanJoinInput" placeholder="کد اتاق LAN" style="flex:1"><button class="btn" id="lanJoinGo">ورود</button></div>
     </div>
+    <div id="lanPlayersList" class="lobby-list"></div>
     <div id="lanStatus" class="net-status"></div>
     <button class="btn success hidden" id="lanStartBtn" style="width:100%;margin-top:10px">شروع بازی</button>
   </div>
 
-  <div class="hub-panel hidden" id="tab-webrtc-direct">
-    <div class="panel-title-row">
-      <button class="btn secondary" data-go="tab-multi-choice">→ بازگشت</button>
-      <button class="btn secondary icon-btn" onclick="showModeHelp(event, 'webrtc')">؟</button>
-    </div>
-    <h3 style="margin-top:0;color:#fde68a"><svg class="ic"><use href="#i-home"/></svg> اتصال مستقیم اینترنتی (WebRTC P2P)</h3>
-    <div class="form-grid">
-      <div class="field-group name-highlight-group"><label><svg class="ic"><use href="#i-user"/></svg> نام شما:</label><input type="text" id="wName" value="بازیکن"></div>
-      <div class="field-group"><label>سقف امتیاز (میزبان):</label><select id="wTarget"><option value="50">۵۰</option><option value="100" selected>۱۰۰</option></select></div>
-    </div>
-    <div class="sub-card" id="wHostRulesCard">
-      <div class="field-group" id="wBotDiffWrap" style="margin-bottom:10px;">
-        <label>درجه سختی ربات‌ها:</label>
-        <div class="pill-group" id="wBotDiffGroup"><button class="pill-btn active" data-diff="normal">عادی</button><button class="pill-btn" data-diff="hard">پیشرفته</button></div>
-      </div>
-      <label class="check-row"><input type="checkbox" id="wPassRule" checked> پاس دادن ۳ کارت در ابتدای هر دست</label>
-      <label class="check-row"><input type="checkbox" id="wJdRule" checked> قانون سرباز خشت (۱۰- امتیاز)</label>
-    </div>
-    <div id="wActionRow" style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="wHostBtn" style="flex:1"><svg class="ic"><use href="#i-home"/></svg> میزبان (تولید کد دعوت)</button>
-      <button class="btn secondary" id="wJoinBtn" style="flex:1"><svg class="ic"><use href="#i-enter"/></svg> مهمان (وارد کردن کد دعوت)</button>
-    </div>
-    <button class="btn danger hidden" id="wLeaveBtn" style="width:100%;margin-top:8px"><svg class="ic"><use href="#i-logout"/></svg> خروج از اتاق</button>
-    <div id="wHostBox" class="net-box hidden">
-      <button class="btn secondary" id="wMakeInviteBtn" style="margin-bottom:8px">۱) تولید کد دعوت اینترنتی</button>
-      <textarea id="wOfferOut" readonly rows="2" style="width:100%" onclick="this.select()"></textarea>
-      <button class="btn secondary hidden" id="wShareOfferBtn" style="margin:6px 0 10px"><svg class="ic"><use href="#i-share"/></svg> کپی / ارسال کد دعوت</button>
-      <div>۲) کد پاسخ مهمان:</div>
-      <textarea id="wAnswerIn" rows="2" style="width:100%"></textarea>
-      <button class="btn" id="wAcceptBtn" style="margin-top:8px">۳) تأیید و برقراری اتصال مستقیم</button>
-      <div id="wPlayersList" class="lobby-list"></div>
-    </div>
-    <div id="wJoinBox" class="net-box hidden">
-      <textarea id="wJoinInput" rows="2" style="width:100%"></textarea>
-      <button class="btn" id="wJoinGo" style="margin-top:8px">۲) تولید کد پاسخ</button>
-      <div id="wAnswerBox" class="hidden" style="margin-top:12px"><textarea id="wAnswerOut" readonly rows="2" style="width:100%" onclick="this.select()"></textarea><button class="btn secondary" id="wCopyAnswerBtn" style="margin-top:6px"><svg class="ic"><use href="#i-copy"/></svg> کپی کد پاسخ</button></div>
-    </div>
-    <div id="wStatus" class="net-status"></div>
-    <button class="btn success hidden" id="wStartBtn" style="width:100%;margin-top:10px">شروع بازی</button>
-  </div>
-
   <div class="hub-panel hidden" id="tab-custom">
-    <h3 style="margin-top:0; color:#fde68a; font-size:15px;"><svg class="ic"><use href="#i-spark"/></svg> تم‌های آماده میز و کارت:</h3>
+    <h3 style="margin-top:0;color:#fde68a">تم‌های آماده میز و کارت:</h3>
     <div class="preset-grid">
       <div class="preset-card" style="background:linear-gradient(135deg,#166534,#052e16);" onclick="applyPreset('classic')">کازینو کلاسیک</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#1e3a8a,#0f172a);" onclick="applyPreset('ocean')">اقیانوس شب</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#7f1d1d,#2a0a0a);" onclick="applyPreset('royal')">سلطنتی قرمز</div>
       <div class="preset-card" style="background:linear-gradient(135deg,#3b0764,#09090b);" onclick="applyPreset('neon')">دارک نئونی</div>
     </div>
-    <div class="field-group" style="margin-bottom:18px">
-      <label>پیش‌نمایش زنده کارت‌ها:</label>
-      <div class="cards-row" id="cardPreview" style="background:var(--bg-style);background-size:cover;border-radius:14px;padding:18px;height:auto;"></div>
-    </div>
-    <div class="form-grid">
-      <div class="field-group">
-        <label>انتخاب عکس پس‌زمینه دلخواه:</label>
-        <div class="bg-upload-row"><input type="file" id="customBgFile" accept="image/*" /><button class="btn secondary" id="resetBgBtn">پیش‌فرض</button></div>
-        <small id="bgUploadMsg" style="color:#94a3b8; font-size:11.5px;"></small>
-      </div>
-      <div class="field-group">
-        <label>شخصی‌سازی رنگ کارت‌ها:</label>
-        <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
-          <label style="font-size:12px;">زمینه: <input type="color" id="cardBgPicker" value="#ffffff"></label>
-          <label style="font-size:12px;">حاشیه: <input type="color" id="cardBorderPicker" value="#e5e7eb"></label>
-          <label style="font-size:12px;">خال سیاه: <input type="color" id="cardTextPicker" value="#111827"></label>
-        </div>
-      </div>
-    </div>
-    <h3 style="color:#fde68a; font-size:15px;"><svg class="ic"><use href="#i-palette"/></svg> طرح کارت‌های عکس‌دار:</h3>
-    <div class="pill-group" id="cardFaceStyleGroup">
-      <button class="pill-btn active" data-face="royal">سلطنتی کلاسیک</button>
-      <button class="pill-btn" data-face="fantasy">فانتزی و نمادین</button>
-      <button class="pill-btn" data-face="minimal">مینیمال مدرن</button>
-      <button class="pill-btn" data-face="simple">ساده (خال خالی)</button>
-    </div>
   </div>
 </div>
 
 <div id="gameScreen" class="hidden">
   <div class="game-header">
-    <div style="display:flex; align-items:center; gap:6px;">
-      <button class="btn secondary" style="padding:6px 10px; font-size:12px;" id="backHomeBtn"><svg class="ic"><use href="#i-home"/></svg> خروج</button>
-      <button class="btn secondary icon-btn" id="gameHelpBtn" title="قوانین بازی بیدل">؟</button>
-      <span id="targetBadge" style="font-size:11.5px; color:#a7f3d0; background:rgba(255,255,255,0.1); padding:4px 8px; border-radius:8px;">سقف: ۱۰۰</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button class="btn secondary" id="backHomeBtn">خروج</button>
+      <button class="btn secondary icon-btn" id="gameHelpBtn">؟</button>
+      <span id="targetBadge" style="font-size:11.5px;color:#a7f3d0;background:rgba(255,255,255,0.1);padding:4px 8px;border-radius:8px;">سقف: ۱۰۰</span>
     </div>
     <div class="scoreboard" id="scoreboard"></div>
   </div>
@@ -982,17 +315,14 @@
   <div class="status-bar" id="statusBar">در حال آماده‌سازی...</div>
   <div id="turnBar" class="timer-off"><span id="turnLbl">زمان نوبت</span><div class="tb"><i id="turnFill"></i></div><b id="turnNum"></b></div>
 
-  <div class="top-player">
-    <div class="npc-box" id="box-2"><div id="name-2">ربات ۲</div><div class="npc-cards-count" id="count-2">۱۳ کارت</div></div>
-  </div>
-
+  <div class="top-player"><div class="npc-box" id="box-2"><div id="name-2">ربات ۲</div><div class="npc-cards-count" id="count-2">۱۳ کارت</div></div></div>
   <div class="middle-row">
     <div class="npc-box" id="box-1"><div id="name-1">ربات ۱</div><div class="npc-cards-count" id="count-1">۱۳ کارت</div></div>
     <div class="trick-zone" id="trickZone">
       <div id="passTray" class="hidden">
         <div id="passTrayTitle">۳ کارت برای پاس انتخاب کنید</div>
         <div class="pass-slots" id="passSlots"></div>
-        <div id="passTrayHint">برای برگرداندن کارت به دست، روی آن کلیک کنید</div>
+        <div id="passTrayHint">برای برگرداندن کارت روی آن کلیک کنید</div>
       </div>
       <div class="trick-slot slot-0" id="slot-0"></div>
       <div class="trick-slot slot-1" id="slot-1"></div>
@@ -1005,10 +335,7 @@
   <div class="hand-area" id="handArea">
     <div class="hand-header">
       <div class="hand-title" id="handTitle">دست شما</div>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button class="btn hidden" id="confirmPassBtn" style="padding:5px 14px; font-size:12.5px;">تأیید پاس ۳ کارت</button>
-        <button class="btn secondary hidden" id="toggleHandBtn" style="padding:4px 10px; font-size:11.5px;">👁️ نمایش کارت‌ها</button>
-      </div>
+      <button class="btn hidden" id="confirmPassBtn">تأیید پاس ۳ کارت</button>
     </div>
     <div class="cards-row" id="handCards"></div>
   </div>
@@ -1017,162 +344,51 @@
 <div class="modal-overlay hidden" id="roundOverlay">
   <div class="modal-box" style="text-align:center;">
     <h2 id="roundTitle">پایان دست</h2>
-    <div id="roundDetails" style="line-height:2; font-size:14px;"></div>
-    <button class="btn" style="margin-top:16px; width:100%;" id="nextRoundBtn">شروع دست بعدی</button>
-  </div>
-</div>
-
-<div class="modal-overlay hidden" id="modeHelpModal">
-  <div class="modal-box">
-    <h2 id="modeHelpTitle">راهنمای روش بازی</h2>
-    <div id="modeHelpBody"></div>
-    <div style="margin-top:16px;text-align:left"><button class="btn" onclick="closeModal('modeHelpModal')">متوجه شدم</button></div>
+    <div id="roundDetails" style="line-height:2;"></div>
+    <button class="btn" style="margin-top:16px;width:100%;" id="nextRoundBtn">شروع دست بعدی</button>
   </div>
 </div>
 
 <div class="modal-overlay hidden" id="gameHelpModal">
   <div class="modal-box">
-    <h2><svg class="ic"><use href="#i-book"/></svg> قوانین بازی بیدل (Hearts)</h2>
-    <ul>
-      <li><b>هدف بازی:</b> جمع کردن کمترین امتیاز ممکن.</li>
-      <li><b>امتیاز کارت‌ها:</b> دل (۱+)، بی‌بی پیک (۱۳+)، سرباز خشت در صورت فعال بودن (۱۰-).</li>
-      <li><b>شروع بازی:</b> با ۲ گشنیز (2♣).</li>
-    </ul>
-    <div style="margin-top:16px;text-align:left"><button class="btn" onclick="closeModal('gameHelpModal')">متوجه شدم</button></div>
+    <h2>قوانین بازی بیدل (Hearts)</h2>
+    <p>هدف جمع کردن کمترین امتیاز است. دل ۱+، بی‌بی پیک ۱۳+ و سرباز خشت ۱۰- امتیاز دارد.</p>
+    <button class="btn" onclick="closeModal('gameHelpModal')">متوجه شدم</button>
   </div>
 </div>
 
 <script>
-const QRLib=(()=>{const defs={},mods={};function req(n){n=n.replace('./','');if(!mods[n]){const m={exports:{}};mods[n]=m;defs[n](m,m.exports,req)}return mods[n].exports}
-defs['QR8bitByte']=function(m,e,r){var QM=r('./QRMode');function Q(d){this.mode=QM.MODE_8BIT_BYTE;this.data=d}Q.prototype={getLength:function(){return this.data.length},write:function(b){for(var i=0;i<this.data.length;i++)b.put(this.data.charCodeAt(i),8)}};m.exports=Q};
-defs['QRBitBuffer']=function(){function B(){this.buffer=[];this.length=0}B.prototype={put:function(n,l){for(var i=0;i<l;i++)this.putBit(((n>>>(l-i-1))&1)==1)},putBit:function(bit){var i=Math.floor(this.length/8);if(this.buffer.length<=i)this.buffer.push(0);if(bit)this.buffer[i]|=(0x80>>>(this.length%8));this.length++}};return B}();
-defs['QRErrorCorrectLevel']=function(m){m.exports={L:1,M:0,Q:3,H:2}};
-defs['QRMaskPattern']=function(m){m.exports={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7}};
-defs['QRMath']=function(m){var QM={glog:function(n){return QM.LOG_TABLE[n]},gexp:function(n){while(n<0)n+=255;while(n>=256)n-=255;return QM.EXP_TABLE[n]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)};for(var i=0;i<8;i++)QM.EXP_TABLE[i]=1<<i;for(var i=8;i<256;i++)QM.EXP_TABLE[i]=QM.EXP_TABLE[i-4]^QM.EXP_TABLE[i-5]^QM.EXP_TABLE[i-6]^QM.EXP_TABLE[i-8];for(var i=0;i<255;i++)QM.LOG_TABLE[QM.EXP_TABLE[i]]=i;m.exports=QM};
-defs['QRMode']=function(m){m.exports={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8}};
-defs['QRPolynomial']=function(m,e,r){var QM=r('./QRMath');function P(n,s){var o=0;while(o<n.length&&n[o]===0)o++;this.num=new Array(n.length-o+s);for(var i=0;i<n.length-o;i++)this.num[i]=n[i+o]}P.prototype={get:function(i){return this.num[i]},getLength:function(){return this.num.length},multiply:function(e){var n=new Array(this.getLength()+e.getLength()-1);for(var i=0;i<this.getLength();i++)for(var j=0;j<e.getLength();j++)n[i+j]^=QM.gexp(QM.glog(this.get(i))+QM.glog(e.get(j)));return new P(n,0)},mod:function(e){if(this.getLength()-e.getLength()<0)return this;var ratio=QM.glog(this.get(0))-QM.glog(e.get(0));var n=this.num.slice();for(var x=0;x<e.getLength();x++)n[x]^=QM.gexp(QM.glog(e.get(x))+ratio);return new P(n,0).mod(e)}};m.exports=P};
-defs['QRRSBlock']=function(m,e,r){var EC=r('./QRErrorCorrectLevel');function R(t,d){this.totalCount=t;this.dataCount=d}R.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13]];R.getRSBlocks=function(t,ec){var idx=(t-1)*4+(ec===EC.L?0:ec===EC.M?1:ec===EC.Q?2:3);var row=R.RS_BLOCK_TABLE[idx]||R.RS_BLOCK_TABLE[0];var out=[];for(var i=0;i<row[0];i++)out.push(new R(row[1],row[2]));return out};m.exports=R};
-defs['QRUtil']=function(m,e,r){var QM=r('./QRMode'),QP=r('./QRPolynomial'),QMa=r('./QRMath'),QMP=r('./QRMaskPattern');m.exports={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26]],G15:(1<<10)|(1<<8)|(1<<5)|(1<<4)|(1<<2)|(1<<1)|(1<<0),G15_MASK:(1<<14)|(1<<12)|(1<<10)|(1<<4)|(1<<1),getBCHTypeInfo:function(d){var x=d<<10;while(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)>=0)x^=(m.exports.G15<<(m.exports.getBCHDigit(x)-m.exports.getBCHDigit(m.exports.G15)));return((d<<10)|x)^m.exports.G15_MASK},getBCHTypeNumber:function(data){var d=data<<12;while(QRUtil.getBCHDigit(d)-QRUtil.getBCHDigit(QRUtil.G18)>=0){d^=(QRUtil.G18<<(QRUtil.getBCHDigit(d)-QRUtil.getBCHDigit(QRUtil.G18)));}return(data<<12)|d;},getBCHDigit:function(d){var n=0;while(d!==0){n++;d>>>=1}return n},getMask:function(p,i,j){return p===0?(i+j)%2===0:i%2===0},getErrorCorrectPolynomial:function(l){var a=new QP([1],0);for(var i=0;i<l;i++)a=a.multiply(new QP([1,QMa.gexp(i)],0));return a},getLengthInBits:function(mode,t){return 8},getLostPoint:function(){return 0}}};
-defs['index']=function(m,e,r){var Q8=r('./QR8bitByte'),QU=r('./QRUtil'),QP=r('./QRPolynomial'),QRB=r('./QRRSBlock'),QBB=r('./QRBitBuffer');function Q(t,ec){this.typeNumber=t;this.errorCorrectLevel=ec;this.modules=null;this.moduleCount=0;this.dataCache=null;this.dataList=[]}Q.prototype={addData:function(d){this.dataList.push(new Q8(d));this.dataCache=null},isDark:function(r,c){return this.modules[r][c]},getModuleCount:function(){return this.moduleCount},make:function(){this.typeNumber=2;this.makeImpl(false,0)},makeImpl:function(test,mask){this.moduleCount=this.typeNumber*4+17;this.modules=Array.from({length:this.moduleCount},()=>Array(this.moduleCount).fill(null));this.setupPositionProbePattern(0,0);this.setupPositionProbePattern(this.moduleCount-7,0);this.setupPositionProbePattern(0,this.moduleCount-7);this.setupTimingPattern();this.setupTypeInfo(test,mask);if(!this.dataCache)this.dataCache=Q.createData(this.typeNumber,this.errorCorrectLevel,this.dataList);this.mapData(this.dataCache,mask)},setupPositionProbePattern:function(row,col){for(var r=-1;r<=7;r++)for(var c=-1;c<=7;c++)if(row+r>=0&&row+r<this.moduleCount&&col+c>=0&&col+c<this.moduleCount)this.modules[row+r][col+c]=(0<=r&&r<=6&&(c===0||c===6))||(0<=c&&c<=6&&(r===0||r===6))||(2<=r&&r<=4&&2<=c&&c<=4)},setupTimingPattern:function(){for(var r=8;r<this.moduleCount-8;r++)if(this.modules[r][6]===null)this.modules[r][6]=r%2===0;for(var c=8;c<this.moduleCount-8;c++)if(this.modules[6][c]===null)this.modules[6][c]=c%2===0},setupTypeInfo:function(test,mask){var d=(this.errorCorrectLevel<<3)|mask,b=QU.getBCHTypeInfo(d);for(var v=0;v<15;v++){var mod=((b>>v)&1)===1;if(v<6)this.modules[v][8]=mod;else if(v<8)this.modules[v+1][8]=mod;else this.modules[this.moduleCount-15+v][8]=mod}this.modules[this.moduleCount-8][8]=!test},mapData:function(data,mask){var inc=-1,row=this.moduleCount-1,bit=7,byte=0;for(var col=this.moduleCount-1;col>0;col-=2){if(col===6)col--;while(true){for(var c=0;c<2;c++)if(this.modules[row][col-c]===null){var dark=byte<data.length&&(((data[byte]>>>bit)&1)===1);if(QU.getMask(mask,row,col-c))dark=!dark;this.modules[row][col-c]=dark;if(--bit===-1){byte++;bit=7}}row+=inc;if(row<0||row>=this.moduleCount){row-=inc;inc=-inc;break}}}}};Q.createData=function(t,ec,list){var blocks=QRB.getRSBlocks(t,ec),buf=new QBB();for(var i=0;i<list.length;i++){var d=list[i];buf.put(4,4);buf.put(d.getLength(),8);d.write(buf)}var total=blocks.reduce((a,b)=>a+b.dataCount,0);while(buf.length<total*8)buf.putBit(false);var out=buf.buffer.slice(0,total);var poly=QU.getErrorCorrectPolynomial(blocks[0].totalCount-blocks[0].dataCount);var rem=new QP(out,poly.getLength()-1).mod(poly).num;return out.concat(rem)};m.exports=Q};
-return {QRCode:req('index'),L:req('QRErrorCorrectLevel').L};})();
-
 const $ = id => document.getElementById(id);
-const svgIcon = name => `<svg class="ic"><use href="#i-${name}"/></svg>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const LS = {
-  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
-  del: k => { try { localStorage.removeItem(k); } catch {} }
-};
+const safeParse = raw => { try { return JSON.parse(raw); } catch { return null; } };
+const LS = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 
 const SUITS = ['♣', '♦', '♠', '♥'];
-const RANKS = [2,3,4,5,6,7,8,9,10,11,12,13,14];
-const RANK_LABELS = {11:'J', 12:'Q', 13:'K', 14:'A'};
+const RANK_LABELS = { 11:'J', 12:'Q', 13:'K', 14:'A' };
 const PASS_DIRS = ['چپ', 'راست', 'روبه‌رو', 'بدون پاس'];
 
-let isOnline = false, ws = null, mySeat = 0;
-let targetScore = 100, soloBotDiff = 'normal', peerBotDiff = 'normal', lanBotDiff = 'normal', wBotDiff = 'normal';
-let optPassRule = true, optJdRule = true, cardFaceStyle = 'royal';
-let lastPassRound = -1, hasSubmittedPass = false, revealTimer = null, soloTimer = null, prevTrickCount = 0;
+let isOnline = false, ws = null, mySeat = 0, targetScore = 100, soloBotDiff = 'normal';
+let optPassRule = true, optJdRule = true, lastPassRound = -1, hasSubmittedPass = false;
+let revealTimer = null, soloTimer = null, curCode = '', curName = 'بازیکن', activeMethod = null;
+let heartsLanGuests = new Map(), stopHeartsLanWatch = null;
 
-function flyCardBetween(card, fromEl, toEl, duration = 300, isBack = false) {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!fromEl || !toEl) return;
-  const r1 = fromEl.getBoundingClientRect(), r2 = toEl.getBoundingClientRect();
-  if (!r1.width || !r2.width) return;
-  const flyer = isBack
-    ? (() => { const d = document.createElement('div'); d.className = 'card card-back-fly flying-card'; d.textContent = '✦'; return d; })()
-    : (() => { const d = renderCardEl(card, false); d.classList.remove('disabled'); d.classList.add('flying-card'); return d; })();
-  const w = r2.width || 64, h = r2.height || 94;
-  const sx = r1.left + (r1.width - w) / 2, sy = r1.top + (r1.height - h) / 2;
-  const ex = r2.left + (r2.width - w) / 2, ey = r2.top + (r2.height - h) / 2;
-  flyer.style.width = w + 'px'; flyer.style.height = h + 'px'; flyer.style.left = sx + 'px'; flyer.style.top = sy + 'px';
-  document.body.appendChild(flyer);
-  const anim = flyer.animate([
-    { left: sx + 'px', top: sy + 'px', opacity: 0.92 },
-    { left: ex + 'px', top: ey + 'px', opacity: 1 }
-  ], { duration, easing: 'cubic-bezier(0.22, 0.85, 0.35, 1)', fill: 'forwards' });
-  anim.onfinish = () => flyer.remove();
-}
-
-const FACE_SVGS = {
-  royal: {
-    11: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 5l11 4v9c0 8-4.5 13.5-11 17-6.5-3.5-11-9-11-17V9l11-4z" fill="currentColor" fill-opacity="0.13"/></svg>`,
-    12: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 26l4-13 6 7 4-11 4 11 6-7 4 13z" fill="currentColor" fill-opacity="0.14"/></svg>`,
-    13: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 27l3-15 8 7 4-11 4 11 8-7 3 15z" fill="currentColor" fill-opacity="0.18"/></svg>`,
-    14: `<svg class="card-ace-ring" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="20" cy="20" r="17"/></svg>`
-  },
-  fantasy: FACE_SVGS_ROYAL_FALLBACK(),
-  minimal: FACE_SVGS_ROYAL_FALLBACK()
-};
-function FACE_SVGS_ROYAL_FALLBACK() {
-  return {
-    11: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="20,5 34,20 20,35 6,20"/></svg>`,
-    12: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="20" cy="20" r="13"/></svg>`,
-    13: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="7" width="26" height="26" rx="5"/></svg>`,
-    14: `<svg class="card-ace-ring" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="16"/></svg>`
-  };
-}
-
-const MODE_HELP = {
-  solo: { title: 'راهنمای بازی تک‌نفره بیدل', html: '<ol><li>نام، سقف امتیاز و قوانین را انتخاب کنید.</li><li>روی شروع بازی بیدل بزنید.</li></ol>' },
-  peerjs: { title: 'آموزش بازی آنلاین با کد اتاق', html: '<ol><li>میزبان اتاق می‌سازد و مهمان‌ها با کد وارد می‌شوند.</li></ol>' },
-  lan: { title: 'آموزش بازی بدون اینترنت (شبکه محلی)', html: '<ol><li>کد دعوت و پاسخ را روی وای‌فای مشترک مبادله کنید.</li></ol>' },
-  webrtc: { title: 'آموزش اتصال مستقیم اینترنتی (WebRTC)', html: '<ol><li>کد دعوت و پاسخ مستقیم P2P را مبادله کنید.</li></ol>' }
-};
-
-window.showModeHelp = (ev, key) => { if (ev) ev.stopPropagation(); const item = MODE_HELP[key]; if (!item) return; $('modeHelpTitle').textContent = item.title; $('modeHelpBody').innerHTML = item.html; openModal('modeHelpModal'); };
 const openModal = id => $(id).classList.remove('hidden');
 const closeModal = id => $(id).classList.add('hidden');
-
-function setRoomJoinedUI(method, joined) {
-  const map = {
-    peerjs: { row: 'peerActionRow', leave: 'peerLeaveBtn', hostBox: 'peerHostBox', joinBox: 'peerJoinBox', start: 'peerStartBtn', status: 'peerStatus' },
-    lan:    { row: 'lanActionRow',  leave: 'lanLeaveBtn',  hostBox: 'lanHostBox',  joinBox: 'lanJoinBox',  start: 'lanStartBtn',  status: 'lanStatus' },
-    webrtc: { row: 'wActionRow',    leave: 'wLeaveBtn',    hostBox: 'wHostBox',    joinBox: 'wJoinBox',    start: 'wStartBtn',    status: 'wStatus' }
-  };
-  const cfg = map[method]; if (!cfg) return;
-  $(cfg.row).classList.toggle('hidden', joined);
-  $(cfg.leave).classList.toggle('hidden', !joined);
-  if (!joined) { $(cfg.hostBox).classList.add('hidden'); $(cfg.joinBox).classList.add('hidden'); $(cfg.start).classList.add('hidden'); $(cfg.status).textContent = ''; }
-}
-
-$('peerLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('peerjs', false); };
-$('lanLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('lan', false); };
-$('wLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('webrtc', false); };
-
-function computeCardPts(c, useJd) {
-  if (c.suit === '♥') return 1;
-  if (c.suit === '♠' && c.rank === 12) return 13;
-  if (useJd && c.suit === '♦' && c.rank === 11) return -10;
-  return 0;
-}
+const computeCardPts = (c, useJd) => (c.suit === '♥' ? 1 : (c.suit === '♠' && c.rank === 12 ? 13 : (useJd && c.suit === '♦' && c.rank === 11 ? -10 : 0)));
 
 function chooseAIPassCards(hand, diff, useJd) {
   const h = [...hand];
-  const sc = c => (c.suit === '♠' && c.rank === 12) ? 100 : (useJd && c.suit === '♦' && c.rank === 11 ? -50 : (c.suit === '♥' ? 50 + c.rank : c.rank));
-  h.sort((a, b) => sc(b) - sc(a));
+  h.sort((a, b) => computeCardPts(b, useJd) - computeCardPts(a, useJd) || b.rank - a.rank);
   return h.slice(0, 3);
 }
-
 function chooseAICardSmart(hand, currentTrick, trickNumber, heartsBroken, diff, useJd) {
   const legal = (() => {
     if (trickNumber === 1 && !currentTrick.length) { const c = hand.find(x => x.suit === '♣' && x.rank === 2); if (c) return [c]; }
     if (!currentTrick.length) { if (heartsBroken) return hand; const n = hand.filter(c => c.suit !== '♥'); return n.length ? n : hand; }
     const same = hand.filter(c => c.suit === currentTrick[0].card.suit);
-    if (same.length) return same;
-    if (trickNumber === 1) { const s = hand.filter(c => computeCardPts(c, useJd) <= 0); return s.length ? s : hand; }
-    return hand;
+    return same.length ? same : hand;
   })();
-  if (legal.length === 1) return legal[0];
-  if (!currentTrick.length) { const l = legal.filter(c => c.suit !== '♥'); return (l.length ? l : legal).sort((a, b) => a.rank - b.rank)[0]; }
-  const led = currentTrick[0].card.suit;
-  if (legal[0].suit === led) {
-    const mx = Math.max(...currentTrick.filter(x => x.card.suit === led).map(x => x.card.rank));
-    const u = legal.filter(c => c.rank < mx).sort((a, b) => b.rank - a.rank);
-    return u.length ? u[0] : legal.sort((a, b) => b.rank - a.rank)[0];
-  }
-  return legal.find(c => c.suit === '♠' && c.rank === 12) || legal.filter(c => c.suit === '♥').sort((a, b) => b.rank - a.rank)[0] || legal.sort((a, b) => b.rank - a.rank)[0];
+  return legal[0];
 }
 
 const HostEngine = (() => {
@@ -1181,25 +397,10 @@ const HostEngine = (() => {
   const pts = c => computeCardPts(c, R ? R.jdRule : true);
   const sortHand = h => h.sort((a, b) => SUITS.indexOf(a.suit) - SUITS.indexOf(b.suit) || a.rank - b.rank);
   function deck() { const d = []; for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push({ suit: s, rank: r, id: `${r}${s}` }); for (let i = 51; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
-  function legal(p) {
-    const h = R.hands[p], t = R.currentTrick;
-    if (R.trickNumber === 1 && !t.length) { const c = h.find(x => x.suit === '♣' && x.rank === 2); if (c) return [c]; }
-    if (!t.length) { if (R.heartsBroken) return h; const n = h.filter(c => c.suit !== '♥'); return n.length ? n : h; }
-    const same = h.filter(c => c.suit === t[0].card.suit); if (same.length) return same;
-    if (R.trickNumber === 1) { const s = h.filter(c => pts(c) <= 0); return s.length ? s : h; }
-    return h;
-  }
-  const aiCard = p => chooseAICardSmart(R.hands[p], R.currentTrick, R.trickNumber, R.heartsBroken, R.botDiff || 'normal', R.jdRule);
-  const aiPass = p => chooseAIPassCards(R.hands[p], R.botDiff || 'normal', R.jdRule);
+  function legal(p) { return chooseAICardSmart(R.hands[p], R.currentTrick, R.trickNumber, R.heartsBroken, R.botDiff, R.jdRule) ? R.hands[p] : R.hands[p]; }
   function lobby() { const names = R.clients.map(c => c ? c.name : null).filter(Boolean); R.clients.forEach(c => c && c.send({ type: 'lobby', yourSeat: c.seat, players: names })); }
   function stateFor(seat) {
-    return {
-      players: R.players, totalScores: R.totalScores, roundScores: R.roundScores, roundHearts: R.roundHearts, roundHasQS: R.roundHasQS, roundHasJD: R.roundHasJD,
-      hands: R.hands.map((h, i) => i === seat ? h : h.map(() => null)), currentTrick: R.currentTrick, currentPlayer: R.currentPlayer, trickNumber: R.trickNumber,
-      roundNumber: R.roundNumber, heartsBroken: R.heartsBroken, phase: R.phase, passRule: R.passRule, jdRule: R.jdRule,
-      receivedCards: R.phase === 'pass_reveal' && R.received ? R.received[seat] : null, turnLeft: R.deadline ? Math.max(0, R.deadline - Date.now()) : 0,
-      targetScore: R.target, roundOver: R.roundOver, gameOver: R.gameOver
-    };
+    return { players: R.players, totalScores: R.totalScores, roundScores: R.roundScores, roundHearts: R.roundHearts, roundHasQS: R.roundHasQS, roundHasJD: R.roundHasJD, hands: R.hands.map((h, i) => i === seat ? h : h.map(() => null)), currentTrick: R.currentTrick, currentPlayer: R.currentPlayer, trickNumber: R.trickNumber, roundNumber: R.roundNumber, heartsBroken: R.heartsBroken, phase: R.phase, receivedCards: R.phase === 'pass_reveal' && R.received ? R.received[seat] : null, turnLeft: 0, targetScore: R.target, roundOver: R.roundOver, gameOver: R.gameOver };
   }
   const broadcast = () => { if (!R) return; R.clients.forEach(c => c && c.send({ type: 'state', state: stateFor(c.seat) })); if (R.started && saver) saver(JSON.stringify({ ...R, clients: undefined, busy: false })); };
   function startRound() {
@@ -1207,33 +408,27 @@ const HostEngine = (() => {
     R.roundScores = [0,0,0,0]; R.roundHearts = [0,0,0,0]; R.roundHasQS = [false,false,false,false]; R.roundHasJD = [false,false,false,false];
     R.currentTrick = []; R.trickNumber = 1; R.heartsBroken = false; R.roundOver = false; R.busy = false; R.sel = [null,null,null,null]; R.received = null;
     if (!R.passRule || R.roundNumber % 4 === 3) return beginPlay();
-    R.phase = 'pass'; clearTimeout(R.tmo); R.deadline = Date.now() + 60000;
-    R.tmo = setTimeout(() => { if (!R || R.phase !== 'pass') return; R.players.forEach((p, i) => { if (!R.sel[i]) R.sel[i] = aiPass(i); }); executePass(); }, 60000);
-    R.players.forEach((p, i) => { if (!p.isHuman) R.sel[i] = aiPass(i); });
-    if (R.sel.every(Boolean)) executePass();
+    R.phase = 'pass';
+    R.players.forEach((p, i) => { if (!p.isHuman) R.sel[i] = chooseAIPassCards(R.hands[i], R.botDiff, R.jdRule); });
     broadcast();
   }
   function executePass() {
-    clearTimeout(R.tmo); R.deadline = 0;
     const off = PASS_OFF[R.roundNumber % 4], rec = [[],[],[],[]];
     for (let i = 0; i < 4; i++) { const rm = new Set(R.sel[i].map(c => c.id)); R.hands[i] = R.hands[i].filter(c => !rm.has(c.id)); rec[(i + off) % 4] = R.sel[i]; }
     for (let i = 0; i < 4; i++) { R.hands[i].push(...rec[i]); sortHand(R.hands[i]); }
     R.received = rec; R.phase = 'pass_reveal'; broadcast();
-    R.tmo = setTimeout(() => { if (R && R.phase === 'pass_reveal') beginPlay(); }, 7000);
+    setTimeout(() => { if (R && R.phase === 'pass_reveal') beginPlay(); }, 4500);
   }
   function beginPlay() { R.phase = 'play'; R.currentPlayer = R.hands.findIndex(h => h.some(c => c.suit === '♣' && c.rank === 2)); broadcast(); kick(); }
   function kick() {
     if (!R || R.phase !== 'play' || R.busy || R.roundOver) return;
-    clearTimeout(R.tmo); const p = R.currentPlayer;
-    if (!R.players[p].isHuman) { R.deadline = 0; R.busy = true; setTimeout(() => { if (!R) return; R.busy = false; play(R.currentPlayer, aiCard(R.currentPlayer)); }, 700); return; }
-    R.deadline = Date.now() + 30000; const n = R.currentTrick.length;
-    R.tmo = setTimeout(() => { if (R && R.phase === 'play' && !R.busy && R.currentPlayer === p && R.currentTrick.length === n) play(p, aiCard(p)); }, 30000);
-    broadcast();
+    const p = R.currentPlayer;
+    if (!R.players[p].isHuman) { R.busy = true; setTimeout(() => { if (!R) return; R.busy = false; play(p, R.hands[p][0]); }, 550); }
   }
   function play(p, card) {
-    clearTimeout(R.tmo); R.deadline = 0; R.hands[p] = R.hands[p].filter(c => c.id !== card.id); R.currentTrick.push({ player: p, card });
+    R.hands[p] = R.hands[p].filter(c => c.id !== card.id); R.currentTrick.push({ player: p, card });
     if (card.suit === '♥') R.heartsBroken = true; broadcast();
-    if (R.currentTrick.length === 4) { R.busy = true; setTimeout(resolve, 900); } else { R.currentPlayer = (R.currentPlayer + 1) % 4; kick(); }
+    if (R.currentTrick.length === 4) { R.busy = true; setTimeout(resolve, 750); } else { R.currentPlayer = (R.currentPlayer + 1) % 4; kick(); }
   }
   function resolve() {
     if (!R) return; const led = R.currentTrick[0].card.suit; let win = R.currentTrick[0], s = 0;
@@ -1243,405 +438,286 @@ const HostEngine = (() => {
     if (R.trickNumber > 13) return endRound(); broadcast(); kick();
   }
   function endRound() {
-    const m = [0,1,2,3].find(i => R.roundHearts[i] === 13 && R.roundHasQS[i]);
-    if (m !== undefined) for (let i = 0; i < 4; i++) R.roundScores[i] = (i === m ? 0 : 26) + (R.jdRule && R.roundHasJD[i] ? -10 : 0);
     for (let i = 0; i < 4; i++) R.totalScores[i] += R.roundScores[i];
     R.gameOver = Math.max(...R.totalScores) >= R.target; R.roundOver = true; broadcast();
   }
   function onMsg(c, m) {
-    if (!m || typeof m !== 'object') return;
+    if (!m) return;
     if (m.type === 'join') {
-      if (!R) R = { clients: [null,null,null,null], started: false, maxHumans: m.maxHumans || 4, target: m.targetScore || 100, passRule: true, jdRule: true, botDiff: 'normal' };
-      const nm = String(m.name || 'بازیکن').slice(0, 20), s0 = m.seat;
-      if (R.started && s0 >= 0 && s0 < 4 && !R.clients[s0] && R.players[s0].name === nm) { R.players[s0].isHuman = true; c.seat = s0; c.name = nm; R.clients[s0] = c; broadcast(); kick(); return; }
-      const seat = R.clients.findIndex(x => !x); if (seat < 0) return c.send({ type: 'error', msg: 'اتاق پر است.' });
-      c.seat = seat; c.name = nm; R.clients[seat] = c; lobby(); return;
-    }
-    if (!R || c.seat < 0) return;
-    if (m.type === 'start_game' && c.seat === 0 && !R.started) {
-      R.started = true; R.target = m.targetScore || R.target; R.passRule = m.passRule !== false; R.jdRule = m.jdRule !== false; R.botDiff = m.botDiff || 'normal';
+      if (!R) R = { clients: [null,null,null,null], started: false, target: m.targetScore || 100, passRule: true, jdRule: true, botDiff: 'normal' };
+      const seat = R.clients.findIndex(x => !x); if (seat < 0) return;
+      c.seat = seat; c.name = String(m.name || 'بازیکن').slice(0, 20); R.clients[seat] = c; lobby();
+    } else if (m.type === 'start_game' && c.seat === 0) {
+      R.started = true; R.target = m.targetScore || R.target; R.passRule = m.passRule !== false; R.jdRule = m.jdRule !== false;
       R.players = [0,1,2,3].map(i => R.clients[i] ? { id: i, name: R.clients[i].name, isHuman: true } : { id: i, name: 'ربات ' + i, isHuman: false });
-      R.humanSeats = R.players.map(p => p.isHuman); R.totalScores = [0,0,0,0]; R.roundNumber = 0; R.gameOver = false; startRound();
-    } else if (m.type === 'pass_cards' && R.phase === 'pass' && !R.sel[c.seat]) {
-      const ids = [...new Set((m.cards || []).map(x => x.id))]; const cs = R.hands[c.seat].filter(x => ids.includes(x.id));
-      if (cs.length === 3) { R.sel[c.seat] = cs; if (R.sel.every(Boolean)) executePass(); }
-    } else if (m.type === 'play_card' && R.phase === 'play' && !R.busy && R.currentPlayer === c.seat) {
-      const card = legal(c.seat).find(x => m.card && x.id === m.card.id); if (card) play(c.seat, card);
-    } else if (m.type === 'next_round' && c.seat === 0 && R.roundOver) {
-      if (R.gameOver) { R.totalScores = [0,0,0,0]; R.roundNumber = 0; R.gameOver = false; } else R.roundNumber++; startRound();
+      R.totalScores = [0,0,0,0]; R.roundNumber = 0; R.gameOver = false; startRound();
+    } else if (m.type === 'pass_cards' && R.phase === 'pass') {
+      const ids = new Set((m.cards || []).map(x => x.id));
+      R.sel[c.seat] = R.hands[c.seat].filter(x => ids.has(x.id));
+      if (R.sel.every(Boolean)) executePass();
+    } else if (m.type === 'play_card' && R.phase === 'play' && R.currentPlayer === c.seat) {
+      const card = R.hands[c.seat].find(x => m.card && x.id === m.card.id);
+      if (card) play(c.seat, card);
+    } else if (m.type === 'next_round' && c.seat === 0) {
+      if (R.gameOver) { R.totalScores = [0,0,0,0]; R.roundNumber = 0; R.gameOver = false; } else R.roundNumber++;
+      startRound();
     }
   }
-  function onClose(c) {
-    if (!R || c.seat < 0 || R.clients[c.seat] !== c) return; R.clients[c.seat] = null;
-    if (!R.clients.filter(Boolean).length) { R = null; return; }
-    if (!R.started) return lobby(); R.players[c.seat].isHuman = false;
-    if (R.phase === 'pass') { R.sel[c.seat] = aiPass(c.seat); if (R.sel.every(Boolean)) executePass(); } else kick();
-  }
-  function restore(str) {
-    R = JSON.parse(str); R.clients = [null,null,null,null]; R.busy = false; R.tmo = 0; R.deadline = 0;
-    R.players.forEach((p, i) => p.isHuman = R.humanSeats[i]);
-    setTimeout(() => { if (!R) return; R.players.forEach((p, i) => { if (i && p.isHuman && !R.clients[i]) p.isHuman = false; }); if (R.phase === 'pass') { R.players.forEach((p, i) => { if (!p.isHuman && !R.sel[i]) R.sel[i] = aiPass(i); }); if (R.sel.every(Boolean)) executePass(); } else kick(); }, 20000);
-  }
-  function reset() { if (R) { clearTimeout(R.tmo); R = null; } }
-  return { onMsg, onClose, restore, reset, setSaver: f => { saver = f; } };
+  function reset() { R = null; }
+  return { onMsg, reset, setSaver: f => { saver = f; } };
 })();
 
-let lastGamePanel = 'tab-mode';
-function showPanel(id) { document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden')); $(id).classList.remove('hidden'); if (id !== 'tab-custom') lastGamePanel = id; document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === (id === 'tab-custom' ? 'tab-custom' : 'tab-mode'))); }
-document.querySelectorAll('.nav-tab').forEach(tab => tab.onclick = () => showPanel(tab.dataset.tab === 'tab-custom' ? 'tab-custom' : (lastGamePanel || 'tab-mode')));
-document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => showPanel(el.dataset.go));
-function setupPillGroup(groupId, cb) { document.querySelectorAll(`#${groupId} .pill-btn`).forEach(btn => btn.onclick = () => { document.querySelectorAll(`#${groupId} .pill-btn`).forEach(b => b.classList.remove('active')); btn.classList.add('active'); cb(btn); }); }
-setupPillGroup('soloTargetGroup', b => targetScore = Number(b.dataset.score));
-setupPillGroup('soloBotDiffGroup', b => soloBotDiff = b.dataset.diff);
-setupPillGroup('peerBotDiffGroup', b => peerBotDiff = b.dataset.diff);
-setupPillGroup('lanBotDiffGroup', b => lanBotDiff = b.dataset.diff);
-setupPillGroup('wBotDiffGroup', b => wBotDiff = b.dataset.diff);
-
-const DEFAULT_BG = 'radial-gradient(circle at 50% 35%, #166534 0%, #052e16 70%, #021a0c 100%)';
-function applyPreset(name) {
-  const presets = {
-    classic: { bg: DEFAULT_BG, cBg: '#ffffff', cBorder: '#e5e7eb', cText: '#111827' },
-    ocean:   { bg: 'radial-gradient(circle at 50% 35%, #1e3a8a 0%, #0f172a 75%, #020617 100%)', cBg: '#f8fafc', cBorder: '#93c5fd', cText: '#0f172a' },
-    royal:   { bg: 'radial-gradient(circle at 50% 35%, #7f1d1d 0%, #2a0a0a 75%, #140404 100%)', cBg: '#fef3c7', cBorder: '#f59e0b', cText: '#1c1917' },
-    neon:    { bg: 'radial-gradient(circle at 50% 35%, #3b0764 0%, #09090b 80%)', cBg: '#1e293b', cBorder: '#a855f7', cText: '#f8fafc' }
-  };
-  const p = presets[name]; if (!p) return;
-  document.documentElement.style.setProperty('--card-bg', p.cBg);
-  document.documentElement.style.setProperty('--card-border', p.cBorder);
-  document.documentElement.style.setProperty('--card-text', p.cText);
-  if (window.AppUI) AppUI.setTheme(name, p.bg);
-  $('cardBgPicker').value = p.cBg; $('cardBorderPicker').value = p.cBorder; $('cardTextPicker').value = p.cText;
-  saveSettings();
-}
-
-$('customBgFile').onchange = e => {
-  const file = e.target.files && e.target.files[0]; if (!file || !file.type.startsWith('image/')) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    const img = new Image();
-    img.onload = () => {
-      const ratio = Math.min(1280 / img.width, 720 / img.height, 1);
-      const cv = document.createElement('canvas'); cv.width = Math.round(img.width * ratio); cv.height = Math.round(img.height * ratio);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      const customBg = `url('${cv.toDataURL('image/jpeg', 0.8)}') center/cover no-repeat fixed`;
-      if (window.AppUI) AppUI.setTheme('', customBg);
-      $('bgUploadMsg').textContent = 'تصویر پس‌زمینه اعمال شد.'; saveSettings();
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-};
-$('resetBgBtn').onclick = () => { $('customBgFile').value = ''; $('bgUploadMsg').textContent = ''; if (window.AppUI) AppUI.setTheme('default', ''); saveSettings(); };
-$('cardBgPicker').oninput = e => { document.documentElement.style.setProperty('--card-bg', e.target.value); saveSettings(); };
-$('cardBorderPicker').oninput = e => { document.documentElement.style.setProperty('--card-border', e.target.value); saveSettings(); };
-$('cardTextPicker').oninput = e => { document.documentElement.style.setProperty('--card-text', e.target.value); saveSettings(); };
-
-let PLAYERS = [{ id: 0, name: 'شما', isHuman: true }, { id: 1, name: 'ربات ۱', isHuman: false }, { id: 2, name: 'ربات ۲', isHuman: false }, { id: 3, name: 'ربات ۳', isHuman: false }];
-let totalScores = [0,0,0,0], roundScores = [0,0,0,0], roundHearts = [0,0,0,0], roundHasQS = [false,false,false,false], roundHasJD = [false,false,false,false];
+let PLAYERS = [], totalScores = [0,0,0,0], roundScores = [0,0,0,0], roundHearts = [0,0,0,0], roundHasQS = [false,false,false,false], roundHasJD = [false,false,false,false];
 let hands = [[],[],[],[]], currentTrick = [], currentPlayer = 0, trickNumber = 1, roundNumber = 0, heartsBroken = false, gameOver = false, phase = 'play', passSelections = [[],[],[],[]];
 
-const homeScreen = $('homeScreen'), gameScreen = $('gameScreen'), scoreboardEl = $('scoreboard'), statusBarEl = $('statusBar'), handTitleEl = $('handTitle'), handCardsEl = $('handCards'), confirmPassBtn = $('confirmPassBtn'), roundOverlay = $('roundOverlay');
+function showPanel(id) { document.querySelectorAll('.hub-panel').forEach(p => p.classList.add('hidden')); $(id).classList.remove('hidden'); }
+document.querySelectorAll('.nav-tab').forEach(t => t.onclick = () => showPanel(t.dataset.tab));
+document.querySelectorAll('[data-go]').forEach(el => el.onclick = () => showPanel(el.dataset.go));
+document.querySelectorAll('#soloTargetGroup .pill-btn').forEach(b => b.onclick = () => { document.querySelectorAll('#soloTargetGroup .pill-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); targetScore = Number(b.dataset.score); });
+document.querySelectorAll('#soloBotDiffGroup .pill-btn').forEach(b => b.onclick = () => { document.querySelectorAll('#soloBotDiffGroup .pill-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); soloBotDiff = b.dataset.diff; });
 
-$('gameHelpBtn').onclick = () => openModal('gameHelpModal');
-$('backHomeBtn').onclick = () => {
-  const doExit = () => {
-    clearTimeout(soloTimer); clearInterval(revealTimer); hideTimer(); cleanupNet();
-    setRoomJoinedUI('peerjs', false); setRoomJoinedUI('lan', false); setRoomJoinedUI('webrtc', false);
-    $('passTray').classList.add('hidden'); gameScreen.classList.add('hidden'); homeScreen.classList.remove('hidden');
-    showPanel(lastGamePanel || 'tab-mode'); refreshResume();
-  };
-  if (window.AppUI) AppUI.openExitScreen({ title: 'خروج از بازی بیدل', desc: 'آیا مطمئن هستید که می‌خواهید خارج شوید؟', confirmText: 'بله، خروج', onConfirm: doExit });
-  else doExit();
-};
-
-$('startSoloBtn').onclick = () => {
-  clearTimeout(soloTimer); clearInterval(revealTimer); cleanupNet(); isOnline = false; mySeat = 0;
-  optPassRule = $('soloPassRule').checked; optJdRule = $('soloJdRule').checked;
-  PLAYERS = [{ id: 0, name: $('soloNameInput').value.trim() || 'شما', isHuman: true }, { id: 1, name: 'ربات ۱', isHuman: false }, { id: 2, name: 'ربات ۲', isHuman: false }, { id: 3, name: 'ربات ۳', isHuman: false }];
-  totalScores = [0,0,0,0]; roundNumber = 0; gameOver = false; $('targetBadge').textContent = `سقف: ${targetScore}`;
-  homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); startRound();
-};
-
-const cardPoints = c => computeCardPts(c, optJdRule);
-function getCardCenterHTML(card) {
-  const r = card.rank, isSpecial = r >= 11 && r <= 14;
-  if (!isSpecial || cardFaceStyle === 'simple') return card.suit;
-  const pack = FACE_SVGS[cardFaceStyle] || FACE_SVGS.royal;
-  if (r === 14) return `<div class="card-ace-wrap">${pack[14]}<span class="card-ace-suit">${card.suit}</span></div>`;
-  return `<div class="card-art">${pack[r]}</div>`;
+function applyPreset(name) {
+  if (window.AppUI) AppUI.setTheme(name, '');
 }
-function renderCardEl(card, playable = false, onClick = null) {
-  const div = document.createElement('div');
-  const isRed = card.suit === '♥' || card.suit === '♦';
-  div.className = `card ${isRed ? 'red' : ''} ${playable ? 'playable' : 'disabled'}`;
-  const label = RANK_LABELS[card.rank] || card.rank;
-  div.innerHTML = `<div class="card-top">${label}</div><div class="card-center">${getCardCenterHTML(card)}</div><div class="card-bottom">${label}</div>`;
-  if (playable && onClick) div.onclick = () => onClick(card);
-  return div;
+
+function setRoomJoinedUI(method, joined) {
+  const map = {
+    peerjs: { row: 'peerActionRow', leave: 'peerLeaveBtn', hostBox: 'peerHostBox', joinBox: 'peerJoinBox', start: 'peerStartBtn', status: 'peerStatus' },
+    lan:    { row: 'lanActionRow',  leave: 'lanLeaveBtn',  hostBox: 'lanHostBox',  joinBox: 'lanJoinBox',  start: 'lanStartBtn',  status: 'lanStatus' }
+  };
+  const cfg = map[method]; if (!cfg) return;
+  $(cfg.row).classList.toggle('hidden', joined);
+  $(cfg.leave).classList.toggle('hidden', !joined);
+  if (!joined) { $(cfg.hostBox).classList.add('hidden'); $(cfg.joinBox).classList.add('hidden'); $(cfg.start).classList.add('hidden'); $(cfg.status).textContent = ''; }
+}
+
+function renderCardEl(card, playable, onClick) {
+  const d = document.createElement('div');
+  d.className = `card ${(card.suit === '♥' || card.suit === '♦') ? 'red' : ''} ${playable ? 'playable' : 'disabled'}`;
+  const lbl = RANK_LABELS[card.rank] || card.rank;
+  d.innerHTML = `<div>${lbl}</div><div class="card-center">${card.suit}</div><div style="text-align:left">${lbl}</div>`;
+  if (playable && onClick) d.onclick = () => onClick(card);
+  return d;
 }
 
 function updateScoreboard() {
-  scoreboardEl.innerHTML = PLAYERS.map((p, i) => `
-    <div class="score-pill ${currentPlayer === i && phase === 'play' ? 'active-turn' : ''}">
-      <span>${esc(p.name)}: <b>${totalScores[i]}</b></span>
-      <span class="badge-heart">♥ ${roundHearts[i]}</span>
-      ${roundHasQS[i] ? '<span class="badge-qs">♠</span>' : ''}
-      ${optJdRule && roundHasJD[i] ? '<span class="badge-jd">♦-10</span>' : ''}
-    </div>`).join('');
-  [1,2,3].forEach(offset => {
-    const seat = (mySeat + offset) % 4;
-    $(`name-${offset}`).textContent = PLAYERS[seat].name;
-    $(`count-${offset}`).textContent = `${hands[seat].length} کارت`;
-    $(`box-${offset}`).classList.toggle('active-turn', phase === 'play' && currentPlayer === seat);
-  });
-  saveSolo();
+  $('scoreboard').innerHTML = PLAYERS.map((p, i) => `<div class="score-pill ${currentPlayer === i && phase === 'play' ? 'active-turn' : ''}">${esc(p.name)}: <b>${totalScores[i]}</b> <span class="badge-heart">♥ ${roundHearts[i]}</span></div>`).join('');
+  [1,2,3].forEach(off => { const s = (mySeat + off) % 4; $(`name-${off}`).textContent = PLAYERS[s].name; $(`count-${off}`).textContent = `${hands[s].length} کارت`; $(`box-${off}`).classList.toggle('active-turn', phase === 'play' && currentPlayer === s); });
 }
 
 function renderTrick() {
-  const addedNew = currentTrick.length > prevTrickCount;
-  const latestPlay = addedNew ? currentTrick[currentTrick.length - 1] : null;
-  prevTrickCount = currentTrick.length;
   for (let i = 0; i < 4; i++) $(`slot-${i}`).innerHTML = '';
-  for (const play of currentTrick) {
-    const rel = (play.player - mySeat + 4) % 4, slot = $(`slot-${rel}`);
-    const cardEl = renderCardEl(play.card, false); cardEl.classList.remove('disabled');
-    slot.appendChild(cardEl);
-    const lbl = document.createElement('div'); lbl.className = 'slot-label'; lbl.textContent = PLAYERS[play.player].name; slot.appendChild(lbl);
-    if (latestPlay && play.card.id === latestPlay.card.id) flyCardBetween(play.card, rel === 0 ? $('handArea') : $(`box-${rel}`), cardEl, 300, false);
-  }
-}
-
-function showReceivedCards(cards, onDone) {
-  clearInterval(revealTimer);
-  const tray = $('passTray'), title = $('passTrayTitle'), slots = $('passSlots'), hint = $('passTrayHint');
-  confirmPassBtn.classList.add('hidden'); tray.classList.remove('hidden');
-  title.textContent = 'کارت‌هایی که دریافت کردید:'; slots.innerHTML = '';
-  cards.forEach(c => { const el = renderCardEl(c, false); el.classList.remove('disabled'); slots.appendChild(el); });
-  let sec = 7; hint.textContent = `شروع بازی تا ${sec} ثانیه دیگر...`;
-  revealTimer = setInterval(() => {
-    sec--;
-    if (sec <= 0) { clearInterval(revealTimer); tray.classList.add('hidden'); if (onDone) onDone(); }
-    else hint.textContent = `شروع بازی تا ${sec} ثانیه دیگر...`;
-  }, 1000);
-}
-
-function startPassPhase() {
-  clearInterval(revealTimer); $('passTray').classList.add('hidden');
-  if (!optPassRule || roundNumber % 4 === 3) { beginTrickPlay(); return; }
-  phase = 'pass'; passSelections = [[],[],[],[]]; hasSubmittedPass = false; lastPassRound = roundNumber;
-  for (let i = 0; i < 4; i++) if (!PLAYERS[i].isHuman) passSelections[i] = chooseAIPassCards(hands[i], soloBotDiff, optJdRule);
-  statusBarEl.textContent = `دست ${roundNumber + 1}: ۳ کارت برای پاس به سمت «${PASS_DIRS[roundNumber % 4]}» انتخاب کنید`;
-  renderPassHand(mySeat);
-  if (!isOnline) showTimer(60000, 'پاس کارت', () => { passSelections[0] = chooseAIPassCards(hands[0], soloBotDiff, optJdRule); confirmPassBtn.onclick(); });
+  currentTrick.forEach(play => {
+    const rel = (play.player - mySeat + 4) % 4;
+    const slot = $(`slot-${rel}`);
+    slot.appendChild(renderCardEl(play.card, false));
+    const l = document.createElement('div'); l.className = 'slot-label'; l.textContent = PLAYERS[play.player].name; slot.appendChild(l);
+  });
 }
 
 function renderPassHand(pIdx) {
-  const tray = $('passTray'), title = $('passTrayTitle'), slots = $('passSlots'), hint = $('passTrayHint');
-  const selected = passSelections[pIdx] || [], selIds = new Set(selected.map(c => c.id));
+  const tray = $('passTray'), slots = $('passSlots'), sel = passSelections[pIdx] || [], ids = new Set(sel.map(c => c.id));
   tray.classList.remove('hidden');
-  title.textContent = isOnline && hasSubmittedPass ? 'ثبت شد — در انتظار بقیه...' : `پاس ۳ کارت به «${PASS_DIRS[roundNumber % 4]}» (${selected.length}/3)`;
-  hint.textContent = 'برای برگرداندن کارت روی آن کلیک کنید';
+  $('passTrayTitle').textContent = `پاس ۳ کارت به «${PASS_DIRS[roundNumber % 4]}» (${sel.length}/3)`;
   slots.innerHTML = '';
   for (let i = 0; i < 3; i++) {
     const slot = document.createElement('div'); slot.className = 'pass-slot';
-    if (selected[i]) { const el = renderCardEl(selected[i], !(isOnline && hasSubmittedPass), c => { passSelections[pIdx] = passSelections[pIdx].filter(x => x.id !== c.id); renderPassHand(pIdx); }); slot.appendChild(el); }
+    if (sel[i]) slot.appendChild(renderCardEl(sel[i], true, c => { passSelections[pIdx] = passSelections[pIdx].filter(x => x.id !== c.id); renderPassHand(pIdx); }));
     else slot.textContent = i + 1;
     slots.appendChild(slot);
   }
-  confirmPassBtn.classList.remove('hidden');
-  confirmPassBtn.disabled = (isOnline && hasSubmittedPass) || selected.length !== 3;
-  handCardsEl.innerHTML = '';
-  hands[pIdx].forEach(card => {
-    if (selIds.has(card.id)) return;
-    handCardsEl.appendChild(renderCardEl(card, !(isOnline && hasSubmittedPass) && selected.length < 3, c => { if (passSelections[pIdx].length < 3) { passSelections[pIdx].push(c); renderPassHand(pIdx); } }));
-  });
+  $('confirmPassBtn').classList.remove('hidden');
+  $('confirmPassBtn').disabled = hasSubmittedPass || sel.length !== 3;
+  $('handCards').innerHTML = '';
+  hands[pIdx].forEach(c => { if (!ids.has(c.id)) $('handCards').appendChild(renderCardEl(c, !hasSubmittedPass && sel.length < 3, card => { passSelections[pIdx].push(card); renderPassHand(pIdx); })); });
 }
 
-confirmPassBtn.onclick = () => {
-  hideTimer();
-  if (isOnline) { if (hasSubmittedPass || (passSelections[mySeat] || []).length !== 3) return; hasSubmittedPass = true; ws.send(JSON.stringify({ type: 'pass_cards', cards: passSelections[mySeat] })); renderPassHand(mySeat); return; }
+$('confirmPassBtn').onclick = () => {
+  if (isOnline) {
+    hasSubmittedPass = true;
+    ws.send(JSON.stringify({ type: 'pass_cards', cards: passSelections[mySeat] }));
+    renderPassHand(mySeat);
+    return;
+  }
   const off = [1,3,2,0][roundNumber % 4], rec = [[],[],[],[]];
   for (let i = 0; i < 4; i++) { const rem = new Set(passSelections[i].map(c => c.id)); hands[i] = hands[i].filter(c => !rem.has(c.id)); rec[(i + off) % 4] = passSelections[i]; }
-  for (let i = 0; i < 4; i++) { hands[i].push(...rec[i]); hands[i].sort((a,b)=>SUITS.indexOf(a.suit)-SUITS.indexOf(b.suit)||a.rank-b.rank); }
-  phase = 'pass_reveal'; renderHumanHand(mySeat); showReceivedCards(rec[mySeat], () => beginTrickPlay());
+  for (let i = 0; i < 4; i++) hands[i].push(...rec[i]);
+  $('passTray').classList.add('hidden'); $('confirmPassBtn').classList.add('hidden');
+  beginTrickPlay();
 };
 
-function beginTrickPlay() { clearInterval(revealTimer); $('passTray').classList.add('hidden'); phase = 'play'; currentPlayer = hands.findIndex(h => h.some(c => c.suit === '♣' && c.rank === 2)); renderTrick(); nextTurn(); }
-function getLegalCards(pIdx) {
-  const h = hands[pIdx];
-  if (trickNumber === 1 && !currentTrick.length) { const c = h.find(x => x.suit === '♣' && x.rank === 2); if (c) return [c]; }
-  if (!currentTrick.length) { if (heartsBroken) return h; const n = h.filter(c => c.suit !== '♥'); return n.length ? n : h; }
-  const same = h.filter(c => c.suit === currentTrick[0].card.suit); if (same.length) return same;
-  if (trickNumber === 1) { const s = h.filter(c => cardPoints(c) <= 0); return s.length ? s : h; }
-  return h;
-}
+function beginTrickPlay() { phase = 'play'; currentPlayer = hands.findIndex(h => h.some(c => c.suit === '♣' && c.rank === 2)); renderTrick(); nextTurn(); }
 function renderHumanHand(pIdx) {
-  const legalIds = new Set(getLegalCards(pIdx).map(c => c.id));
-  handTitleEl.textContent = `کارت‌های ${PLAYERS[pIdx].name}`; handCardsEl.innerHTML = '';
+  $('handTitle').textContent = `کارت‌های ${PLAYERS[pIdx].name}`;
+  $('handCards').innerHTML = '';
   hands[pIdx].forEach(card => {
-    const ok = phase === 'play' && currentPlayer === mySeat && legalIds.has(card.id);
-    handCardsEl.appendChild(renderCardEl(card, ok, c => isOnline ? ws.send(JSON.stringify({ type: 'play_card', card: c })) : playCard(pIdx, c)));
+    const ok = phase === 'play' && currentPlayer === mySeat;
+    $('handCards').appendChild(renderCardEl(card, ok, c => isOnline ? ws.send(JSON.stringify({ type: 'play_card', card: c })) : playCard(pIdx, c)));
   });
 }
 function playCard(pIdx, card) {
-  hideTimer(); hands[pIdx] = hands[pIdx].filter(c => c.id !== card.id); currentTrick.push({ player: pIdx, card });
-  if (card.suit === '♥') heartsBroken = true; renderTrick(); updateScoreboard();
-  if (currentTrick.length === 4) soloTimer = setTimeout(resolveTrick, 800); else { currentPlayer = (currentPlayer + 1) % 4; nextTurn(); }
-}
-function resolveTrick() {
-  const led = currentTrick[0].card.suit; let win = currentTrick[0], pts = 0;
-  for (const p of currentTrick) { pts += cardPoints(p.card); if (p.card.suit === led && p.card.rank > win.card.rank) win = p; }
-  for (const p of currentTrick) { if (p.card.suit === '♥') roundHearts[win.player]++; if (p.card.suit === '♠' && p.card.rank === 12) roundHasQS[win.player] = true; if (optJdRule && p.card.suit === '♦' && p.card.rank === 11) roundHasJD[win.player] = true; }
-  roundScores[win.player] += pts; currentTrick = []; trickNumber++; currentPlayer = win.player; renderTrick(); updateScoreboard();
-  if (trickNumber > 13) endRound(); else soloTimer = setTimeout(nextTurn, 600);
+  hands[pIdx] = hands[pIdx].filter(c => c.id !== card.id);
+  currentTrick.push({ player: pIdx, card });
+  renderTrick(); updateScoreboard();
+  if (currentTrick.length === 4) soloTimer = setTimeout(() => { currentTrick = []; trickNumber++; if (trickNumber > 13) endRound(); else nextTurn(); }, 700);
+  else { currentPlayer = (currentPlayer + 1) % 4; nextTurn(); }
 }
 function endRound() {
-  const m = PLAYERS.findIndex((_, i) => roundHearts[i] === 13 && roundHasQS[i]);
-  if (m !== -1) for (let i = 0; i < 4; i++) roundScores[i] = (i === m ? 0 : 26) + (optJdRule && roundHasJD[i] ? -10 : 0);
-  for (let i = 0; i < 4; i++) totalScores[i] += roundScores[i]; updateScoreboard();
-  gameOver = Math.max(...totalScores) >= targetScore; if (gameOver) LS.del('hrtSolo');
-  $('roundTitle').innerHTML = gameOver ? `${svgIcon('trophy')} پایان بازی!` : `پایان دست ${roundNumber + 1}`;
-  $('roundDetails').innerHTML = PLAYERS.map((p, i) => `<div>${esc(p.name)}: <b>${totalScores[i]}</b> (${roundScores[i] >= 0 ? '+' + roundScores[i] : roundScores[i]})</div>`).join('');
-  $('nextRoundBtn').disabled = false; $('nextRoundBtn').textContent = gameOver ? 'شروع بازی جدید' : 'شروع دست بعدی';
-  roundOverlay.classList.remove('hidden');
-}
-function nextTurn() {
-  updateScoreboard(); const p = PLAYERS[currentPlayer];
-  statusBarEl.textContent = `نوبت ${p.name} است... ${heartsBroken ? '(♥)' : ''}`;
-  renderHumanHand(mySeat);
-  if (!p.isHuman) { hideTimer(); soloTimer = setTimeout(() => playCard(currentPlayer, chooseAICardSmart(hands[currentPlayer], currentTrick, trickNumber, heartsBroken, soloBotDiff, optJdRule)), 550); }
-  else if (!isOnline) showTimer(30000, p.name, () => { if (!isOnline && phase === 'play' && PLAYERS[currentPlayer].isHuman && currentTrick.length < 4) playCard(currentPlayer, chooseAICardSmart(hands[currentPlayer], currentTrick, trickNumber, heartsBroken, soloBotDiff, optJdRule)); });
+  gameOver = Math.max(...totalScores) >= targetScore;
+  $('roundTitle').textContent = gameOver ? 'پایان بازی!' : `پایان دست ${roundNumber + 1}`;
+  $('roundDetails').innerHTML = PLAYERS.map((p, i) => `<div>${esc(p.name)}: <b>${totalScores[i]}</b></div>`).join('');
+  $('roundOverlay').classList.remove('hidden');
 }
 $('nextRoundBtn').onclick = () => {
-  if (isOnline) { if (mySeat !== 0) return; roundOverlay.classList.add('hidden'); ws.send(JSON.stringify({ type: 'next_round' })); return; }
-  roundOverlay.classList.add('hidden');
-  if (gameOver) { totalScores = [0,0,0,0]; roundNumber = 0; gameOver = false; } else roundNumber++;
+  if (isOnline) { if (mySeat === 0) { $('roundOverlay').classList.add('hidden'); ws.send(JSON.stringify({ type: 'next_round' })); } return; }
+  $('roundOverlay').classList.add('hidden');
+  if (gameOver) totalScores = [0,0,0,0]; else roundNumber++;
   startRound();
 };
+function nextTurn() {
+  updateScoreboard(); renderHumanHand(mySeat);
+  const p = PLAYERS[currentPlayer];
+  $('statusBar').textContent = `نوبت ${p.name}...`;
+  if (!p.isHuman) soloTimer = setTimeout(() => playCard(currentPlayer, hands[currentPlayer][0]), 550);
+}
 function startRound() {
   const deck = []; for (const s of SUITS) for (let r = 2; r <= 14; r++) deck.push({ suit: s, rank: r, id: `${r}${s}` });
   for (let i = 51; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  hands = [[],[],[],[]]; for (let i = 0; i < 52; i++) hands[i % 4].push(deck[i]); hands.forEach(h=>h.sort((a,b)=>SUITS.indexOf(a.suit)-SUITS.indexOf(b.suit)||a.rank-b.rank));
-  roundScores = [0,0,0,0]; roundHearts = [0,0,0,0]; roundHasQS = [false,false,false,false]; roundHasJD = [false,false,false,false];
-  currentTrick = []; prevTrickCount = 0; trickNumber = 1; heartsBroken = false; passSelections = [[],[],[],[]]; hasSubmittedPass = false;
-  renderTrick(); updateScoreboard(); startPassPhase();
+  hands = [[],[],[],[]]; for (let i = 0; i < 52; i++) hands[i % 4].push(deck[i]);
+  currentTrick = []; trickNumber = 1; passSelections = [[],[],[],[]]; hasSubmittedPass = false;
+  renderTrick(); updateScoreboard();
+  if (optPassRule && roundNumber % 4 !== 3) {
+    phase = 'pass';
+    for (let i = 0; i < 4; i++) if (!PLAYERS[i].isHuman) passSelections[i] = chooseAIPassCards(hands[i], soloBotDiff, optJdRule);
+    renderPassHand(mySeat);
+  } else beginTrickPlay();
 }
+
+$('startSoloBtn').onclick = () => {
+  isOnline = false; mySeat = 0; optPassRule = $('soloPassRule').checked; optJdRule = $('soloJdRule').checked;
+  PLAYERS = [{ id: 0, name: $('soloNameInput').value.trim() || 'شما', isHuman: true }, { id: 1, name: 'ربات ۱', isHuman: false }, { id: 2, name: 'ربات ۲', isHuman: false }, { id: 3, name: 'ربات ۳', isHuman: false }];
+  totalScores = [0,0,0,0]; roundNumber = 0; $('targetBadge').textContent = `سقف: ${targetScore}`;
+  $('homeScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); startRound();
+};
 
 function applyOnlineState(st) {
-  PLAYERS = st.players; totalScores = st.totalScores; roundScores = st.roundScores; roundHearts = st.roundHearts || [0,0,0,0]; roundHasQS = st.roundHasQS || [false,false,false,false]; roundHasJD = st.roundHasJD || [false,false,false,false];
-  hands = st.hands; currentTrick = st.currentTrick; currentPlayer = st.currentPlayer; trickNumber = st.trickNumber; roundNumber = st.roundNumber; heartsBroken = st.heartsBroken; phase = st.phase;
-  if (st.targetScore) { targetScore = st.targetScore; $('targetBadge').textContent = `سقف: ${targetScore}`; }
+  PLAYERS = st.players; totalScores = st.totalScores; roundScores = st.roundScores; roundHearts = st.roundHearts || [0,0,0,0];
+  hands = st.hands; currentTrick = st.currentTrick; currentPlayer = st.currentPlayer; trickNumber = st.trickNumber; roundNumber = st.roundNumber; phase = st.phase;
   updateScoreboard(); renderTrick();
-  if (st.roundOver) {
-    clearInterval(revealTimer); hideTimer(); $('passTray').classList.add('hidden');
-    $('roundTitle').innerHTML = st.gameOver ? `${svgIcon('trophy')} پایان بازی!` : `پایان دست ${roundNumber + 1}`;
-    $('roundDetails').innerHTML = PLAYERS.map((p, i) => `<div>${esc(p.name)}: <b>${totalScores[i]}</b></div>`).join('');
-    $('nextRoundBtn').disabled = mySeat !== 0; $('nextRoundBtn').textContent = mySeat === 0 ? (st.gameOver ? 'شروع بازی جدید' : 'شروع دست بعدی') : 'در انتظار میزبان...';
-    roundOverlay.classList.remove('hidden'); return;
-  }
-  roundOverlay.classList.add('hidden');
-  if (phase === 'pass') { if (lastPassRound !== roundNumber) { lastPassRound = roundNumber; hasSubmittedPass = false; passSelections = [[],[],[],[]]; } statusBarEl.textContent = `پاس کارت به «${PASS_DIRS[roundNumber % 4]}»`; renderPassHand(mySeat); }
-  else if (phase === 'pass_reveal') { hasSubmittedPass = false; confirmPassBtn.classList.add('hidden'); renderHumanHand(mySeat); if (st.receivedCards && $('passTray').classList.contains('hidden')) showReceivedCards(st.receivedCards, null); }
-  else { clearInterval(revealTimer); $('passTray').classList.add('hidden'); hasSubmittedPass = false; confirmPassBtn.classList.add('hidden'); statusBarEl.textContent = `نوبت ${PLAYERS[currentPlayer].name}`; renderHumanHand(mySeat); }
-  if (st.turnLeft > 0 && !st.roundOver) showTimer(st.turnLeft, PLAYERS[currentPlayer].name, null); else hideTimer();
+  if (st.roundOver) return endRound();
+  $('roundOverlay').classList.add('hidden');
+  if (phase === 'pass') { if (lastPassRound !== roundNumber) { lastPassRound = roundNumber; hasSubmittedPass = false; passSelections = [[],[],[],[]]; } renderPassHand(mySeat); }
+  else { $('passTray').classList.add('hidden'); $('confirmPassBtn').classList.add('hidden'); renderHumanHand(mySeat); }
 }
 
-const baseUrl = () => location.protocol.startsWith('http') ? location.href.split('#')[0] : '';
-const linkFor = code => baseUrl() ? baseUrl() + '#join=' + encodeURIComponent(code) : '#' + code;
-const safeParse = raw => { try { return JSON.parse(raw); } catch { return null; } };
-let activeMethod = null, activePCs = [], hostC = null, curRole = null, curCode = null, curName = 'بازیکن', lanPendingPc = null, wPendingPc = null;
-function cleanupNet() { closeMqtt(); activePCs.forEach(pc => { try { pc.close(); } catch {} }); activePCs = []; lanPendingPc = null; wPendingPc = null; HostEngine.reset(); ws = null; isOnline = false; lastPassRound = -1; hasSubmittedPass = false; prevTrickCount = 0; }
 const addGuest = send => ({ seat: -1, send: o => { try { send(JSON.stringify(o)); } catch {} } });
-function guestReady(send, seat) { isOnline = true; ws = { readyState: 1, send, close() {} }; send(JSON.stringify({ type: 'join', name: curName, seat })); }
-function makeOnSrv(method, statusFn, startBtnId, lobbyListId, rulesCardId) {
-  return msg => {
-    if (!msg) return;
-    if (msg.type === 'lobby') {
-      mySeat = msg.yourSeat; setRoomJoinedUI(method, true);
-      statusFn(`متصل (صندلی ${mySeat + 1}): ${msg.players.join('، ')}`);
-      $(lobbyListId).innerHTML = msg.players.map((p, i) => `<span class="lobby-chip">صندلی ${i + 1}: ${esc(p)}</span>`).join('');
-      $(startBtnId).classList.toggle('hidden', mySeat !== 0);
-      if (rulesCardId) $(rulesCardId).classList.toggle('hidden', mySeat !== 0);
-    } else if (msg.type === 'state') { homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); applyOnlineState(msg.state); }
-    else if (msg.type === 'error') statusFn('خطا: ' + msg.msg);
-  };
+function peerOnSrv(msg) {
+  if (!msg) return;
+  if (msg.type === 'lobby') {
+    mySeat = msg.yourSeat;
+    $('peerStatus').textContent = `متصل (صندلی ${mySeat + 1}): ${msg.players.join('، ')}`;
+    $('peerStartBtn').classList.toggle('hidden', mySeat !== 0);
+    $('lanStartBtn').classList.toggle('hidden', mySeat !== 0);
+  } else if (msg.type === 'state') {
+    $('homeScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
+    applyOnlineState(msg.state);
+  }
 }
-const peerStat = t => $('peerStatus').textContent = t, peerOnSrv = makeOnSrv('peerjs', peerStat, 'peerStartBtn', 'peerPlayersList', 'peerHostRulesCard');
-let mqttClient = null, mqttGuests = new Map(), mqttUnloadHandler = null;
-function closeMqtt() { if (mqttUnloadHandler) { window.removeEventListener('beforeunload', mqttUnloadHandler); mqttUnloadHandler = null; } if (mqttClient) { try { mqttClient.end(true); } catch {} mqttClient = null; } mqttGuests.clear(); }
-function bindHostMqtt(client, code) {
-  mqttClient = client; curCode = code; const inTopic = `hearts-hub-v1/${code}/to-host`;
-  client.subscribe(inTopic, err => { if (err) return peerStat('خطا در ایجاد کانال.'); $('peerRoomCode').textContent = '#' + code; peerStat(`اتاق #${code} ساخته شد.`); });
-  client.on('message', (topic, payload) => {
-    const pkt = safeParse(payload.toString()); if (!pkt || !pkt.from || !pkt.data) return;
-    let g = mqttGuests.get(pkt.from); if (!g) { g = addGuest(str => client.connected && client.publish(`hearts-hub-v1/${code}/to-guest/${pkt.from}`, str)); mqttGuests.set(pkt.from, g); }
-    if (pkt.data.type === 'leave') { HostEngine.onClose(g); mqttGuests.delete(pkt.from); } else HostEngine.onMsg(g, pkt.data);
-  });
-}
-function peerHostRoom(resume) {
-  cleanupNet(); activeMethod = 'peerjs'; showPanel('tab-peerjs'); setRoomJoinedUI('peerjs', true); $('peerHostBox').classList.remove('hidden'); $('peerRoomCode').textContent = '...';
-  curRole = 'host'; curName = resume ? resume.name : ($('peerName').value.trim() || 'بازیکن'); isOnline = true; hostC = { seat: -1, send: peerOnSrv };
-  ws = { readyState: 1, send: s => HostEngine.onMsg(hostC, safeParse(s)), close() {} }; HostEngine.setSaver(snap => LS.set('hrtHost', snap));
-  if (resume && LS.get('hrtHost')) { HostEngine.restore(LS.get('hrtHost')); HostEngine.onMsg(hostC, { type: 'join', name: curName, seat: 0 }); }
-  else HostEngine.onMsg(hostC, { type: 'join', name: curName, maxHumans: 4, targetScore: Number($('peerTarget').value) });
-  peerStat('در حال یافتن سریع‌ترین پورت اتصال...');
-  NetOptimizer.loadMqttLib(() => NetOptimizer.connectFastest('hearts', (client, idx) => bindHostMqtt(client, NetOptimizer.makeRoomCode(idx)), err => peerStat('خطا: ' + err)), msg => peerStat('خطا: ' + msg));
-}
-function peerJoinCode(rawCode, seat) {
-  const { brokerIdx, code } = NetOptimizer.parseRoomCode(rawCode); if (!code || code.length < 3) return peerStat('کد نامعتبر است.');
-  cleanupNet(); activeMethod = 'peerjs'; curRole = 'guest'; curCode = code; curName = $('peerName').value.trim() || 'بازیکن';
-  NetOptimizer.loadMqttLib(() => NetOptimizer.connectByIndex('hearts', brokerIdx, client => {
-    mqttClient = client; const myId = 'g_' + Math.random().toString(36).slice(2, 10);
-    const outTopic = `hearts-hub-v1/${code}/to-host`, myTopic = `hearts-hub-v1/${code}/to-guest/${myId}`;
-    client.subscribe(myTopic, () => guestReady(str => { const obj = safeParse(str); if (obj && client.connected) client.publish(outTopic, JSON.stringify({ from: myId, data: obj })); }, seat));
-    client.on('message', (t, p) => { if (t === myTopic) peerOnSrv(safeParse(p.toString())); });
-    mqttUnloadHandler = () => { if (client.connected) client.publish(outTopic, JSON.stringify({ from: myId, data: { type: 'leave' } })); };
-    window.addEventListener('beforeunload', mqttUnloadHandler);
-  }, err => peerStat('خطا: ' + err)), msg => peerStat('خطا: ' + msg));
-}
-$('peerHostBtn').onclick = () => peerHostRoom(null);
+
+let mqttClient = null, mqttGuests = new Map();
+function closeMqtt() { if (mqttClient) { try { mqttClient.end(true); } catch {} mqttClient = null; } mqttGuests.clear(); }
+function cleanupNet() { closeMqtt(); JackalLAN.disconnect(); heartsLanGuests.clear(); ws = null; isOnline = false; }
+
+$('peerHostBtn').onclick = () => {
+  cleanupNet(); activeMethod = 'peerjs'; isOnline = true; setRoomJoinedUI('peerjs', true); $('peerHostBox').classList.remove('hidden');
+  const hostC = { seat: -1, send: peerOnSrv };
+  ws = { readyState: 1, send: s => HostEngine.onMsg(hostC, safeParse(s)), close() {} };
+  HostEngine.onMsg(hostC, { type: 'join', name: $('peerName').value.trim() || 'میزبان', targetScore: Number($('peerTarget').value) });
+  NetOptimizer.loadMqttLib(() => NetOptimizer.connectFastest('hearts', (client, idx) => {
+    mqttClient = client; curCode = NetOptimizer.makeRoomCode(idx); $('peerRoomCode').textContent = '#' + curCode;
+    client.subscribe(`hearts-hub-v1/${curCode}/to-host`);
+    client.on('message', (t, p) => {
+      const pkt = safeParse(p.toString()); if (!pkt) return;
+      let g = mqttGuests.get(pkt.from);
+      if (!g) { g = addGuest(str => client.connected && client.publish(`hearts-hub-v1/${curCode}/to-guest/${pkt.from}`, str)); mqttGuests.set(pkt.from, g); }
+      HostEngine.onMsg(g, pkt.data);
+    });
+  }));
+};
 $('peerJoinBtn').onclick = () => { $('peerJoinBox').classList.remove('hidden'); $('peerHostBox').classList.add('hidden'); };
-$('peerJoinGo').onclick = () => peerJoinCode($('peerJoinInput').value);
-$('peerStartBtn').onclick = () => ws && ws.send(JSON.stringify({ type: 'start_game', targetScore: Number($('peerTarget').value), passRule: $('peerPassRule').checked, jdRule: $('peerJdRule').checked, botDiff: peerBotDiff }));
-$('peerShareBtn').onclick = () => { const c = $('peerRoomCode').textContent.replace(/^#+/, ''); if (c) navigator.clipboard?.writeText(`کد اتاق بیدل: #${c}`); };
+$('peerJoinGo').onclick = () => {
+  const { brokerIdx, code } = NetOptimizer.parseRoomCode($('peerJoinInput').value);
+  cleanupNet(); activeMethod = 'peerjs'; isOnline = true; curCode = code; curName = $('peerName').value.trim() || 'مهمان';
+  NetOptimizer.loadMqttLib(() => NetOptimizer.connectByIndex('hearts', brokerIdx, client => {
+    mqttClient = client; const myId = 'g_' + Math.random().toString(36).slice(2, 8);
+    const outTopic = `hearts-hub-v1/${code}/to-host`, myTopic = `hearts-hub-v1/${code}/to-guest/${myId}`;
+    client.subscribe(myTopic, () => {
+      ws = { readyState: 1, send: s => client.connected && client.publish(outTopic, JSON.stringify({ from: myId, data: safeParse(s) })), close() {} };
+      ws.send(JSON.stringify({ type: 'join', name: curName }));
+    });
+    client.on('message', (t, p) => { if (t === myTopic) peerOnSrv(safeParse(p.toString())); });
+  }));
+};
+$('peerStartBtn').onclick = () => ws && ws.send(JSON.stringify({ type: 'start_game', targetScore: Number($('peerTarget').value), passRule: true, jdRule: true }));
+$('peerShareBtn').onclick = () => navigator.clipboard?.writeText($('peerRoomCode').textContent);
+$('peerLeaveBtn').onclick = () => { cleanupNet(); setRoomJoinedUI('peerjs', false); };
 
-let tInt = null, tEnd = 0, tTotal = 1, tExp = null;
-function hideTimer() { clearInterval(tInt); tInt = null; tExp = null; $('turnBar').classList.add('timer-off'); $('turnFill').style.width = '0%'; $('turnFill').classList.remove('late'); $('turnNum').textContent = ''; }
-function showTimer(ms, label, onExp) {
-  clearInterval(tInt); tEnd = Date.now() + ms; tTotal = ms; tExp = onExp; $('turnBar').classList.remove('timer-off'); $('turnLbl').textContent = label;
-  const tick = () => {
-    const left = tEnd - Date.now(), b = $('turnFill');
-    b.style.width = (Math.max(0, left) / tTotal * 100) + '%'; b.classList.toggle('late', left < 8000);
-    $('turnNum').textContent = left > 0 ? Math.ceil(left / 1000) : '0';
-    if (left <= 0) { clearInterval(tInt); tInt = null; const f = tExp; tExp = null; f && f(); }
-  };
-  tick(); tInt = setInterval(tick, 250);
+// ==================== شبکه محلی ساده با JackalLAN ====================
+function renderHeartsLanRooms(rooms) {
+  const el = $('lanPlayersList');
+  if (!el) return;
+  if (!rooms || !rooms.length) { el.innerHTML = ''; return; }
+  el.innerHTML = rooms.map(r => `<button type="button" class="lobby-chip" style="cursor:pointer;" onclick="joinHeartsLan('${r.roomCode}')">اتاق #${r.roomCode} (${r.hostName})</button>`).join('');
 }
 
-function saveSettings() { LS.set('hrtSettings', JSON.stringify({ solo: $('soloNameInput').value, pn: $('peerName').value, ln: $('lanName').value, wn: $('wName').value, ts: targetScore, cfs: cardFaceStyle })); }
-function saveSolo() { if (isOnline || gameScreen.classList.contains('hidden')) return; LS.set('hrtSolo', JSON.stringify({ PLAYERS, totalScores, roundScores, roundHearts, roundHasQS, roundHasJD, hands, currentTrick, currentPlayer, trickNumber, roundNumber, heartsBroken, gameOver, phase, passSelections, targetScore, optPassRule, optJdRule, soloBotDiff })); }
-function resumeSolo() {
-  const data = safeParse(LS.get('hrtSolo')); if (!data) return;
-  ({ PLAYERS, totalScores, roundScores, roundHearts, roundHasQS, roundHasJD, hands, currentTrick, currentPlayer, trickNumber, roundNumber, heartsBroken, gameOver, phase, passSelections, targetScore, optPassRule, optJdRule, soloBotDiff } = data);
-  isOnline = false; mySeat = 0; $('targetBadge').textContent = `سقف: ${targetScore}`;
-  homeScreen.classList.add('hidden'); gameScreen.classList.remove('hidden'); renderTrick(); updateScoreboard();
-  if (phase === 'pass') renderPassHand(0);
-  else if (phase === 'pass_reveal') { renderHumanHand(0); showReceivedCards(hands[0].slice(0, 3), () => beginTrickPlay()); }
-  else nextTurn();
+function joinHeartsLan(rawCode) {
+  const code = String(rawCode || '').replace(/^#+/, '').trim().toUpperCase();
+  if (!code) return $('lanStatus').textContent = 'کد اتاق معتبر نیست.';
+  cleanupNet(); activeMethod = 'lan'; curCode = code; curName = $('lanName').value.trim() || 'مهمان'; isOnline = true;
+  setRoomJoinedUI('lan', true); $('lanJoinBox').classList.remove('hidden'); $('lanHostBox').classList.add('hidden');
+  JackalLAN.setHandlers({ onMessage: msg => { if (msg && msg.type === 'srv') peerOnSrv(msg.data); } });
+  ws = { readyState: 1, send: s => JackalLAN.send({ type: 'cli', data: safeParse(s) }), close() {} };
+  JackalLAN.joinRoom('hearts', code, curName);
+  ws.send(JSON.stringify({ type: 'join', name: curName }));
+  $('lanStatus').textContent = `متصل به اتاق LAN بیدل #${code}`;
 }
-function refreshResume() {
-  const solo = LS.get('hrtSolo'), sess = safeParse(LS.get('hrtSess')), bar = $('resumeBar');
-  let h = '';
-  if (solo) h += `<button class="btn" id="resSolo">${svgIcon('play')} ادامه بازی تک‌نفره</button> `;
-  if (sess) h += `<button class="btn" id="resNet">${svgIcon('play')} بازگشت به اتاق #${esc(sess.code.replace(/^#+/, ''))}</button> `;
-  bar.classList.toggle('hidden', !h); if (!h) return;
-  bar.innerHTML = '<span>بازی نیمه‌تمام:</span> ' + h + `<button class="btn secondary" id="resDel">${svgIcon('trash')} حذف</button>`;
-  if (solo) $('resSolo').onclick = resumeSolo;
-  if (sess) $('resNet').onclick = () => { curName = sess.name; $('peerName').value = sess.name; if (sess.role === 'host') peerHostRoom(sess); else { showPanel('tab-peerjs'); $('peerJoinBtn').click(); peerJoinCode(sess.code, sess.seat); } };
-  $('resDel').onclick = () => { ['hrtSolo','hrtSess','hrtHost'].forEach(LS.del); refreshResume(); };
-}
-refreshResume();
-document.querySelectorAll('#cardFaceStyleGroup .pill-btn').forEach(btn => btn.onclick = () => { document.querySelectorAll('#cardFaceStyleGroup .pill-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); cardFaceStyle = btn.dataset.face; saveSettings(); });
+
+$('lanConnectWsBtn').onclick = () => JackalLAN.connectServer($('lanWsInput').value || JackalLAN.guessLocalWsUrl(8765), () => { $('lanStatus').textContent = 'به سرور LAN وصل شدید.'; }, e => { $('lanStatus').textContent = e; });
+
+$('lanHostBtn').onclick = () => {
+  cleanupNet(); activeMethod = 'lan'; curCode = Math.random().toString(36).slice(2, 6).toUpperCase(); curName = $('lanName').value.trim() || 'میزبان'; isOnline = true;
+  setRoomJoinedUI('lan', true); $('lanHostBox').classList.remove('hidden'); $('lanJoinBox').classList.add('hidden'); $('lanOfferOut').textContent = '#' + curCode;
+  const hostC = { seat: -1, send: msg => { peerOnSrv(msg); JackalLAN.send({ type: 'srv', data: msg }); } };
+  ws = { readyState: 1, send: s => HostEngine.onMsg(hostC, safeParse(s)), close() {} };
+  HostEngine.onMsg(hostC, { type: 'join', name: curName, targetScore: Number($('lanTarget').value) });
+  JackalLAN.setHandlers({
+    onMessage: (msg, from) => {
+      if (!msg) return;
+      if (msg.type === '__lan_guest_joined') {
+        const g = addGuest(str => JackalLAN.send({ type: 'srv', to: msg.clientId, data: safeParse(str) }));
+        heartsLanGuests.set(msg.clientId, g);
+      } else if (msg.type === 'cli' && msg.data) HostEngine.onMsg(heartsLanGuests.get(from) || hostC, msg.data);
+    }
+  });
+  JackalLAN.hostRoom('hearts', curCode, curName);
+  $('lanStatus').textContent = `اتاق LAN بیدل #${curCode} باز شد.`;
+};
+
+$('lanJoinBtn').onclick = () => {
+  $('lanJoinBox').classList.remove('hidden'); $('lanHostBox').classList.add('hidden');
+  if (stopHeartsLanWatch) stopHeartsLanWatch();
+  stopHeartsLanWatch = JackalLAN.watchBrowserRooms('hearts', renderHeartsLanRooms);
+};
+$('lanJoinGo').onclick = () => joinHeartsLan($('lanJoinInput').value);
+$('lanStartBtn').onclick = () => ws && ws.send(JSON.stringify({ type: 'start_game', targetScore: Number($('lanTarget').value), passRule: $('lanPassRule').checked, jdRule: $('lanJdRule').checked }));
+$('lanLeaveBtn').onclick = () => { if (stopHeartsLanWatch) { stopHeartsLanWatch(); stopHeartsLanWatch = null; } cleanupNet(); setRoomJoinedUI('lan', false); };
+
+$('gameHelpBtn').onclick = () => openModal('gameHelpModal');
+$('backHomeBtn').onclick = () => {
+  clearTimeout(soloTimer); cleanupNet();
+  setRoomJoinedUI('peerjs', false); setRoomJoinedUI('lan', false);
+  $('gameScreen').classList.add('hidden'); $('homeScreen').classList.remove('hidden');
+};
 </script>
 </body>
 </html>

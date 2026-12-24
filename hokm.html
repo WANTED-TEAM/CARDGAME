@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بازی حکم (Hokm) | Jackal</title>
   <script src="net-optimizer.js"></script>
+  <script src="lan-client.js"></script>
   <script src="app-ui.js"></script>
   <script src="lang.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
 
     :root {
-      /* تم پیش‌فرض: سبز کلاسیک */
       --bg-style: radial-gradient(circle at 50% 35%, #166534 0%, #064e3b 48%, #022c22 100%);
       --table-felt: radial-gradient(ellipse at center, #15803d 0%, #14532d 62%, #052e16 100%);
       --table-rim: #451a03;
@@ -56,14 +56,7 @@
 
     body[data-theme="wood"] {
       --bg-style: radial-gradient(circle at 50% 30%, #5c3419 0%, #3b1f0e 55%, #1c0e06 100%);
-      --table-felt: repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.025) 0px,
-          rgba(255, 255, 255, 0.025) 2px,
-          transparent 2px,
-          transparent 10px
-        ),
-        radial-gradient(ellipse at center, #783f1c 0%, #4a250e 65%, #291306 100%);
+      --table-felt: radial-gradient(ellipse at center, #783f1c 0%, #4a250e 65%, #291306 100%);
       --table-rim: #271105;
       --table-rim-border: rgba(245, 158, 11, 0.55);
       --table-inner-line: rgba(251, 191, 36, 0.24);
@@ -93,31 +86,9 @@
       align-items: center;
       user-select: none;
       overflow-x: hidden;
-      transition: background 0.4s ease;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
-      background-size: 22px 22px;
-      z-index: 0;
-    }
-
-    body > * { position: relative; z-index: 1; }
 
     .hidden { display: none !important; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes turnPulse {
-      0%, 100% { box-shadow: 0 0 14px var(--accent-glow), inset 0 0 10px rgba(255,255,255,0.06); }
-      50% { box-shadow: 0 0 26px var(--accent-glow), inset 0 0 14px rgba(255,255,255,0.12); }
-    }
 
     .btn {
       background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 100%);
@@ -128,61 +99,25 @@
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     }
-    .btn:hover:not(:disabled) {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
-    }
-    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn.secondary { background: rgba(15, 23, 42, 0.78); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.16); }
+    .btn.success { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16; }
+    .btn.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn.secondary {
-      background: rgba(15, 23, 42, 0.78);
-      color: #f1f5f9;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
-    }
-    .btn.secondary:hover:not(:disabled) {
-      background: rgba(30, 41, 59, 0.9);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-    .btn.success {
-      background: linear-gradient(135deg, #4ade80, #16a34a);
-      color: #052e16;
-    }
-    .btn.danger {
-      background: linear-gradient(135deg, #ef4444, #b91c1c);
-      color: #fff;
-    }
 
-    /* ================= صفحه شروع ================= */
-    #setupScreen {
-      width: 100%;
-      max-width: 620px;
-      padding: 26px 16px;
-      animation: fadeUp 0.35s ease;
-    }
+    #setupScreen { width: 100%; max-width: 640px; padding: 26px 16px; }
     .panel {
       background: var(--panel-bg);
       backdrop-filter: blur(20px);
       border: 1px solid var(--panel-border);
       border-radius: 26px;
       padding: 26px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
-    .panel h1 {
-      margin: 0 0 6px;
-      font-size: 26px;
-      color: #fef08a;
-      text-align: center;
-      text-shadow: 0 2px 14px rgba(250, 204, 21, 0.35);
-    }
+    .panel h1 { margin: 0 0 6px; font-size: 26px; color: #fef08a; text-align: center; }
     .panel p.sub { margin: 0 0 20px; text-align: center; color: #94a3b8; font-size: 13px; }
 
     .mode-tabs {
@@ -192,7 +127,6 @@
       padding: 5px;
       border-radius: 15px;
       margin-bottom: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.09);
       flex-wrap: wrap;
     }
     .mode-tab {
@@ -206,50 +140,17 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      position: relative;
     }
-    .mode-tab.active {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #0f172a;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
-    }
-    .mode-tab.coming-soon {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .soon-mini {
-      display: inline-block;
-      background: #dc2626;
-      color: #fff;
-      font-size: 9.5px;
-      padding: 1px 6px;
-      border-radius: 99px;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
+    .mode-tab.active { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #0f172a; }
 
     .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
     .field label { font-size: 13px; color: #a7f3d0; font-weight: 700; }
-
     .name-highlight-group {
       background: rgba(245, 158, 11, 0.11);
       border: 1.5px solid rgba(251, 191, 36, 0.58);
       border-radius: 16px;
       padding: 12px 14px;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
     }
-    .name-highlight-group label {
-      color: #fde047 !important;
-      font-size: 13.5px !important;
-    }
-    .name-highlight-group input {
-      border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
-      background: rgba(2, 6, 23, 0.72) !important;
-      font-weight: 700;
-      font-size: 14.5px;
-    }
-
     .field input {
       padding: 11px 14px;
       border-radius: 13px;
@@ -258,10 +159,8 @@
       color: #fff;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
       width: 100%;
     }
-    .field input:focus { border-color: var(--accent-2); }
 
     .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
@@ -274,22 +173,10 @@
       color: #e2e8f0;
       font-size: 13px;
       cursor: pointer;
-      transition: all 0.18s ease;
     }
-    .pill-btn:hover { background: rgba(255, 255, 255, 0.1); }
-    .pill-btn.active {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: var(--accent-2);
-      color: #fef08a;
-      font-weight: 800;
-    }
+    .pill-btn.active { background: rgba(245, 158, 11, 0.22); border-color: var(--accent-2); color: #fef08a; font-weight: 800; }
 
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
-      gap: 8px;
-      width: 100%;
-    }
+    .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 8px; }
     .theme-option {
       display: flex;
       flex-direction: column;
@@ -301,25 +188,10 @@
       background: rgba(2, 6, 23, 0.42);
       color: #cbd5e1;
       font-size: 11px;
-      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
-      min-width: 0;
     }
-    .theme-option:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.35); }
-    .theme-option.active {
-      border-color: #fde047;
-      background: rgba(250, 204, 21, 0.14);
-      color: #fef08a;
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
-    }
-    .theme-swatch {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.45), 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
+    .theme-option.active { border-color: #fde047; color: #fef08a; }
+    .theme-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); }
     .swatch-emerald { background: radial-gradient(circle at 35% 35%, #22c55e, #14532d); }
     .swatch-royal { background: radial-gradient(circle at 35% 35%, #3b82f6, #172554); }
     .swatch-crimson { background: radial-gradient(circle at 35% 35%, #e11d48, #4c0519); }
@@ -335,6 +207,7 @@
       font-size: 13px;
       line-height: 1.9;
     }
+    .input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .lobby-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .lobby-chip {
       background: rgba(34, 197, 94, 0.16);
@@ -347,411 +220,89 @@
     }
     .net-status { margin-top: 12px; font-size: 13px; color: #fde68a; line-height: 1.8; }
 
-    /* ================= میز بازی (ثابت بدون لرزش در موبایل) ================= */
-    #gameScreen {
-      width: 100%;
-      max-width: 1080px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 12px 14px 18px;
-      gap: 10px;
-      animation: fadeUp 0.25s ease;
-    }
-
+    #gameScreen { width: 100%; max-width: 1080px; flex: 1; display: flex; flex-direction: column; padding: 12px 14px 18px; gap: 10px; }
     .game-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: var(--panel-bg);
-      backdrop-filter: blur(16px);
       padding: 10px 16px;
       border-radius: 18px;
-      border: 1px solid var(--panel-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
       flex-wrap: wrap;
       gap: 10px;
     }
-
-    .score-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
-    .score-pill {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 13px;
-      border-radius: 99px;
-      font-size: 12.5px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .score-pill.team-us { border-color: rgba(74, 222, 128, 0.5); color: #bbf7d0; background: rgba(34, 197, 94, 0.1); }
-    .score-pill.team-them { border-color: rgba(248, 113, 113, 0.5); color: #fecaca; background: rgba(239, 68, 68, 0.1); }
-    .hokm-badge {
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #0f172a;
-      font-weight: 800;
-      padding: 6px 15px;
-      border-radius: 99px;
-      font-size: 13px;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .status-bar {
-      height: 42px;
-      text-align: center;
-      background: rgba(8, 13, 26, 0.68);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 0 16px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fef08a;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+    .score-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .score-pill { background: rgba(255, 255, 255, 0.07); padding: 6px 13px; border-radius: 99px; font-size: 12.5px; }
+    .hokm-badge { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #0f172a; font-weight: 800; padding: 6px 15px; border-radius: 99px; font-size: 13px; }
+    .status-bar { height: 42px; text-align: center; background: rgba(8, 13, 26, 0.68); border-radius: 14px; font-size: 13.5px; font-weight: 700; color: #fef08a; display: flex; align-items: center; justify-content: center; }
 
     .top-player { display: flex; justify-content: center; }
-    .npc-box {
-      text-align: center;
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      padding: 10px 16px;
-      border-radius: 18px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1.5px solid rgba(255, 255, 255, 0.13);
-      height: 76px;
-      min-width: 132px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
-      transition: border-color 0.25s;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-    .npc-box.active-turn {
-      border-color: var(--accent-2);
-      animation: turnPulse 1.6s infinite;
-    }
-    .npc-cards-count {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 10px;
-      border-radius: 99px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.28);
-      font-size: 11px;
-      color: #a7f3d0;
-      font-variant-numeric: tabular-nums;
-    }
-    .hakem-tag {
-      display: inline-block;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
-      color: #0f172a;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 1px 7px;
-      border-radius: 99px;
-      margin-right: 4px;
-    }
+    .npc-box { text-align: center; background: var(--panel-bg); padding: 10px 16px; border-radius: 18px; font-size: 13px; font-weight: 700; border: 1.5px solid rgba(255, 255, 255, 0.13); height: 76px; min-width: 132px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .npc-box.active-turn { border-color: var(--accent-2); }
+    .npc-cards-count { margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: rgba(16, 185, 129, 0.16); font-size: 11px; color: #a7f3d0; }
 
-    .middle-row {
-      display: grid;
-      grid-template-columns: 142px 1fr 142px;
-      align-items: center;
-      gap: 14px;
-      height: 270px;
-      flex: none;
-    }
-
-    .trick-zone {
-      position: relative;
-      height: 270px;
-      background: var(--table-felt);
-      border: 8px solid var(--table-rim);
-      outline: 2px solid var(--table-rim-border);
-      box-shadow:
-        inset 0 0 60px rgba(0, 0, 0, 0.62),
-        0 18px 42px rgba(0, 0, 0, 0.55);
-      border-radius: 140px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      transition: background 0.4s ease, border-color 0.4s ease;
-    }
-    .trick-zone::before {
-      content: "";
-      position: absolute;
-      inset: 12px;
-      border-radius: 126px;
-      border: 1.5px dashed var(--table-inner-line);
-      pointer-events: none;
-    }
-    .trick-zone::after {
-      content: "♠ ♥ ♣ ♦";
-      position: absolute;
-      font-size: 32px;
-      letter-spacing: 12px;
-      color: rgba(255, 255, 255, 0.06);
-      pointer-events: none;
-    }
-
-    .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 2; }
-    .trick-slot .card { cursor: default; }
+    .middle-row { display: grid; grid-template-columns: 142px 1fr 142px; align-items: center; gap: 14px; height: 270px; }
+    .trick-zone { position: relative; height: 270px; background: var(--table-felt); border: 8px solid var(--table-rim); border-radius: 140px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    .trick-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .slot-0 { bottom: 12px; }
     .slot-1 { left: 28px; }
     .slot-2 { top: 12px; }
     .slot-3 { right: 28px; }
-    .slot-label {
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(2, 6, 23, 0.86);
-      padding: 2px 10px;
-      border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-    }
+    .slot-label { font-size: 11px; background: rgba(2, 6, 23, 0.86); padding: 2px 10px; border-radius: 99px; }
 
-    .flying-card {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      margin: 0 !important;
-      will-change: left, top, transform, opacity;
-      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.65) !important;
-    }
-    .card-back-fly {
-      background: linear-gradient(135deg, #991b1b, #450a0a) !important;
-      border: 2px solid #fbbf24 !important;
-      color: #fde68a !important;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-
-    #hokmPicker {
-      z-index: 15;
-      background: rgba(10, 16, 30, 0.95);
-      border: 1.5px solid var(--accent-2);
-      border-radius: 22px;
-      padding: 18px 22px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
-    }
-    #hokmPicker h3 { margin: 0 0 12px; font-size: 15px; color: #fef08a; }
-    .suit-btns { display: flex; gap: 10px; justify-content: center; }
-    .suit-btn {
-      width: 58px;
-      height: 58px;
-      border-radius: 15px;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(180deg, #ffffff, #f1f5f9);
-      font-size: 30px;
-      cursor: pointer;
-      transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
-    }
-    .suit-btn:hover { transform: scale(1.12) translateY(-2px); border-color: var(--accent); }
+    #hokmPicker { z-index: 15; background: rgba(10, 16, 30, 0.95); border: 1.5px solid var(--accent-2); border-radius: 22px; padding: 18px 22px; text-align: center; }
+    .suit-btns { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+    .suit-btn { width: 58px; height: 58px; border-radius: 15px; background: #fff; font-size: 30px; cursor: pointer; border: 2px solid transparent; }
     .suit-btn.red { color: #dc2626; }
     .suit-btn.black { color: #111827; }
 
-    .hand-area {
-      background: var(--panel-bg);
-      backdrop-filter: blur(16px);
-      padding: 12px 16px;
-      border-radius: 24px;
-      text-align: center;
-      border: 1px solid var(--panel-border);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
-      height: 176px;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .hand-area.my-turn {
-      border-color: var(--accent-2);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--accent-glow);
-    }
-    .hand-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      height: 32px;
-    }
+    .hand-area { background: var(--panel-bg); padding: 12px 16px; border-radius: 24px; height: 176px; display: flex; flex-direction: column; justify-content: space-between; }
+    .hand-header { display: flex; justify-content: space-between; align-items: center; }
     .hand-title { font-size: 14px; color: #fef08a; font-weight: 800; }
-    .cards-row {
-      display: flex;
-      justify-content: center;
-      gap: 4px;
-      height: 116px;
-      align-items: center;
-      overflow-x: auto;
-      overflow-y: hidden;
-    }
-    .hand-area.collapsed .cards-row {
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .card {
-      position: relative;
-      width: 72px;
-      height: 106px;
-      background: var(--card-bg);
-      color: var(--card-text);
-      border: 1.5px solid var(--card-border);
-      border-radius: 12px;
-      box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 6px 7px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-inline: -4px;
-      flex: 0 0 auto;
-      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    .card::after {
-      content: "";
-      position: absolute;
-      inset: 4px;
-      border-radius: 8px;
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      pointer-events: none;
-    }
+    .cards-row { display: flex; justify-content: center; gap: 4px; height: 116px; align-items: center; overflow-x: auto; }
+    .card { width: 72px; height: 106px; background: var(--card-bg); color: var(--card-text); border: 1.5px solid var(--card-border); border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 7px; font-weight: 900; cursor: pointer; flex: 0 0 auto; }
     .card.red { color: #dc2626; }
-    .card.playable:hover {
-      transform: translateY(-12px) scale(1.05);
-      border-color: var(--accent-2);
-      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.55), 0 0 14px var(--accent-glow);
-      margin-inline: 2px;
-      z-index: 10;
-    }
-    .card.disabled { opacity: 0.48; cursor: not-allowed; filter: grayscale(30%); }
-    .card-top, .card-bottom { font-size: 13px; line-height: 1; display: flex; }
-    .card-top { justify-content: flex-start; }
-    .card-bottom { justify-content: flex-end; }
-    .card-center { font-size: 30px; line-height: 1; text-align: center; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.12)); }
+    .card.playable:hover { transform: translateY(-10px); border-color: var(--accent-2); }
+    .card.disabled { opacity: 0.48; cursor: not-allowed; }
+    .card-center { font-size: 30px; text-align: center; }
 
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(8px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 200;
-      padding: 16px;
-    }
-    .modal-box {
-      background: linear-gradient(160deg, #131d33, #0b1120);
-      border: 1.5px solid rgba(251, 191, 36, 0.65);
-      border-radius: 24px;
-      padding: 24px;
-      max-width: 470px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
-    }
-    .modal-box h2 { margin-top: 0; color: #fef08a; font-size: 19px; }
-    .modal-box ul { text-align: right; line-height: 1.95; font-size: 13.5px; color: #e2e8f0; padding-right: 18px; }
-
-    @media (hover: none) {
-      .card.playable:hover { transform: none; }
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.78); display: flex; justify-content: center; align-items: center; z-index: 200; padding: 16px; }
+    .modal-box { background: linear-gradient(160deg, #131d33, #0b1120); border: 1.5px solid rgba(251, 191, 36, 0.65); border-radius: 24px; padding: 24px; max-width: 470px; width: 100%; text-align: center; }
 
     @media (max-width: 700px) {
-      #gameScreen { padding: 6px 6px 12px; gap: 6px; }
-      .game-header { padding: 7px 9px; gap: 5px; }
-      .score-pill { padding: 3px 7px; font-size: 10.5px; }
-      .status-bar { height: 36px; font-size: 12px; }
-      .panel { padding: 18px 14px; }
-
       .middle-row { grid-template-columns: 60px 1fr 60px; height: 240px; gap: 4px; }
-      .npc-box { height: 70px; font-size: 10px; padding: 4px 2px; min-width: 0; border-radius: 12px; }
-      .npc-cards-count { font-size: 9.5px; padding: 1px 6px; }
-
-      .trick-zone { height: 240px; border-radius: 34px; border-width: 5px; }
-      .trick-zone::before { inset: 7px; border-radius: 28px; }
-      .trick-zone::after { font-size: 18px; letter-spacing: 5px; }
-
-      .trick-slot { gap: 3px; }
-      .slot-0 { bottom: 6px; left: 50%; transform: translateX(-50%); }
-      .slot-2 { top: 6px; left: 50%; transform: translateX(-50%); }
-      .slot-1 { left: 6px; top: 50%; transform: translateY(-50%); }
-      .slot-3 { right: 6px; top: 50%; transform: translateY(-50%); }
-
-      .trick-zone .card { width: 43px; height: 62px; padding: 2px; border-radius: 7px; margin-inline: 0; }
-      .trick-zone .card-top, .trick-zone .card-bottom { font-size: 9px; }
-      .trick-zone .card-center { font-size: 17px; }
-      .trick-zone .slot-label { font-size: 9px; padding: 1px 5px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-      .hand-area { height: 136px; padding: 8px 10px; border-radius: 16px; }
-      .hand-header { height: 26px; }
-      .cards-row { height: 86px; }
-      .hand-area .card { width: 49px; height: 73px; padding: 3px; border-radius: 8px; margin-inline: -2px; }
-      .hand-area .card-top, .hand-area .card-bottom { font-size: 10px; }
-      .hand-area .card-center { font-size: 19px; }
+      .trick-zone { height: 240px; border-radius: 34px; }
+      .trick-zone .card { width: 43px; height: 62px; }
+      .hand-area .card { width: 49px; height: 73px; }
     }
   </style>
 </head>
 <body data-theme="emerald">
 
-  <!-- صفحه تنظیمات و انتخاب حالت -->
   <div id="setupScreen">
     <div class="panel">
       <h1>👑 بازی حکم (Hokm)</h1>
-      <p class="sub">Jackal | ۴ نفره تیمی | تک‌نفره با ربات و آنلاین با کد اتاق</p>
+      <p class="sub">Jackal | ۴ نفره تیمی | تک‌نفره، آنلاین و شبکه محلی (LAN)</p>
 
       <div class="mode-tabs">
         <button class="mode-tab active" data-mode="solo">🤖 تک‌نفره</button>
         <button class="mode-tab" data-mode="online">🌐 آنلاین (کد اتاق)</button>
-        <button class="mode-tab coming-soon" type="button" disabled>🎮 لوکال <span class="soon-mini">به‌زودی</span></button>
+        <button class="mode-tab" data-mode="lan">📡 شبکه محلی (LAN)</button>
       </div>
 
       <div class="field name-highlight-group">
-        <label>👤 نام شما (حتماً وارد کنید):</label>
+        <label>👤 نام شما:</label>
         <input type="text" id="playerNameInput" value="شما" placeholder="نام خود را وارد کنید..." />
       </div>
 
       <div class="field">
         <label>نوع میز بازی:</label>
         <div class="theme-grid" id="setupThemeGrid">
-          <button type="button" class="theme-option active" data-theme="emerald">
-            <span class="theme-swatch swatch-emerald"></span>
-            <span>سبز کلاسیک</span>
-          </button>
-          <button type="button" class="theme-option" data-theme="royal">
-            <span class="theme-swatch swatch-royal"></span>
-            <span>لاجوردی</span>
-          </button>
-          <button type="button" class="theme-option" data-theme="crimson">
-            <span class="theme-swatch swatch-crimson"></span>
-            <span>یاقوتی</span>
-          </button>
-          <button type="button" class="theme-option" data-theme="wood">
-            <span class="theme-swatch swatch-wood"></span>
-            <span>چوب گردو</span>
-          </button>
-          <button type="button" class="theme-option" data-theme="obsidian">
-            <span class="theme-swatch swatch-obsidian"></span>
-            <span>شب مدرن</span>
-          </button>
+          <button type="button" class="theme-option active" data-theme="emerald"><span class="theme-swatch swatch-emerald"></span><span>سبز کلاسیک</span></button>
+          <button type="button" class="theme-option" data-theme="royal"><span class="theme-swatch swatch-royal"></span><span>لاجوردی</span></button>
+          <button type="button" class="theme-option" data-theme="crimson"><span class="theme-swatch swatch-crimson"></span><span>یاقوتی</span></button>
+          <button type="button" class="theme-option" data-theme="wood"><span class="theme-swatch swatch-wood"></span><span>چوب گردو</span></button>
+          <button type="button" class="theme-option" data-theme="obsidian"><span class="theme-swatch swatch-obsidian"></span><span>شب مدرن</span></button>
         </div>
       </div>
 
@@ -764,15 +315,13 @@
         </div>
       </div>
 
-      <!-- بخش تک‌نفره -->
       <div id="soloPanel">
         <div style="display:flex; gap:10px; margin-top:16px;">
           <button class="btn" id="startSoloBtn" style="flex:2; padding:13px;">شروع بازی حکم</button>
-          <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')" style="flex:1;">🏠 منو</button>
+          <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت...') : (location.href='index.html')" style="flex:1;">🏠 منو</button>
         </div>
       </div>
 
-      <!-- بخش آنلاین -->
       <div id="onlinePanel" class="hidden">
         <div id="onlineActionRow" style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn" id="hostRoomBtn" style="flex:1;">🏠 ساخت اتاق آنلاین</button>
@@ -782,58 +331,60 @@
 
         <div id="hostBox" class="net-box hidden">
           <div>
-            کد اتاق: <b id="roomCodeText" style="font-size:24px; letter-spacing:4px; color:#fde68a; direction:ltr; display:inline-block;">...</b>
+            کد اتاق: <b id="roomCodeText" style="font-size:24px; letter-spacing:4px; color:#fde68a;">...</b>
             <button class="btn secondary" id="copyCodeBtn" style="padding:5px 10px; font-size:12px;">📋 کپی</button>
           </div>
-          <div style="color:#94a3b8; font-size:12px;">صندلی ۱ و ۳ هم‌تیمی | صندلی ۲ و ۴ هم‌تیمی (صندلی‌های خالی با ربات پر می‌شوند)</div>
           <div id="lobbyList" class="lobby-list"></div>
         </div>
 
         <div id="joinBox" class="net-box hidden">
-          <div style="display:flex; gap:8px;">
+          <div class="input-row">
             <input type="text" id="joinCodeInput" placeholder="کد اتاق (مثلاً #0A7K2)" style="flex:1;" />
             <button class="btn" id="joinGoBtn">ورود</button>
           </div>
         </div>
-
-        <div id="netStatus" class="net-status"></div>
-        <button class="btn success hidden" id="startOnlineBtn" style="width:100%; margin-top:10px; padding:12px;">شروع بازی آنلاین</button>
-        <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...') : (location.href='index.html')" style="width:100%; margin-top:10px;">🏠 بازگشت به منوی اصلی</button>
       </div>
+
+      <div id="lanPanel" class="hidden">
+        <div class="input-row" style="margin-bottom:10px;">
+          <input type="text" id="hokmLanWsInput" placeholder="آدرس سرور LAN (اختیاری: ws://192.168.1.10:8765)" style="flex:1;" />
+          <button class="btn secondary" id="hokmLanConnectWsBtn">اتصال به سرور</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="hokmLanHostBtn" style="flex:1;">📡 ساخت اتاق LAN</button>
+          <button class="btn secondary" id="hokmLanListBtn" style="flex:1;">🔍 لیست اتاق‌های LAN</button>
+        </div>
+        <div id="hokmLanCodeWrap" class="net-box hidden">کد اتاق LAN: <b id="hokmLanCode" style="color:#fde68a;font-size:20px;">...</b></div>
+        <div class="input-row" style="margin-top:8px;">
+          <input type="text" id="hokmLanInput" placeholder="کد اتاق LAN" style="flex:1;" />
+          <button class="btn" id="hokmLanJoinBtn">اتصال</button>
+        </div>
+        <div id="hokmLanRooms" class="lobby-list"></div>
+      </div>
+
+      <div id="netStatus" class="net-status"></div>
+      <button class="btn success hidden" id="startOnlineBtn" style="width:100%; margin-top:10px; padding:12px;">شروع بازی</button>
+      <button class="btn secondary" onclick="window.AppUI ? AppUI.navigateTo('index.html', 'در حال بازگشت...') : (location.href='index.html')" style="width:100%; margin-top:10px;">🏠 بازگشت به منوی اصلی</button>
     </div>
   </div>
 
-  <!-- محیط میز بازی -->
   <div id="gameScreen" class="hidden">
     <div class="game-header">
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <button class="btn secondary" style="padding:6px 12px; font-size:12px;" id="exitGameBtn">🏠 منوی اصلی</button>
-        <button class="btn secondary" style="padding:6px 12px; font-size:12px;" id="tableModalBtn">🎨 نوع میز</button>
         <button class="btn secondary" style="padding:6px 12px; font-size:12px;" id="rulesBtn">📖 قوانین</button>
       </div>
-
       <div class="score-group">
         <div class="hokm-badge" id="hokmBadge">حکم: —</div>
-        <div class="score-pill team-us">تیم شما: <b id="usHands">0</b> دست | <b id="usTricks">0</b> دور</div>
-        <div class="score-pill team-them">حریف: <b id="themHands">0</b> دست | <b id="themTricks">0</b> دور</div>
+        <div class="score-pill">تیم شما: <b id="usHands">0</b> دست | <b id="usTricks">0</b> دور</div>
+        <div class="score-pill">حریف: <b id="themHands">0</b> دست | <b id="themTricks">0</b> دور</div>
       </div>
     </div>
 
     <div class="status-bar" id="statusBar">در حال آماده‌سازی...</div>
-
-    <div class="top-player">
-      <div class="npc-box" id="box-2">
-        <div id="name-2">🤝 یار شما</div>
-        <div class="npc-cards-count" id="count-2">۱۳ کارت</div>
-      </div>
-    </div>
-
+    <div class="top-player"><div class="npc-box" id="box-2"><div id="name-2">🤝 یار شما</div><div class="npc-cards-count" id="count-2">۱۳ کارت</div></div></div>
     <div class="middle-row">
-      <div class="npc-box" id="box-1">
-        <div id="name-1">🤖 حریف چپ</div>
-        <div class="npc-cards-count" id="count-1">۱۳ کارت</div>
-      </div>
-
+      <div class="npc-box" id="box-1"><div id="name-1">🤖 حریف چپ</div><div class="npc-cards-count" id="count-1">۱۳ کارت</div></div>
       <div class="trick-zone" id="trickZone">
         <div id="hokmPicker" class="hidden">
           <h3>👑 شما حاکم هستید! خال حکم را انتخاب کنید:</h3>
@@ -844,17 +395,12 @@
             <button class="suit-btn black" data-suit="♣">♣</button>
           </div>
         </div>
-
         <div class="trick-slot slot-0" id="slot-0"></div>
         <div class="trick-slot slot-1" id="slot-1"></div>
         <div class="trick-slot slot-2" id="slot-2"></div>
         <div class="trick-slot slot-3" id="slot-3"></div>
       </div>
-
-      <div class="npc-box" id="box-3">
-        <div id="name-3">🤖 حریف راست</div>
-        <div class="npc-cards-count" id="count-3">۱۳ کارت</div>
-      </div>
+      <div class="npc-box" id="box-3"><div id="name-3">🤖 حریف راست</div><div class="npc-cards-count" id="count-3">۱۳ کارت</div></div>
     </div>
 
     <div class="hand-area" id="handArea">
@@ -866,58 +412,19 @@
     </div>
   </div>
 
-  <!-- مودال تغییر نوع میز حین بازی -->
-  <div class="modal-overlay hidden" id="tableModal">
-    <div class="modal-box">
-      <h2>🎨 انتخاب نوع میز بازی</h2>
-      <div class="theme-grid" id="modalThemeGrid" style="margin: 16px 0 20px;">
-        <button type="button" class="theme-option" data-theme="emerald">
-          <span class="theme-swatch swatch-emerald"></span>
-          <span>سبز کلاسیک</span>
-        </button>
-        <button type="button" class="theme-option" data-theme="royal">
-          <span class="theme-swatch swatch-royal"></span>
-          <span>لاجوردی</span>
-        </button>
-        <button type="button" class="theme-option" data-theme="crimson">
-          <span class="theme-swatch swatch-crimson"></span>
-          <span>یاقوتی</span>
-        </button>
-        <button type="button" class="theme-option" data-theme="wood">
-          <span class="theme-swatch swatch-wood"></span>
-          <span>چوب گردو</span>
-        </button>
-        <button type="button" class="theme-option" data-theme="obsidian">
-          <span class="theme-swatch swatch-obsidian"></span>
-          <span>شب مدرن</span>
-        </button>
-      </div>
-      <button class="btn" onclick="document.getElementById('tableModal').classList.add('hidden')" style="width:100%;">بستن</button>
-    </div>
-  </div>
-
-  <!-- مودال پایان دست / پایان بازی -->
   <div class="modal-overlay hidden" id="roundModal">
     <div class="modal-box">
       <h2 id="roundTitle">پایان دست</h2>
-      <div id="roundBody" style="line-height:2; font-size:14px; color:#e2e8f0; margin-bottom:16px;"></div>
+      <div id="roundBody" style="line-height:2; margin-bottom:16px;"></div>
       <button class="btn" id="nextHandBtn" style="width:100%;">شروع دست بعدی</button>
     </div>
   </div>
 
-  <!-- مودال قوانین -->
   <div class="modal-overlay hidden" id="rulesModal">
     <div class="modal-box">
       <h2>📖 قوانین بازی حکم</h2>
-      <ul>
-        <li><b>تیم‌ها:</b> شما و بازیکن روبه‌رو (یار شما) یک تیم هستید و دو بازیکن چپ و راست تیم حریف هستند.</li>
-        <li><b>حاکم و انتخاب حکم:</b> حاکم با دیدن ۵ کارت اول، خال <b>حکم</b> را انتخاب می‌کند و سپس ۸ کارت دیگر پخش می‌شود.</li>
-        <li><b>نحوه بازی:</b> همه باید هم‌خال کارتی که نفر اول انداخته بازی کنند. اگر آن خال را ندارید می‌توانید با حکم <b>ببرید</b> یا کارت دیگری رد کنید.</li>
-        <li><b>بردن دست:</b> هر تیمی زودتر <b>۷ دور</b> ببرد، برنده آن دست است.</li>
-        <li><b>قانون کت:</b> اگر تیمی ۷ به ۰ ببرد، <b>۲ امتیاز</b> می‌گیرد (و اگر تیم حاکم ۷ به ۰ ببازد، <b>حاکم کتی</b> شده و حریف <b>۳ امتیاز</b> می‌گیرد).</li>
-        <li><b>تغییر حاکم:</b> اگر تیم حاکم ببرد، حاکم عوض نمی‌شود؛ اگر ببازد، حاکم به نفر بعدی منتقل می‌شود.</li>
-      </ul>
-      <button class="btn" onclick="document.getElementById('rulesModal').classList.add('hidden')" style="width:100%; margin-top:10px;">متوجه شدم</button>
+      <p style="text-align:right;line-height:2;">هر تیمی ۷ دور ببرد برنده دست است؛ برد ۷-۰ معادل کت (۲ یا ۳ امتیاز) است.</p>
+      <button class="btn" onclick="document.getElementById('rulesModal').classList.add('hidden')" style="width:100%;">متوجه شدم</button>
     </div>
   </div>
 
@@ -929,112 +436,10 @@
 
   const $ = id => document.getElementById(id);
   const safeParse = raw => { try { return JSON.parse(raw); } catch { return null; } };
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
-  let targetHands = 7;
-  let isOnline = false;
-  let mySeat = 0;
-  let manualPeek = false;
-  let lastWasMyTurn = false;
-  let sendAction = null;
-  let mqttClient = null;
-  let mqttGuests = new Map();
-  let unloadHandler = null;
-  let prevTrickCount = 0;
-  let prevHandSize = 0;
-
-  function flyCardBetween(card, fromEl, toEl, duration = 320, isBack = false) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!fromEl || !toEl) return;
-    const r1 = fromEl.getBoundingClientRect();
-    const r2 = toEl.getBoundingClientRect();
-    if (!r1.width || !r2.width) return;
-
-    const flyer = isBack
-      ? (() => { const d = document.createElement('div'); d.className = 'card card-back-fly flying-card'; d.textContent = '✦'; return d; })()
-      : (() => { const d = renderCardEl(card, false); d.classList.remove('disabled'); d.classList.add('flying-card'); return d; })();
-
-    const w = r2.width || 64;
-    const h = r2.height || 94;
-    const sx = r1.left + (r1.width - w) / 2;
-    const sy = r1.top + (r1.height - h) / 2;
-    const ex = r2.left + (r2.width - w) / 2;
-    const ey = r2.top + (r2.height - h) / 2;
-
-    flyer.style.width = w + 'px';
-    flyer.style.height = h + 'px';
-    flyer.style.left = sx + 'px';
-    flyer.style.top = sy + 'px';
-    document.body.appendChild(flyer);
-
-    const midX = (sx + ex) / 2;
-    const midY = Math.min(sy, ey) - 34;
-
-    const anim = flyer.animate([
-      { left: sx + 'px', top: sy + 'px', transform: 'scale(0.88) rotate(-4deg)', opacity: 0.95 },
-      { left: midX + 'px', top: midY + 'px', transform: 'scale(1.12) rotate(2deg)', opacity: 1, offset: 0.5 },
-      { left: ex + 'px', top: ey + 'px', transform: 'scale(1) rotate(0deg)', opacity: 1 }
-    ], {
-      duration,
-      easing: 'cubic-bezier(0.22, 0.85, 0.35, 1)',
-      fill: 'forwards'
-    });
-
-    anim.onfinish = () => flyer.remove();
-  }
-
-  function animateDealToHand(count = 5) {
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const centerEl = $('trickZone');
-    const handEl = $('handArea');
-    if (!centerEl || !handEl) return;
-    const total = Math.min(count, 13);
-    for (let i = 0; i < total; i++) {
-      setTimeout(() => {
-        flyCardBetween(null, centerEl, handEl, 240, true);
-      }, i * 55);
-    }
-  }
-
-  function setRoomJoinedUI(joined) {
-    $('onlineActionRow').classList.toggle('hidden', joined);
-    $('leaveRoomBtn').classList.toggle('hidden', !joined);
-    if (!joined) {
-      $('hostBox').classList.add('hidden');
-      $('joinBox').classList.add('hidden');
-      $('startOnlineBtn').classList.add('hidden');
-      $('netStatus').textContent = '';
-    }
-  }
-
-  $('leaveRoomBtn').onclick = () => {
-    closeMqtt();
-    HokmEngine.reset();
-    isOnline = false;
-    setRoomJoinedUI(false);
-  };
-
-  function applyTableTheme(themeName) {
-    const valid = ['emerald', 'royal', 'crimson', 'wood', 'obsidian'];
-    const theme = valid.includes(themeName) ? themeName : 'emerald';
-    document.body.dataset.theme = theme;
-    try { localStorage.setItem('hokm_table_theme', theme); } catch {}
-    document.querySelectorAll('.theme-option').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.theme === theme);
-    });
-  }
-
-  document.querySelectorAll('.theme-option').forEach(btn => {
-    btn.onclick = () => applyTableTheme(btn.dataset.theme);
-  });
-
-  applyTableTheme((() => {
-    try { return localStorage.getItem('hokm_table_theme') || 'emerald'; } catch { return 'emerald'; }
-  })());
-
-  $('tableModalBtn').onclick = () => $('tableModal').classList.remove('hidden');
+  let targetHands = 7, isOnline = false, mySeat = 0, manualPeek = false, sendAction = null;
+  let mqttClient = null, mqttGuests = new Map(), hokmLanGuests = new Map(), stopHokmLanWatch = null;
 
   document.querySelectorAll('.mode-tab[data-mode]').forEach(tab => {
     tab.onclick = () => {
@@ -1042,6 +447,8 @@
       tab.classList.add('active');
       $('soloPanel').classList.toggle('hidden', tab.dataset.mode !== 'solo');
       $('onlinePanel').classList.toggle('hidden', tab.dataset.mode !== 'online');
+      $('lanPanel').classList.toggle('hidden', tab.dataset.mode !== 'lan');
+      $('startOnlineBtn').classList.add('hidden');
     };
   });
 
@@ -1053,639 +460,233 @@
     };
   });
 
+  document.querySelectorAll('.theme-option').forEach(btn => {
+    btn.onclick = () => {
+      const theme = btn.dataset.theme;
+      document.body.dataset.theme = theme;
+      document.querySelectorAll('.theme-option').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    };
+  });
+
   $('rulesBtn').onclick = () => $('rulesModal').classList.remove('hidden');
   $('exitGameBtn').onclick = () => {
-    const doExit = () => {
-      closeMqtt();
-      HokmEngine.reset();
-      if (window.AppUI) AppUI.navigateTo('index.html', 'در حال بازگشت به منوی اصلی...');
-      else location.href = 'index.html';
-    };
-    if (window.AppUI) {
-      AppUI.openExitScreen({
-        title: 'خروج از بازی حکم',
-        desc: 'در صورت خروج، بازی فعلی بسته می‌شود و به منوی اصلی برمی‌گردید.',
-        confirmText: 'بله، خروج به منو',
-        onConfirm: doExit
-      });
-    } else {
-      doExit();
-    }
+    closeMqtt();
+    if (stopHokmLanWatch) { stopHokmLanWatch(); stopHokmLanWatch = null; }
+    window.JackalLAN && JackalLAN.disconnect();
+    HokmEngine.reset();
+    if (window.AppUI) AppUI.navigateTo('index.html', 'در حال بازگشت...');
+    else location.href = 'index.html';
   };
 
   const HokmEngine = (() => {
-    let R = null;
-    let tmo = null;
-
+    let R = null, tmo = null;
     function createDeck() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ suit: s, rank: r, id: `${r}${s}` });
-      for (let i = d.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [d[i], d[j]] = [d[j], d[i]];
-      }
+      for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
       return d;
     }
-
-    function sortHand(h) {
-      const order = { '♠': 0, '♥': 1, '♣': 2, '♦': 3 };
-      h.sort((a, b) => order[a.suit] - order[b.suit] || b.rank - a.rank);
-    }
-
-    function legalCards(pIdx) {
-      const h = R.hands[pIdx];
-      if (R.currentTrick.length === 0) return h;
-      const led = R.currentTrick[0].card.suit;
-      const same = h.filter(c => c.suit === led);
-      return same.length ? same : h;
-    }
-
+    function sortHand(h) { const o = { '♠':0, '♥':1, '♣':2, '♦':3 }; h.sort((a,b) => o[a.suit] - o[b.suit] || b.rank - a.rank); }
+    function legalCards(pIdx) { const h = R.hands[pIdx]; if (!R.currentTrick.length) return h; const same = h.filter(c => c.suit === R.currentTrick[0].card.suit); return same.length ? same : h; }
     function trickWinner(trick) {
-      const led = trick[0].card.suit;
-      let best = trick[0];
+      const led = trick[0].card.suit; let best = trick[0];
       for (let i = 1; i < trick.length; i++) {
-        const cur = trick[i];
-        const ct = cur.card.suit === R.trumpSuit;
-        const bt = best.card.suit === R.trumpSuit;
+        const cur = trick[i], ct = cur.card.suit === R.trumpSuit, bt = best.card.suit === R.trumpSuit;
         if (ct && !bt) best = cur;
         else if (ct && bt && cur.card.rank > best.card.rank) best = cur;
         else if (!ct && !bt && cur.card.suit === led && cur.card.rank > best.card.rank) best = cur;
       }
       return best;
     }
-
-    function aiTrump(pIdx) {
-      const sc = { '♠': 0, '♥': 0, '♦': 0, '♣': 0 };
-      for (const c of R.hands[pIdx]) sc[c.suit] += 10 + (c.rank >= 12 ? c.rank : c.rank * 0.5);
-      return Object.entries(sc).sort((a, b) => b[1] - a[1])[0][0];
-    }
-
-    function aiCard(pIdx) {
-      const legal = legalCards(pIdx);
-      const myTeam = pIdx % 2;
-      if (R.currentTrick.length === 0) {
-        const aces = legal.filter(c => c.rank === 14 && c.suit !== R.trumpSuit);
-        if (aces.length) return aces[0];
-        const nonT = legal.filter(c => c.suit !== R.trumpSuit);
-        return (nonT.length ? nonT : legal).sort((a, b) => b.rank - a.rank)[0];
-      }
-      const win = trickWinner(R.currentTrick);
-      const partnerWin = (win.player % 2) === myTeam;
-      const led = R.currentTrick[0].card.suit;
-      const hasLed = legal[0].suit === led;
-
-      if (partnerWin) {
-        const nonT = legal.filter(c => c.suit !== R.trumpSuit);
-        return (nonT.length ? nonT : legal).sort((a, b) => a.rank - b.rank)[0];
-      }
-      if (hasLed) {
-        const winning = legal.filter(c => trickWinner([...R.currentTrick, { player: pIdx, card: c }]).player === pIdx)
-          .sort((a, b) => a.rank - b.rank);
-        if (winning.length) return winning[0];
-        return legal.sort((a, b) => a.rank - b.rank)[0];
-      }
-      const trumps = legal.filter(c => c.suit === R.trumpSuit && trickWinner([...R.currentTrick, { player: pIdx, card: c }]).player === pIdx)
-        .sort((a, b) => a.rank - b.rank);
-      if (trumps.length) return trumps[0];
-      const nonT = legal.filter(c => c.suit !== R.trumpSuit);
-      return (nonT.length ? nonT : legal).sort((a, b) => a.rank - b.rank)[0];
-    }
-
-    function broadcastLobby() {
-      const list = R.clients.map((c, i) => c ? { seat: i, name: c.name } : null).filter(Boolean);
-      R.clients.forEach(c => c && c.send({ type: 'lobby', yourSeat: c.seat, players: list }));
-    }
-
-    function stateFor(seat) {
-      return {
-        players: R.players,
-        hands: R.hands.map((h, i) => i === seat ? h : h.map(() => null)),
-        teamHands: R.teamHands,
-        teamTricks: R.teamTricks,
-        targetHands: R.targetHands,
-        hakem: R.hakem,
-        trumpSuit: R.trumpSuit,
-        currentPlayer: R.currentPlayer,
-        currentTrick: R.currentTrick,
-        phase: R.phase,
-        statusMsg: R.statusMsg,
-        roundInfo: R.roundInfo
-      };
-    }
-
-    function broadcast() {
-      if (!R) return;
-      R.clients.forEach(c => c && c.send({ type: 'state', state: stateFor(c.seat) }));
-    }
-
+    function aiTrump(pIdx) { const sc = { '♠':0, '♥':0, '♦':0, '♣':0 }; for (const c of R.hands[pIdx]) sc[c.suit] += 10 + c.rank; return Object.entries(sc).sort((a,b) => b[1]-a[1])[0][0]; }
+    function aiCard(pIdx) { const legal = legalCards(pIdx); return legal[0]; }
+    function broadcastLobby() { const list = R.clients.map((c,i) => c ? { seat:i, name:c.name } : null).filter(Boolean); R.clients.forEach(c => c && c.send({ type:'lobby', yourSeat:c.seat, players:list })); }
+    function stateFor(seat) { return { players:R.players, hands:R.hands.map((h,i)=>i===seat?h:h.map(()=>null)), teamHands:R.teamHands, teamTricks:R.teamTricks, targetHands:R.targetHands, hakem:R.hakem, trumpSuit:R.trumpSuit, currentPlayer:R.currentPlayer, currentTrick:R.currentTrick, phase:R.phase, statusMsg:R.statusMsg, roundInfo:R.roundInfo }; }
+    function broadcast() { if (!R) return; R.clients.forEach(c => c && c.send({ type:'state', state:stateFor(c.seat) })); }
     function startHand() {
-      clearTimeout(tmo);
-      R.deck = createDeck();
-      R.hands = [[], [], [], []];
-      R.teamTricks = [0, 0];
-      R.currentTrick = [];
-      R.trumpSuit = null;
-      R.busy = false;
-      R.phase = 'choose_hokm';
-      R.roundInfo = null;
-
+      clearTimeout(tmo); R.deck = createDeck(); R.hands = [[],[],[],[]]; R.teamTricks = [0,0]; R.currentTrick = []; R.trumpSuit = null; R.busy = false; R.phase = 'choose_hokm'; R.roundInfo = null;
       for (let i = 0; i < 20; i++) R.hands[i % 4].push(R.deck.pop());
       R.hands.forEach(sortHand);
-
-      R.statusMsg = `👑 ${R.players[R.hakem].name} حاکم است و در حال انتخاب خال حکم می‌باشد...`;
+      R.statusMsg = `👑 ${R.players[R.hakem].name} حاکم است.`;
       broadcast();
-
-      if (!R.players[R.hakem].isHuman) {
-        R.busy = true;
-        tmo = setTimeout(() => {
-          if (!R || R.phase !== 'choose_hokm') return;
-          R.busy = false;
-          finalizeHokm(aiTrump(R.hakem));
-        }, 900);
-      }
+      if (!R.players[R.hakem].isHuman) { R.busy = true; tmo = setTimeout(() => { if (!R) return; R.busy = false; finalizeHokm(aiTrump(R.hakem)); }, 700); }
     }
-
     function finalizeHokm(suit) {
-      clearTimeout(tmo);
-      R.trumpSuit = suit;
-      while (R.deck.length) {
-        for (let i = 0; i < 4 && R.deck.length; i++) R.hands[i].push(R.deck.pop());
-      }
-      R.hands.forEach(sortHand);
-      R.phase = 'play';
-      R.currentPlayer = R.hakem;
-      R.statusMsg = `حکم «${SUIT_NAMES[R.trumpSuit]}» انتخاب شد! نوبت ${R.players[R.currentPlayer].name} است.`;
-      broadcast();
-      kickAI();
+      clearTimeout(tmo); R.trumpSuit = suit;
+      while (R.deck.length) for (let i = 0; i < 4 && R.deck.length; i++) R.hands[i].push(R.deck.pop());
+      R.hands.forEach(sortHand); R.phase = 'play'; R.currentPlayer = R.hakem;
+      R.statusMsg = `حکم «${SUIT_NAMES[suit]}» انتخاب شد! نوبت ${R.players[R.currentPlayer].name}`;
+      broadcast(); kickAI();
     }
-
     function kickAI() {
       if (!R || R.phase !== 'play' || R.busy) return;
       const p = R.currentPlayer;
-      if (!R.players[p].isHuman) {
-        R.busy = true;
-        clearTimeout(tmo);
-        tmo = setTimeout(() => {
-          if (!R || R.phase !== 'play' || R.currentPlayer !== p) return;
-          R.busy = false;
-          playCard(p, aiCard(p));
-        }, 650);
-      }
+      if (!R.players[p].isHuman) { R.busy = true; tmo = setTimeout(() => { if (!R) return; R.busy = false; playCard(p, aiCard(p)); }, 550); }
     }
-
     function playCard(pIdx, card) {
-      if (R.busy || R.phase !== 'play' || R.currentPlayer !== pIdx) return;
-      R.hands[pIdx] = R.hands[pIdx].filter(c => c.id !== card.id);
-      R.currentTrick.push({ player: pIdx, card });
-      broadcast();
-
-      if (R.currentTrick.length === 4) {
-        R.busy = true;
-        clearTimeout(tmo);
-        tmo = setTimeout(resolveTrick, 850);
-      } else {
-        R.currentPlayer = (R.currentPlayer + 1) % 4;
-        R.statusMsg = `نوبت ${R.players[R.currentPlayer].name} است... (حکم: ${SUIT_NAMES[R.trumpSuit]})`;
-        broadcast();
-        kickAI();
-      }
+      R.hands[pIdx] = R.hands[pIdx].filter(c => c.id !== card.id); R.currentTrick.push({ player: pIdx, card }); broadcast();
+      if (R.currentTrick.length === 4) { R.busy = true; tmo = setTimeout(resolveTrick, 750); }
+      else { R.currentPlayer = (R.currentPlayer + 1) % 4; R.statusMsg = `نوبت ${R.players[R.currentPlayer].name}`; broadcast(); kickAI(); }
     }
-
     function resolveTrick() {
-      if (!R) return;
-      const win = trickWinner(R.currentTrick);
-      const winTeam = win.player % 2;
-      R.teamTricks[winTeam]++;
-      R.statusMsg = `${R.players[win.player].name} این دور را برد!`;
-      R.currentTrick = [];
-      R.currentPlayer = win.player;
-
-      if (R.teamTricks[0] >= 7 || R.teamTricks[1] >= 7) {
-        R.busy = false;
-        endHand(R.teamTricks[0] >= 7 ? 0 : 1);
-      } else {
-        broadcast();
-        clearTimeout(tmo);
-        tmo = setTimeout(() => {
-          if (!R || R.phase !== 'play') return;
-          R.busy = false;
-          R.statusMsg = `نوبت ${R.players[R.currentPlayer].name} است... (حکم: ${SUIT_NAMES[R.trumpSuit]})`;
-          broadcast();
-          kickAI();
-        }, 550);
-      }
+      const win = trickWinner(R.currentTrick); R.teamTricks[win.player % 2]++; R.currentTrick = []; R.currentPlayer = win.player; R.busy = false;
+      if (R.teamTricks[0] >= 7 || R.teamTricks[1] >= 7) return endHand(R.teamTricks[0] >= 7 ? 0 : 1);
+      R.statusMsg = `نوبت ${R.players[R.currentPlayer].name}`; broadcast(); kickAI();
     }
-
     function endHand(winTeam) {
-      clearTimeout(tmo);
-      R.phase = 'round_over';
-      const loseTeam = 1 - winTeam;
-      const hakemTeam = R.hakem % 2;
+      const loseTeam = 1 - winTeam, hakemTeam = R.hakem % 2;
       let pts = 1, kotType = 'none';
-
-      if (R.teamTricks[loseTeam] === 0) {
-        if (hakemTeam === loseTeam) { pts = 3; kotType = 'hakem_kot'; }
-        else { pts = 2; kotType = 'kot'; }
-      }
-
-      R.teamHands[winTeam] += pts;
-      if (hakemTeam !== winTeam) R.hakem = (R.hakem + 1) % 4;
-      const matchOver = R.teamHands[0] >= R.targetHands || R.teamHands[1] >= R.targetHands;
-
-      R.roundInfo = {
-        winTeam,
-        pts,
-        kotType,
-        matchOver,
-        nextHakemName: R.players[R.hakem].name
-      };
+      if (R.teamTricks[loseTeam] === 0) { pts = hakemTeam === loseTeam ? 3 : 2; kotType = hakemTeam === loseTeam ? 'hakem_kot' : 'kot'; }
+      R.teamHands[winTeam] += pts; if (hakemTeam !== winTeam) R.hakem = (R.hakem + 1) % 4;
+      R.phase = 'round_over';
+      R.roundInfo = { winTeam, pts, kotType, matchOver: R.teamHands[0] >= R.targetHands || R.teamHands[1] >= R.targetHands, nextHakemName: R.players[R.hakem].name };
       broadcast();
     }
-
     function onMsg(c, m) {
-      if (!m || typeof m !== 'object') return;
+      if (!m) return;
       if (m.type === 'join') {
-        if (!R) R = { clients: [null, null, null, null], started: false, targetHands: m.targetHands || 7 };
-        if (R.started) return c.send({ type: 'error', msg: 'بازی قبلاً شروع شده است.' });
-        const seat = R.clients.findIndex(x => !x);
-        if (seat < 0) return c.send({ type: 'error', msg: 'اتاق پر است (حداکثر ۴ بازیکن).' });
-        c.seat = seat;
-        c.name = String(m.name || 'بازیکن').slice(0, 18);
-        R.clients[seat] = c;
-        broadcastLobby();
-        return;
-      }
-      if (!R || c.seat < 0) return;
-
-      if (m.type === 'start_game' && c.seat === 0 && !R.started) {
-        R.started = true;
-        R.targetHands = m.targetHands || R.targetHands;
-        const botNames = ['ربات ۰', '🤖 ربات ۱', '🤖 ربات ۲', '🤖 ربات ۳'];
-        R.players = [0, 1, 2, 3].map(i => R.clients[i]
-          ? { id: i, name: R.clients[i].name, isHuman: true }
-          : { id: i, name: botNames[i], isHuman: false });
-        R.teamHands = [0, 0];
-        R.hakem = Math.floor(Math.random() * 4);
-        startHand();
-      } else if (!R.started) return;
-      else if (m.type === 'choose_hokm' && R.phase === 'choose_hokm' && c.seat === R.hakem && SUITS.includes(m.suit)) {
-        finalizeHokm(m.suit);
-      } else if (m.type === 'play_card' && R.phase === 'play' && !R.busy && c.seat === R.currentPlayer) {
-        const card = legalCards(c.seat).find(x => m.card && x.id === m.card.id);
-        if (card) playCard(c.seat, card);
-      } else if (m.type === 'next_hand' && c.seat === 0 && R.phase === 'round_over') {
-        if (R.roundInfo && R.roundInfo.matchOver) {
-          R.teamHands = [0, 0];
-          R.hakem = Math.floor(Math.random() * 4);
-        }
-        startHand();
-      }
+        if (!R) R = { clients: [null,null,null,null], started: false, targetHands: m.targetHands || 7 };
+        const seat = R.clients.findIndex(x => !x); if (seat < 0) return;
+        c.seat = seat; c.name = String(m.name || 'بازیکن').slice(0, 18); R.clients[seat] = c; broadcastLobby();
+      } else if (m.type === 'start_game' && c.seat === 0) {
+        R.started = true; R.targetHands = m.targetHands || R.targetHands;
+        R.players = [0,1,2,3].map(i => R.clients[i] ? { id:i, name:R.clients[i].name, isHuman:true } : { id:i, name:'🤖 ربات ' + i, isHuman:false });
+        R.teamHands = [0,0]; R.hakem = 0; startHand();
+      } else if (m.type === 'choose_hokm' && c.seat === R.hakem) finalizeHokm(m.suit);
+      else if (m.type === 'play_card' && R.currentPlayer === c.seat) { const card = legalCards(c.seat).find(x => m.card && x.id === m.card.id); if (card) playCard(c.seat, card); }
+      else if (m.type === 'next_hand' && c.seat === 0) { if (R.roundInfo && R.roundInfo.matchOver) { R.teamHands = [0,0]; R.hakem = 0; } startHand(); }
     }
-
-    function onClose(c) {
-      if (!R || c.seat < 0 || R.clients[c.seat] !== c) return;
-      R.clients[c.seat] = null;
-      if (!R.clients.some(Boolean)) {
-        clearTimeout(tmo);
-        tmo = null;
-        R = null;
-        return;
-      }
-      if (!R.started) return broadcastLobby();
-      R.players[c.seat].isHuman = false;
-      R.players[c.seat].name = '🤖 ' + R.players[c.seat].name;
-      if (R.phase === 'choose_hokm' && R.hakem === c.seat) {
-        finalizeHokm(aiTrump(c.seat));
-      } else if (R.phase === 'play' && R.currentPlayer === c.seat) {
-        kickAI();
-      } else {
-        broadcast();
-      }
-    }
-
-    function reset() { clearTimeout(tmo); tmo = null; R = null; }
-    return { onMsg, onClose, reset };
+    function reset() { clearTimeout(tmo); R = null; }
+    return { onMsg, reset };
   })();
 
-  function renderCardEl(card, playable = false, onClick = null) {
-    const div = document.createElement('div');
-    const isRed = card.suit === '♥' || card.suit === '♦';
-    div.className = `card ${isRed ? 'red' : ''} ${playable ? 'playable' : 'disabled'}`;
-    const label = RANK_LABELS[card.rank] || card.rank;
-    div.innerHTML = `
-      <div class="card-top">${label} ${card.suit}</div>
-      <div class="card-center">${card.suit}</div>
-      <div class="card-bottom">${card.suit} ${label}</div>
-    `;
-    if (playable && onClick) div.onclick = () => onClick(card);
-    return div;
+  function renderCardEl(card, playable, onClick) {
+    const d = document.createElement('div');
+    d.className = `card ${(card.suit === '♥' || card.suit === '♦') ? 'red' : ''} ${playable ? 'playable' : 'disabled'}`;
+    const lbl = RANK_LABELS[card.rank] || card.rank;
+    d.innerHTML = `<div>${lbl} ${card.suit}</div><div class="card-center">${card.suit}</div><div style="text-align:left">${card.suit} ${lbl}</div>`;
+    if (playable && onClick) d.onclick = () => onClick(card);
+    return d;
   }
 
   function applyState(st) {
-    $('setupScreen').classList.add('hidden');
-    $('gameScreen').classList.remove('hidden');
-
-    const myTeam = mySeat % 2;
-    const oppTeam = 1 - myTeam;
-
+    $('setupScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden');
+    const myTeam = mySeat % 2, oppTeam = 1 - myTeam;
     $('hokmBadge').textContent = `حکم: ${st.trumpSuit ? SUIT_NAMES[st.trumpSuit] : '—'}`;
-    $('usHands').textContent = st.teamHands[myTeam];
-    $('usTricks').textContent = st.teamTricks[myTeam];
-    $('themHands').textContent = st.teamHands[oppTeam];
-    $('themTricks').textContent = st.teamTricks[oppTeam];
+    $('usHands').textContent = st.teamHands[myTeam]; $('usTricks').textContent = st.teamTricks[myTeam];
+    $('themHands').textContent = st.teamHands[oppTeam]; $('themTricks').textContent = st.teamTricks[oppTeam];
     $('statusBar').textContent = st.statusMsg;
-
-    [1, 2, 3].forEach(offset => {
-      const seat = (mySeat + offset) % 4;
-      const p = st.players[seat];
-      $(`name-${offset}`).innerHTML = `${esc(p.name)} ${st.hakem === seat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
-      $(`count-${offset}`).textContent = `${st.hands[seat].length} کارت`;
-      $(`box-${offset}`).classList.toggle('active-turn', st.phase === 'play' && st.currentPlayer === seat);
-    });
-
-    const addedNewTrickCard = st.currentTrick.length > prevTrickCount;
-    const latestPlay = addedNewTrickCard ? st.currentTrick[st.currentTrick.length - 1] : null;
-    prevTrickCount = st.currentTrick.length;
-
+    [1,2,3].forEach(off => { const s = (mySeat + off) % 4; $(`name-${off}`).textContent = st.players[s].name; $(`count-${off}`).textContent = `${st.hands[s].length} کارت`; $(`box-${off}`).classList.toggle('active-turn', st.phase === 'play' && st.currentPlayer === s); });
     for (let i = 0; i < 4; i++) $(`slot-${i}`).innerHTML = '';
-    for (const play of st.currentTrick) {
-      const rel = (play.player - mySeat + 4) % 4;
-      const slot = $(`slot-${rel}`);
-      const el = renderCardEl(play.card, false);
-      el.classList.remove('disabled');
-      slot.appendChild(el);
-      const lbl = document.createElement('div');
-      lbl.className = 'slot-label';
-      lbl.textContent = st.players[play.player].name;
-      slot.appendChild(lbl);
-
-      if (latestPlay && play.card.id === latestPlay.card.id) {
-        const originEl = rel === 0 ? $('handArea') : $(`box-${rel}`);
-        flyCardBetween(play.card, originEl, el, 320, false);
-      }
-    }
-
+    st.currentTrick.forEach(play => { const rel = (play.player - mySeat + 4) % 4; const slot = $(`slot-${rel}`); slot.appendChild(renderCardEl(play.card, false)); const l = document.createElement('div'); l.className = 'slot-label'; l.textContent = st.players[play.player].name; slot.appendChild(l); });
     const isMyHokm = st.phase === 'choose_hokm' && st.hakem === mySeat;
     $('hokmPicker').classList.toggle('hidden', !isMyHokm);
-    if (isMyHokm) $('statusBar').textContent = '👑 شما حاکم هستید! با توجه به ۵ کارت اول، خال حکم را انتخاب کنید.';
-
-    const myHand = st.hands[mySeat] || [];
-    if (myHand.length > prevHandSize) {
-      animateDealToHand(myHand.length - prevHandSize);
-    }
-    prevHandSize = myHand.length;
-
     const canPlay = st.phase === 'play' && st.currentPlayer === mySeat;
-
-    const isMyActive = canPlay || isMyHokm;
-    if (isMyActive || lastWasMyTurn) {
-      manualPeek = false;
-    }
-    lastWasMyTurn = isMyActive;
-
-    const handArea = $('handArea');
-    const toggleBtn = $('toggleHandBtn');
-    const shouldCollapse = !isMyActive && !manualPeek;
-
-    handArea.classList.toggle('collapsed', shouldCollapse);
-    handArea.classList.toggle('my-turn', isMyActive);
-
-    if (isMyActive) {
-      toggleBtn.classList.add('hidden');
-    } else {
-      toggleBtn.classList.remove('hidden');
-      toggleBtn.textContent = manualPeek ? '🔽 بستن کارت‌ها' : `👁️ نمایش کارت‌ها (${myHand.length})`;
-    }
-
-    let legalIds = new Set();
-    if (canPlay) {
-      if (st.currentTrick.length === 0) {
-        legalIds = new Set(myHand.map(c => c.id));
-      } else {
-        const led = st.currentTrick[0].card.suit;
-        const same = myHand.filter(c => c.suit === led);
-        legalIds = new Set((same.length ? same : myHand).map(c => c.id));
-      }
-    }
-
-    $('handTitle').innerHTML = `${esc(st.players[mySeat].name)} ${st.hakem === mySeat ? '<span class="hakem-tag">حاکم</span>' : ''}`;
-    const handBox = $('handCards');
-    handBox.innerHTML = '';
-    myHand.forEach(card => {
-      const ok = canPlay && legalIds.has(card.id);
-      handBox.appendChild(renderCardEl(card, ok, c => sendAction({ type: 'play_card', card: c })));
-    });
-
+    const myHand = st.hands[mySeat] || [];
+    const legalIds = new Set((() => { if (!canPlay || !myHand.length) return []; if (!st.currentTrick.length) return myHand; const same = myHand.filter(c => c.suit === st.currentTrick[0].card.suit); return same.length ? same : myHand; })().map(c => c.id));
+    $('handCards').innerHTML = '';
+    myHand.forEach(c => $('handCards').appendChild(renderCardEl(c, canPlay && legalIds.has(c.id), card => sendAction({ type: 'play_card', card }))));
     if (st.phase === 'round_over' && st.roundInfo) {
-      const info = st.roundInfo;
-      const weWon = info.winTeam === myTeam;
-      let extra = '';
-      if (info.kotType === 'hakem_kot') extra = '<div style="color:#fbbf24; font-weight:800;">🔥 حاکم کتی! (۳ امتیاز)</div>';
-      else if (info.kotType === 'kot') extra = '<div style="color:#4ade80; font-weight:800;">⚡ کت! (۲ امتیاز)</div>';
-
-      $('roundTitle').textContent = info.matchOver
-        ? (weWon ? '🏆 تبریک! تیم شما برنده بازی شد!' : '😔 تیم حریف برنده بازی شد')
-        : (weWon ? '🎉 تیم شما این دست را برد!' : 'تیم حریف این دست را برد');
-
-      $('roundBody').innerHTML = `
-        ${extra}
-        <div>نتیجه این دست: <b>تیم شما ${st.teamTricks[myTeam]}</b> — <b>حریف ${st.teamTricks[oppTeam]}</b></div>
-        <div style="margin-top:6px;">امتیاز کل: <b style="color:#4ade80;">تیم شما ${st.teamHands[myTeam]}</b> | <b style="color:#f87171;">حریف ${st.teamHands[oppTeam]}</b> (از ${st.targetHands})</div>
-        ${!info.matchOver ? `<div style="margin-top:8px; color:#94a3b8; font-size:13px;">حاکم دست بعدی: <b>${esc(info.nextHakemName)}</b></div>` : ''}
-      `;
-
-      const nextBtn = $('nextHandBtn');
-      if (!isOnline || mySeat === 0) {
-        nextBtn.disabled = false;
-        nextBtn.textContent = info.matchOver ? 'شروع بازی جدید' : 'شروع دست بعدی';
-      } else {
-        nextBtn.disabled = true;
-        nextBtn.textContent = 'در انتظار میزبان برای شروع دست بعدی...';
-      }
+      $('roundTitle').textContent = st.roundInfo.matchOver ? 'پایان بازی!' : 'پایان دست';
+      $('roundBody').innerHTML = `تیم شما ${st.teamTricks[myTeam]} — حریف ${st.teamTricks[oppTeam]}`;
+      $('nextHandBtn').disabled = isOnline && mySeat !== 0;
       $('roundModal').classList.remove('hidden');
-    } else {
-      $('roundModal').classList.add('hidden');
-    }
+    } else $('roundModal').classList.add('hidden');
   }
 
-  document.querySelectorAll('.suit-btn').forEach(btn => {
-    btn.onclick = () => sendAction && sendAction({ type: 'choose_hokm', suit: btn.dataset.suit });
-  });
-
-  $('nextHandBtn').onclick = () => {
-    if (isOnline && mySeat !== 0) return;
-    prevHandSize = 0;
-    sendAction && sendAction({ type: 'next_hand' });
-  };
-
-  $('toggleHandBtn').onclick = () => {
-    manualPeek = !manualPeek;
-    const handArea = $('handArea');
-    handArea.classList.toggle('collapsed', !manualPeek);
-    $('toggleHandBtn').textContent = manualPeek ? '🔽 بستن کارت‌ها' : '👁️ نمایش کارت‌ها';
-  };
+  document.querySelectorAll('.suit-btn').forEach(b => b.onclick = () => sendAction && sendAction({ type: 'choose_hokm', suit: b.dataset.suit }));
+  $('nextHandBtn').onclick = () => sendAction && sendAction({ type: 'next_hand' });
 
   function onServerMessage(msg) {
     if (!msg) return;
     if (msg.type === 'lobby') {
       mySeat = msg.yourSeat;
-      setRoomJoinedUI(true);
-      $('netStatus').textContent = `✅ متصل شدید (صندلی ${mySeat + 1}) | بازیکنان حاضر: ${msg.players.length} از ۴`;
-      $('lobbyList').innerHTML = msg.players.map(p =>
-        `<span class="lobby-chip">صندلی ${p.seat + 1} (تیم ${(p.seat % 2) + 1}): ${esc(p.name)}</span>`
-      ).join('');
+      $('netStatus').textContent = `متصل (صندلی ${mySeat + 1}) | حاضر: ${msg.players.map(p => p.name).join('، ')}`;
+      $('lobbyList').innerHTML = msg.players.map(p => `<span class="lobby-chip">صندلی ${p.seat + 1}: ${esc(p.name)}</span>`).join('');
       $('startOnlineBtn').classList.toggle('hidden', mySeat !== 0);
-    } else if (msg.type === 'state') {
-      applyState(msg.state);
-    } else if (msg.type === 'error') {
-      $('netStatus').textContent = '❌ ' + msg.msg;
-    }
+    } else if (msg.type === 'state') applyState(msg.state);
   }
 
   $('startSoloBtn').onclick = () => {
-    closeMqtt();
-    HokmEngine.reset();
-    isOnline = false;
-    mySeat = 0;
-    manualPeek = false;
-    lastWasMyTurn = false;
-    prevTrickCount = 0;
-    prevHandSize = 0;
-    const pName = $('playerNameInput').value.trim() || 'شما';
-    const localClient = { seat: -1, send: onServerMessage };
-    sendAction = obj => HokmEngine.onMsg(localClient, obj);
-
-    HokmEngine.onMsg(localClient, { type: 'join', name: pName, targetHands });
-    HokmEngine.onMsg(localClient, { type: 'start_game', targetHands });
-  };
-
-  function closeMqtt() {
-    if (unloadHandler) {
-      window.removeEventListener('beforeunload', unloadHandler);
-      unloadHandler = null;
-    }
-    if (mqttClient) { try { mqttClient.end(true); } catch {} mqttClient = null; }
-    mqttGuests.clear();
-  }
-
-  function loadMqtt(cb) {
-    $('netStatus').textContent = 'در حال یافتن سریع‌ترین پورت اتصال...';
-    NetOptimizer.loadMqttLib(cb, msg => {
-      $('netStatus').textContent = '❌ ' + msg;
-    });
-  }
-
-  $('hostRoomBtn').onclick = () => {
-    closeMqtt();
-    HokmEngine.reset();
-    isOnline = true;
-    mySeat = 0;
-    manualPeek = false;
-    lastWasMyTurn = false;
-    prevTrickCount = 0;
-    prevHandSize = 0;
-    setRoomJoinedUI(true);
-    $('hostBox').classList.remove('hidden');
-    $('joinBox').classList.add('hidden');
-    $('startOnlineBtn').classList.add('hidden');
-    $('roomCodeText').textContent = '...';
-
-    const pName = $('playerNameInput').value.trim() || 'میزبان';
+    closeMqtt(); HokmEngine.reset(); isOnline = false; mySeat = 0;
     const hostClient = { seat: -1, send: onServerMessage };
     sendAction = obj => HokmEngine.onMsg(hostClient, obj);
-    HokmEngine.onMsg(hostClient, { type: 'join', name: pName, targetHands });
-
-    loadMqtt(() => {
-      NetOptimizer.connectFastest('hokm', (client, brokerIdx) => {
-        mqttClient = client;
-        const code = NetOptimizer.makeRoomCode(brokerIdx);
-        const inTopic = `hokmhub-v1/${code}/to-host`;
-        client.subscribe(inTopic, err => {
-          if (err) return $('netStatus').textContent = '❌ خطا در ایجاد کانال اتاق.';
-          $('roomCodeText').textContent = '#' + code;
-          $('netStatus').textContent = `✅ اتاق #${code} ساخته شد. منتظر پیوستن دوستانتان...`;
-        });
-
-        client.on('message', (topic, payload) => {
-          const pkt = safeParse(payload.toString());
-          if (!pkt || !pkt.from || !pkt.data) return;
-          let g = mqttGuests.get(pkt.from);
-          if (!g) {
-            g = {
-              seat: -1,
-              send: o => { if (client.connected) client.publish(`hokmhub-v1/${code}/to-guest/${pkt.from}`, JSON.stringify(o)); }
-            };
-            mqttGuests.set(pkt.from, g);
-          }
-          if (pkt.data.type === 'leave') {
-            HokmEngine.onClose(g);
-            mqttGuests.delete(pkt.from);
-          } else {
-            HokmEngine.onMsg(g, pkt.data);
-          }
-        });
-      }, err => $('netStatus').textContent = '❌ ' + err);
-    });
+    HokmEngine.onMsg(hostClient, { type: 'join', name: $('playerNameInput').value.trim() || 'شما', targetHands });
+    HokmEngine.onMsg(hostClient, { type: 'start_game', targetHands });
   };
 
-  $('copyCodeBtn').onclick = async () => {
-    const code = $('roomCodeText').textContent;
-    if (!code || code === '...') return;
-    try { await navigator.clipboard.writeText(code); $('netStatus').textContent = `📋 کد اتاق ${code} کپی شد.`; } catch {}
+  function closeMqtt() { if (mqttClient) { try { mqttClient.end(true); } catch {} mqttClient = null; } mqttGuests.clear(); }
+
+  $('hostRoomBtn').onclick = () => {
+    closeMqtt(); HokmEngine.reset(); isOnline = true; mySeat = 0; $('hostBox').classList.remove('hidden'); $('joinBox').classList.add('hidden');
+    const hostClient = { seat: -1, send: onServerMessage };
+    sendAction = obj => HokmEngine.onMsg(hostClient, obj);
+    HokmEngine.onMsg(hostClient, { type: 'join', name: $('playerNameInput').value.trim() || 'میزبان', targetHands });
+    NetOptimizer.loadMqttLib(() => NetOptimizer.connectFastest('hokm', (client, idx) => {
+      mqttClient = client; const code = NetOptimizer.makeRoomCode(idx); $('roomCodeText').textContent = '#' + code;
+      client.subscribe(`hokmhub-v1/${code}/to-host`);
+      client.on('message', (t, p) => {
+        const pkt = safeParse(p.toString()); if (!pkt) return;
+        let g = mqttGuests.get(pkt.from);
+        if (!g) { g = { seat:-1, send: o => client.connected && client.publish(`hokmhub-v1/${code}/to-guest/${pkt.from}`, JSON.stringify(o)) }; mqttGuests.set(pkt.from, g); }
+        HokmEngine.onMsg(g, pkt.data);
+      });
+    }));
   };
-
-  $('startOnlineBtn').onclick = () => sendAction && sendAction({ type: 'start_game', targetHands });
-
-  $('joinRoomBtn').onclick = () => {
-    $('joinBox').classList.remove('hidden');
-    $('hostBox').classList.add('hidden');
-    $('startOnlineBtn').classList.add('hidden');
-  };
-
+  $('joinRoomBtn').onclick = () => { $('joinBox').classList.remove('hidden'); $('hostBox').classList.add('hidden'); };
   $('joinGoBtn').onclick = () => {
     const { brokerIdx, code } = NetOptimizer.parseRoomCode($('joinCodeInput').value);
-    if (!code || code.length < 3) return $('netStatus').textContent = '❌ کد اتاق معتبر نیست.';
-    closeMqtt();
-    isOnline = true;
-    manualPeek = false;
-    lastWasMyTurn = false;
-    prevTrickCount = 0;
-    prevHandSize = 0;
-    const pName = $('playerNameInput').value.trim() || 'بازیکن';
-    $('netStatus').textContent = `در حال اتصال به اتاق #${code}...`;
+    closeMqtt(); isOnline = true;
+    NetOptimizer.loadMqttLib(() => NetOptimizer.connectByIndex('hokm', brokerIdx, client => {
+      mqttClient = client; const myId = 'g_' + Math.random().toString(36).slice(2, 8);
+      const outTopic = `hokmhub-v1/${code}/to-host`, myTopic = `hokmhub-v1/${code}/to-guest/${myId}`;
+      client.subscribe(myTopic, () => {
+        sendAction = obj => client.connected && client.publish(outTopic, JSON.stringify({ from: myId, data: obj }));
+        sendAction({ type: 'join', name: $('playerNameInput').value.trim() || 'بازیکن' });
+      });
+      client.on('message', (t, p) => { if (t === myTopic) onServerMessage(safeParse(p.toString())); });
+    }));
+  };
+  $('startOnlineBtn').onclick = () => sendAction && sendAction({ type: 'start_game', targetHands });
+  $('copyCodeBtn').onclick = () => navigator.clipboard?.writeText($('roomCodeText').textContent);
 
-    loadMqtt(() => {
-      NetOptimizer.connectByIndex('hokm', brokerIdx, client => {
-        mqttClient = client;
-        const myId = 'g_' + Math.random().toString(36).slice(2, 10);
-        const outTopic = `hokmhub-v1/${code}/to-host`;
-        const myTopic = `hokmhub-v1/${code}/to-guest/${myId}`;
-        let joined = false;
-
-        const tm = setTimeout(() => {
-          if (!joined) $('netStatus').textContent = '❌ پاسخی از میزبان دریافت نشد. کد اتاق را بررسی کنید.';
-        }, 10000);
-
-        client.subscribe(myTopic, err => {
-          if (err) { clearTimeout(tm); return $('netStatus').textContent = '❌ خطا در عضویت کانال.'; }
-          sendAction = obj => { if (client.connected) client.publish(outTopic, JSON.stringify({ from: myId, data: obj })); };
-          sendAction({ type: 'join', name: pName });
-        });
-
-        client.on('message', (topic, payload) => {
-          if (topic !== myTopic) return;
-          const msg = safeParse(payload.toString());
-          if (!msg) return;
-          if (!joined) { joined = true; clearTimeout(tm); }
-          onServerMessage(msg);
-        });
-
-        unloadHandler = () => {
-          if (client.connected) client.publish(outTopic, JSON.stringify({ from: myId, data: { type: 'leave' } }));
-        };
-        window.addEventListener('beforeunload', unloadHandler);
-      }, err => $('netStatus').textContent = '❌ ' + err);
+  $('hokmLanConnectWsBtn').onclick = () => JackalLAN.connectServer($('hokmLanWsInput').value || JackalLAN.guessLocalWsUrl(8765), () => { $('netStatus').textContent = 'به سرور LAN وصل شدید.'; }, e => { $('netStatus').textContent = e; });
+  $('hokmLanHostBtn').onclick = () => {
+    closeMqtt(); HokmEngine.reset(); isOnline = true; mySeat = 0; hokmLanGuests.clear();
+    const code = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const pName = $('playerNameInput').value.trim() || 'میزبان';
+    $('hokmLanCodeWrap').classList.remove('hidden'); $('hokmLanCode').textContent = '#' + code; $('startOnlineBtn').classList.remove('hidden');
+    const hostClient = { seat: -1, send: msg => { onServerMessage(msg); JackalLAN.send({ type: 'srv', data: msg }); } };
+    sendAction = obj => HokmEngine.onMsg(hostClient, obj);
+    HokmEngine.onMsg(hostClient, { type: 'join', name: pName, targetHands });
+    JackalLAN.setHandlers({
+      onMessage: (msg, from) => {
+        if (!msg) return;
+        if (msg.type === '__lan_guest_joined') {
+          const g = { seat: -1, send: o => JackalLAN.send({ type: 'srv', to: msg.clientId, data: o }) };
+          hokmLanGuests.set(msg.clientId, g);
+        } else if (msg.type === 'cli' && msg.data) HokmEngine.onMsg(hokmLanGuests.get(from) || hostClient, msg.data);
+      }
     });
+    JackalLAN.hostRoom('hokm', code, pName);
+    $('netStatus').textContent = `اتاق LAN حکم #${code} باز شد.`;
+  };
+  $('hokmLanListBtn').onclick = () => {
+    if (stopHokmLanWatch) stopHokmLanWatch();
+    stopHokmLanWatch = JackalLAN.watchBrowserRooms('hokm', rooms => {
+      $('hokmLanRooms').innerHTML = rooms.map(r => `<button type="button" class="lobby-chip" style="cursor:pointer;" onclick="$('hokmLanInput').value='${r.roomCode}'">#${r.roomCode} (${r.hostName})</button>`).join('');
+    });
+  };
+  $('hokmLanJoinBtn').onclick = () => {
+    const code = String($('hokmLanInput').value || '').replace(/^#+/, '').trim().toUpperCase();
+    if (!code) return $('netStatus').textContent = 'کد اتاق معتبر نیست.';
+    closeMqtt(); isOnline = true;
+    const pName = $('playerNameInput').value.trim() || 'بازیکن';
+    JackalLAN.setHandlers({ onMessage: msg => { if (msg && msg.type === 'srv') onServerMessage(msg.data); } });
+    sendAction = obj => JackalLAN.send({ type: 'cli', data: obj });
+    JackalLAN.joinRoom('hokm', code, pName);
+    sendAction({ type: 'join', name: pName });
+    $('netStatus').textContent = `در حال اتصال به اتاق LAN #${code}...`;
   };
 </script>
 </body>
